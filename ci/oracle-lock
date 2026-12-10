@@ -189,7 +189,7 @@ def base_parts(tarball):
 
 
 def pockets(sources):
-    """{suite: (uri, [components])} for the pockets read, from the base's deb822 sources."""
+    """{suite: (uri, [components])} for the pockets read, from the base's apt sources file."""
     out = {}
     for para in sources.split('\n\n'):
         f = {}
