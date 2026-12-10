@@ -1,0 +1,127 @@
+//! The order prowl prints a directory's entries in: GNU findutils 4.11.0's
+//! find's, measured on Linux from outside (never from its source).
+//!
+//! The listing is taken in consecutive blocks of `block_size()` entries, the
+//! last block whatever remains. A block of more than `sort_above()` entries
+//! is printed in ascending inode order when the directory's file system is
+//! one that sorts; a block of that many or fewer keeps the listing order;
+//! the blocks follow one another in listing order. Each directory follows
+//! its own file system, whichever the walk started on.
+
+/// ext4's type number (`statfs`'s `f_type`): sorts.
+pub fn ext4_type() -> int {
+    0xef53
+}
+
+/// overlay's type number: sorts.
+pub fn overlay_type() -> int {
+    0x794c7630
+}
+
+/// tmpfs's type number: never sorts (its listing is already in descending
+/// inode order, and GNU keeps it).
+pub fn tmpfs_type() -> int {
+    0x01021994
+}
+
+/// The listing is taken in blocks of this many entries.
+pub fn block_size() -> int {
+    100000
+}
+
+/// A block of more entries than this is sorted where the file system sorts.
+pub fn sort_above() -> int {
+    10000
+}
+
+/// Whether a directory on a file system of type `type_number` has its large
+/// blocks sorted by inode. Measured: ext4 and overlay sort, tmpfs does not.
+///
+/// A STATED GUESS: every type never measured is treated as sorting (the
+/// ext4 behaviour). No other type was measured; revisit when one is.
+pub fn sorts(type_number: int) -> bool {
+    if type_number == tmpfs_type() {
+        return false
+    }
+    true
+}
+
+/// Whether a block of `len` entries on a file system that `fs_sorts` needs
+/// each entry's inode number (only a block that will be sorted does).
+pub fn needs_inodes(len: int, fs_sorts: bool) -> bool {
+    fs_sorts && len > sort_above()
+}
+
+/// The print order of one block: the positions 0..inodes.len, ascending by
+/// inode number. Stable: two entries of one inode (hard links in one
+/// directory) keep their listing order, which no reading has measured.
+pub fn block_order(inodes: List[int]) -> List[int] {
+    let n = inodes.len
+    var src = List[int]()
+    var i = 0
+    while i < n {
+        (mut src).push(i)
+        i = i + 1
+    }
+    if n < 2 {
+        return src
+    }
+    var width = 1
+    while width < n {
+        var out = List[int]()
+        var lo = 0
+        while lo < n {
+            var mid = lo + width
+            if mid > n {
+                mid = n
+            }
+            var end = mid + width
+            if end > n {
+                end = n
+            }
+            var a = lo
+            var b = mid
+            while a < mid {
+                var take_right = false
+                if b < end {
+                    take_right = inodes[src[b]] < inodes[src[a]]
+                }
+                if take_right {
+                    (mut out).push(src[b])
+                    b = b + 1
+                } else {
+                    (mut out).push(src[a])
+                    a = a + 1
+                }
+            }
+            while b < end {
+                (mut out).push(src[b])
+                b = b + 1
+            }
+            lo = end
+        }
+        src = out
+        width = width * 2
+    }
+    src
+}
+
+/// The start of each block of a listing of `count` entries.
+pub fn block_starts(count: int) -> List[int] {
+    var out = List[int]()
+    var at = 0
+    while at < count {
+        (mut out).push(at)
+        at = at + block_size()
+    }
+    out
+}
+
+/// The length of the block that starts at `start` in a listing of `count`.
+pub fn block_len(count: int, start: int) -> int {
+    let left = count - start
+    if left < block_size() {
+        return left
+    }
+    block_size()
+}

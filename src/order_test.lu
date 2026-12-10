@@ -1,0 +1,41 @@
+//! member: false
+
+use order
+
+fn same(a: List[int], b: List[int]) -> bool {
+    if a.len != b.len {
+        return false
+    }
+    var i = 0
+    while i < a.len {
+        if a[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+fn main() {
+    assert(order.block_size() == 100000)
+    assert(order.sort_above() == 10000)
+    assert(order.sorts(order.ext4_type()))
+    assert(order.sorts(order.overlay_type()))
+    assert(!order.sorts(order.tmpfs_type()))
+    // the stated guess: a type never measured sorts
+    assert(order.sorts(0x9123683e))
+    assert(!order.needs_inodes(10000, true))
+    assert(order.needs_inodes(10001, true))
+    assert(!order.needs_inodes(10001, false))
+    assert(same(order.block_order([30, 10, 20]), [1, 2, 0]))
+    assert(same(order.block_order([5, 5, 1]), [2, 0, 1]))
+    assert(order.block_order(List[int]()).len == 0)
+    assert(same(order.block_order([7]), [0]))
+    assert(order.block_starts(0).len == 0)
+    assert(same(order.block_starts(100000), [0]))
+    assert(same(order.block_starts(100001), [0, 100000]))
+    assert(same(order.block_starts(210000), [0, 100000, 200000]))
+    assert(order.block_len(210000, 200000) == 10000)
+    assert(order.block_len(210000, 100000) == 100000)
+    assert(order.block_len(100002, 100000) == 2)
+}
