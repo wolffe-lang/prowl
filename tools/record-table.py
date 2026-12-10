@@ -20,7 +20,26 @@ class Refused(Exception):
 
 def assemble(paths, image_id):
     """-> the table's lines."""
-    raise Refused('record-table: assemble is not written yet')
+    head, rows = None, {}
+    for path in paths:
+        lines = [json.loads(x) for x in pathlib.Path(path).read_text().splitlines() if x.strip()]
+        if not lines or lines[0].get('record') != 1:
+            raise Refused('%s does not start with a record head' % path)
+        h = lines[0]
+        if head is None:
+            head = h
+        elif any(h.get(k) != head.get(k) for k in SAME):
+            raise Refused('%s names another run: %s' % (path, {k: h.get(k) for k in SAME if h.get(k) != head.get(k)}))
+        for row in lines[1:]:
+            if row['name'] in rows:
+                raise Refused('%s records %s again' % (path, row['name']))
+            rows[row['name']] = row
+    if head is None:
+        raise Refused('no record file given')
+    if not image_id:
+        raise Refused('the image id is needed: the run inside the image cannot read it')
+    head = dict(head, image_id=image_id, rows=len(rows))
+    return [json.dumps(head, sort_keys=True)] + [json.dumps(rows[n], sort_keys=True) for n in sorted(rows)]
 
 
 def main():
