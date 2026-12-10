@@ -2,14 +2,19 @@
 //! the reference hosts): `MODE` (exactly these bits), `-MODE` (all of them),
 //! `/MODE` (any of them; `/000` matches every file, with GNU's warning),
 //! where MODE is octal (`644`, `0644`, `4000`) or symbolic in chmod's words
-//! from nothing (`u+x`, `u=rwx,go=rx`, `-u=rwX`, `/g+w,o+w`). `+MODE`, a
-//! digit 8 or 9, and any other word are `invalid file mode`. Own code.
+//! from nothing (`u+x`, `u=rwx,go=rx`, `-u=rwX`, `/g+w,o+w`, `+t`: a mode
+//! that begins with `+` is symbolic and compared exactly). `X` is computed
+//! per file type: a directory gets `x`, any other file only when the mode
+//! built so far has one, so a symbolic mode has two answers. `+` and digits,
+//! a digit 8 or 9, and any other word are `invalid file mode`. Own code.
 
 /// A parsed mode: how it compares (0 exactly, 1 all of, 2 any of), its
-/// bits, and the error and warning texts (empty when none).
+/// bits for a file that is not a directory and for a directory, and the
+/// error and warning texts (empty when none).
 pub struct Mode {
     how: int,
     bits: int,
+    dir_bits: int,
     error: str,
     warning: str,
 }
@@ -77,12 +82,12 @@ fn octal3(n: int) -> str {
 }
 
 fn bad(given: str) -> Mode {
-    Mode { how: 0, bits: 0, error: "find: invalid file mode '{given}'", warning: "" }
+    Mode { how: 0, bits: 0, dir_bits: 0, error: "find: invalid file mode '{given}'", warning: "" }
 }
 
-// The symbolic clauses of `t` from position `i`, applied to nothing: the
-// bits, or -1 when a clause is not chmod's.
-fn symbolic(t: List[byte]) -> int {
+// The symbolic clauses of `t`, applied to nothing for a directory (`dir`) or
+// another file: the bits, or -1 when a clause is not chmod's.
+fn symbolic(t: List[byte], dir: bool) -> int {
     var bits = 0
     var i = 0
     while i <= t.len {
@@ -145,7 +150,7 @@ fn symbolic(t: List[byte]) -> int {
                 }
                 i = i + 1
             }
-            if exec_if_any && bit_and(bits, 73) != 0 {
+            if exec_if_any && (dir || bit_and(bits, 73) != 0) {
                 r = bit_or(r, 1)
             }
             let mask = bit_or(class_bits(who, r), special)
@@ -197,8 +202,6 @@ pub fn parse(arg: List[byte]) -> Mode {
     } else if first == 47 {
         how = 2
         start = 1
-    } else if first == 43 {
-        return bad(given)
     }
     var t = List[byte]()
     var i = start
@@ -217,6 +220,7 @@ pub fn parse(arg: List[byte]) -> Mode {
         }
     }
     var bits = 0
+    var dir_bits = 0
     if digits {
         for b in t {
             let c = b as int
@@ -228,28 +232,40 @@ pub fn parse(arg: List[byte]) -> Mode {
                 return bad(given)
             }
         }
+        dir_bits = bits
     } else {
-        bits = symbolic(t)
-        if bits < 0 {
+        bits = symbolic(copy t, false)
+        dir_bits = symbolic(copy t, true)
+        if bits < 0 || dir_bits < 0 {
             return bad(given)
         }
     }
     var warning = ""
-    if how == 2 && bits == 0 {
+    if how == 2 && bits == 0 && dir_bits == 0 {
         let eq = octal3(bits)
         warning = "find: warning: you have specified a mode pattern {given} (which is equivalent to /{eq}). The meaning of -perm /{eq} was changed in 2007 to be consistent with -perm -{eq}; that is, while it used to match no files, it now matches all files. This warning message will be removed in a future findutils release."
     }
-    Mode { how: how, bits: bits, error: "", warning: warning }
+    Mode { how: how, bits: bits, dir_bits: dir_bits, error: "", warning: warning }
 }
 
-/// Whether a file of mode `mode` (its permission bits are read) matches.
+/// Whether a file that is not a directory, of mode `mode` (its permission
+/// bits are read), matches.
 pub fn matches(m: Mode, mode: int) -> bool {
+    matches_kind(m, mode, false)
+}
+
+/// Whether a file of mode `mode`, a directory when `dir`, matches.
+pub fn matches_kind(m: Mode, mode: int, dir: bool) -> bool {
     let have = bit_and(mode, 4095)
+    var want = m.bits
+    if dir {
+        want = m.dir_bits
+    }
     if m.how == 0 {
-        return have == m.bits
+        return have == want
     }
     if m.how == 1 {
-        return bit_and(have, m.bits) == m.bits
+        return bit_and(have, want) == want
     }
-    m.bits == 0 || bit_and(have, m.bits) != 0
+    want == 0 || bit_and(have, want) != 0
 }

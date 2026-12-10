@@ -426,10 +426,11 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
             let m = perm.Mode {
                 how: w.e.nodes[n].how,
                 bits: w.e.nodes[n].num,
+                dir_bits: w.e.nodes[n].num2,
                 error: "",
                 warning: "",
             }
-            return perm.matches(m, r[0])
+            return perm.matches_kind(m, r[0], r[3] == 1)
         }
         if k == expr.k_user() {
             return r[1] == w.e.nodes[n].num
@@ -514,7 +515,7 @@ fn refuse_bytes(mut w: Walker, path: List[byte], why: str) -> bool {
     false
 }
 
-// The record `-perm`, `-user` and `-group` read: [mode, uid, gid], or empty
+// The record `-perm`, `-user` and `-group` read: [mode, uid, gid, kind], or empty
 // when the host gives none. Below a starting point it is read relative to
 // the entry's held directory, so no path length bounds it.
 fn record(w: Walker, ps: str, follow: bool) -> List[int] {
@@ -522,20 +523,20 @@ fn record(w: Walker, ps: str, follow: bool) -> List[int] {
         let d = view(w.at_dir)
         if follow {
             let i = fs.stat_at(d, copy w.at_name) else |_| { return List[int]() }
-            return [i.mode, i.uid, i.gid]
+            return [i.mode, i.uid, i.gid, i.kind]
         }
         let i = fs.lstat_at(d, copy w.at_name) else |_| { return List[int]() }
-        return [i.mode, i.uid, i.gid]
+        return [i.mode, i.uid, i.gid, i.kind]
     }
     if ps == "" {
         return List[int]()
     }
     if follow {
         let i = fs.stat(ps) else |_| { return List[int]() }
-        return [i.mode, i.uid, i.gid]
+        return [i.mode, i.uid, i.gid, i.kind]
     }
     let i = fs.lstat(ps) else |_| { return List[int]() }
-    [i.mode, i.uid, i.gid]
+    [i.mode, i.uid, i.gid, i.kind]
 }
 
 // An entry reached at `depth`: evaluated when the depth limits allow.
