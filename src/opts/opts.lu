@@ -1,20 +1,14 @@
-//! The first light's command line for find: the global options before the
-//! starting points (`-P`, `-H`, `-L`; the last wins), the starting points
-//! (every argument up to the first that starts an expression), and the few
-//! expression words the walk alone needs (`-depth`, `-d`, `-follow`,
-//! `-print`). Any other expression word is GNU's "unknown predicate" for now;
-//! the expression parser replaces this when its family lands.
+//! find's command line before its expression: the global options before
+//! the starting points (`-P`, `-H`, `-L`; the last wins) and the starting
+//! points (every argument up to the first that starts an expression). The
+//! rest is the expression's (`expr.parse`).
 
-/// What the command line asks of the walk: how links are followed, whether
-/// directories print after their children, the starting points, and the
-/// first word this build does not take (empty when none).
+/// How links are followed (0 -P, 1 -H, 2 -L), the starting points, and the
+/// words of the expression.
 pub struct Opts {
-    // 0 -P (never follow), 1 -H (follow starting points), 2 -L (follow all)
     follow: int,
-    depth_first: bool,
     starts: List[List[byte]],
-    // the first word no part of this build takes, empty when none
-    unknown: List[byte],
+    words: List[List[byte]],
 }
 
 /// Whether `w` begins an expression: `-` and more, or `(`, `)`, `!`, `,`.
@@ -46,12 +40,7 @@ fn is(w: List[byte], s: str) -> bool {
 
 /// argv without argv[0].
 pub fn parse(args: List[List[byte]]) -> Opts {
-    var o = Opts {
-        follow: 0,
-        depth_first: false,
-        starts: List[List[byte]](),
-        unknown: List[byte](),
-    }
+    var o = Opts { follow: 0, starts: List[List[byte]](), words: List[List[byte]]() }
     var i = 0
     while i < args.len {
         let w = copy args[i]
@@ -71,16 +60,7 @@ pub fn parse(args: List[List[byte]]) -> Opts {
         i = i + 1
     }
     while i < args.len {
-        let w = copy args[i]
-        if is(w, "-depth") || is(w, "-d") {
-            o.depth_first = true
-        } else if is(w, "-follow") {
-            o.follow = 2
-        } else if is(w, "-print") {
-            // the default action, the only one this build has
-        } else if o.unknown.len == 0 {
-            o.unknown = w
-        }
+        (mut o.words).push(copy args[i])
         i = i + 1
     }
     o

@@ -1,6 +1,6 @@
-//! The walk of the first light: starting points as given, then each
-//! directory's entries in GNU's order (`order`), pre-order or, under
-//! `-depth`, post-order; `-P` follows no link, `-H` the starting points'
+//! The walk: starting points as given, then each directory's entries in
+//! GNU's order (`order`), the expression (`expr`) evaluated at each, pre-order
+//! or, under `-depth`, post-order, within `-mindepth` and `-maxdepth`; `-P` follows no link, `-H` the starting points'
 //! own, `-L` every link. Every directory is held open while its children are
 //! read and entered (one descriptor per level for now: the bounded set of the
 //! design comes with the deep rows). Diagnostics are GNU's words, the output
@@ -8,6 +8,8 @@
 
 use std.fs
 use order
+use expr
+use glob
 
 /// The walk's state: the buffered output, the status so far, the options,
 /// the file system answers by device, and under -L the open directories.
@@ -22,20 +24,30 @@ pub struct Walker {
     // under -L, the open directories' device and inode, to refuse a loop
     anc_dev: List[int],
     anc_ino: List[int],
+    // the parsed expression, and whether -prune fired at the node now evaluated
+    e: expr.Expr,
+    pruned: bool,
 }
 
-/// A walk that follows links as `follow` says (0 -P, 1 -H, 2 -L) and prints
-/// directories after their children when `depth_first`.
-pub fn new(follow: int, depth_first: bool) -> Walker {
+/// A walk that follows links as `follow` says (0 -P, 1 -H, 2 -L; `-follow`
+/// in the expression means -L) and evaluates `e` at every entry.
+pub fn new(follow: int, e: expr.Expr) -> Walker {
+    var f = follow
+    if e.follow {
+        f = 2
+    }
+    let depth_first = e.depth_first
     Walker {
         out: List[byte](),
         status: 0,
-        follow: follow,
+        follow: f,
         depth_first: depth_first,
         devs: List[int](),
         dev_sorts: List[bool](),
         anc_dev: List[int](),
         anc_ino: List[int](),
+        e: copy e,
+        pruned: false,
     }
 }
 
@@ -54,10 +66,14 @@ fn flush(mut w: Walker) {
 }
 
 fn emit(mut w: Walker, path: List[byte]) {
+    emit_end(mut w, path, 10)
+}
+
+fn emit_end(mut w: Walker, path: List[byte], end: int) {
     for b in path {
         (mut w.out).push(b)
     }
-    (mut w.out).push(10 as byte)
+    (mut w.out).push(end as byte)
     if w.out.len >= 65536 {
         flush(mut w)
     }
@@ -68,6 +84,120 @@ fn diag(mut w: Walker, path: List[byte], why: str) {
     let p = str_from_utf8(path) else "?"
     eprint("find: '{p}': {why}")
     w.status = 1
+}
+
+// The name `-name` sees: the last component, trailing slashes dropped ("/"
+// stays "/").
+fn base_name(path: List[byte]) -> List[byte] {
+    var end = path.len
+    while end > 1 && path[end - 1] as int == 47 {
+        end = end - 1
+    }
+    var start = end
+    while start > 0 && path[start - 1] as int != 47 {
+        start = start - 1
+    }
+    var out = List[byte]()
+    var i = start
+    while i < end {
+        (mut out).push(path[i])
+        i = i + 1
+    }
+    out
+}
+
+// The kind code `-type` takes for `letter`, or -1.
+fn type_code(letter: int) -> int {
+    if letter == 102 { return 0 }
+    if letter == 100 { return 1 }
+    if letter == 108 { return 3 }
+    if letter == 112 { return 4 }
+    if letter == 115 { return 5 }
+    if letter == 99 { return 6 }
+    if letter == 98 { return 7 }
+    -1
+}
+
+fn type_matches(letters: List[byte], kind: int) -> bool {
+    var i = 0
+    while i < letters.len {
+        if type_code(letters[i] as int) == kind {
+            return true
+        }
+        i = i + 2
+    }
+    false
+}
+
+// Node `n` of the expression at `path`, whose kind (as this walk sees it,
+// links followed under -L) is `kind`.
+fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
+    let k = w.e.nodes[n].kind
+    if k == expr.k_true() {
+        return true
+    }
+    if k == expr.k_false() {
+        return false
+    }
+    if k == expr.k_not() {
+        return !eval(mut w, w.e.nodes[n].left, copy path, kind)
+    }
+    if k == expr.k_and() {
+        return eval(mut w, w.e.nodes[n].left, copy path, kind) &&
+            eval(mut w, w.e.nodes[n].right, copy path, kind)
+    }
+    if k == expr.k_or() {
+        return eval(mut w, w.e.nodes[n].left, copy path, kind) ||
+            eval(mut w, w.e.nodes[n].right, copy path, kind)
+    }
+    if k == expr.k_comma() {
+        let first = eval(mut w, w.e.nodes[n].left, copy path, kind)
+        return eval(mut w, w.e.nodes[n].right, copy path, kind)
+    }
+    if k == expr.k_name() || k == expr.k_iname() {
+        return glob.matches(copy w.e.nodes[n].arg, base_name(copy path), k == expr.k_iname())
+    }
+    if k == expr.k_path() || k == expr.k_ipath() {
+        return glob.matches(copy w.e.nodes[n].arg, copy path, k == expr.k_ipath())
+    }
+    if k == expr.k_type() {
+        return type_matches(copy w.e.nodes[n].arg, kind)
+    }
+    if k == expr.k_xtype() {
+        let ps = str_from_utf8(copy path) else ""
+        var other = kind_of(ps, w.follow != 2)
+        if other < 0 {
+            other = kind
+        }
+        return type_matches(copy w.e.nodes[n].arg, other)
+    }
+    if k == expr.k_print() {
+        emit_end(mut w, path, 10)
+        return true
+    }
+    if k == expr.k_print0() {
+        emit_end(mut w, path, 0)
+        return true
+    }
+    if k == expr.k_prune() {
+        w.pruned = true
+        return true
+    }
+    // -perm, -user, -group, the access tests and -exec come with their families
+    false
+}
+
+// An entry reached at `depth`: evaluated when the depth limits allow.
+fn visit(mut w: Walker, path: List[byte], kind: int, depth: int) {
+    if depth < w.e.mindepth {
+        return
+    }
+    if w.e.maxdepth >= 0 && depth > w.e.maxdepth {
+        return
+    }
+    if w.e.root >= 0 {
+        let r = eval(mut w, w.e.root, path, kind)
+    }
 }
 
 fn join(path: List[byte], name: List[byte]) -> List[byte] {
@@ -194,7 +324,7 @@ fn leave(mut w: Walker) {
 
 // The directory `path`, held in `d`: its children, each printed and, if a
 // directory, entered.
-fn children(mut w: Walker, mut d: fs.File, path: List[byte]) {
+fn children(mut w: Walker, mut d: fs.File, path: List[byte], depth: int) {
     let p = str_from_utf8(path) else ""
     let es = fs.entries_at(mut d) else |e| match e {
         denied => {
@@ -233,18 +363,35 @@ fn children(mut w: Walker, mut d: fs.File, path: List[byte]) {
             }
         }
         if kind == 1 {
-            node(mut w, d, name, child, w.follow == 2)
+            node(mut w, d, name, child, w.follow == 2, depth + 1)
         } else {
-            emit(mut w, child)
+            visit(mut w, child, kind, depth + 1)
         }
     }
 }
 
 // A directory reached as `name` in `parent` (or by its path when `by_path`):
 // printed before or after its children, and entered.
-fn node(mut w: Walker, parent: fs.File, name: List[byte], path: List[byte], by_path: bool) {
+fn node(
+    mut w: Walker,
+    parent: fs.File,
+    name: List[byte],
+    path: List[byte],
+    by_path: bool,
+    depth: int,
+) {
     if !w.depth_first {
-        emit(mut w, path)
+        w.pruned = false
+        visit(mut w, copy path, 1, depth)
+    }
+    if w.pruned && !w.depth_first {
+        return
+    }
+    if w.e.maxdepth >= 0 && depth >= w.e.maxdepth {
+        if w.depth_first {
+            visit(mut w, copy path, 1, depth)
+        }
+        return
     }
     let ns = str_from_utf8(name) else ""
     let ps = str_from_utf8(path) else ""
@@ -312,13 +459,13 @@ fn node(mut w: Walker, parent: fs.File, name: List[byte], path: List[byte], by_p
             )
             w.status = 1
         } else {
-            children(mut w, mut c, path)
+            children(mut w, mut c, copy path, depth)
             leave(mut w)
         }
         fs.close(take c) else |_| {}
     }
     if w.depth_first {
-        emit(mut w, path)
+        visit(mut w, path, 1, depth)
     }
 }
 
@@ -351,8 +498,8 @@ pub fn start(mut w: Walker, path: List[byte]) {
         return
     }
     if kind != 1 {
-        emit(mut w, path)
+        visit(mut w, path, kind, 0)
         return
     }
-    node(mut w, fs.stdin(), path, path, true)
+    node(mut w, fs.stdin(), copy path, path, true, 0)
 }
