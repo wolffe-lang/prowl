@@ -1,0 +1,42 @@
+//! member: false
+
+use perm
+
+fn p(s: str) -> perm.Mode {
+    let b = s.bytes()
+    perm.parse(b)
+}
+
+fn main() {
+    assert(p("644").how == 0 && p("644").bits == 420)
+    assert(p("0644").bits == 420)
+    assert(p("-644").how == 1 && p("/111").how == 2)
+    assert(p("-4000").bits == 2048)
+    assert(p("+111").error == "find: invalid file mode '+111'")
+    assert(p("999").error == "find: invalid file mode '999'")
+    assert(p("u+q").error == "find: invalid file mode 'u+q'")
+    assert(p("").error == "find: invalid file mode ''")
+    assert(p("u+x").bits == 64)
+    assert(p("u=rwx,go=rx").bits == 493)
+    assert(p("u=x,g=x").bits == 72)
+    assert(p("-u=rwX").bits == 384)
+    assert(p("g+s").bits == 1024)
+    assert(p("u+s").bits == 2048)
+    assert(p("a=r").bits == 292)
+    let z = p("/000")
+    assert(z.error == "" && z.bits == 0)
+    assert(
+        z.warning.starts_with(
+            "find: warning: you have specified a mode pattern /000 (which is equivalent to /000).",
+        ),
+    )
+    // matching
+    assert(perm.matches(p("644"), 420))
+    assert(!perm.matches(p("644"), 493))
+    assert(perm.matches(p("-644"), 493 + 2048))
+    assert(!perm.matches(p("-644"), 384))
+    assert(perm.matches(p("/111"), 64))
+    assert(!perm.matches(p("/111"), 420))
+    assert(perm.matches(p("/000"), 0))
+    assert(perm.matches(p("-4000"), 2541))
+}
