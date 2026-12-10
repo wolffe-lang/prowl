@@ -1,0 +1,52 @@
+//! GNU's quoting of a name in a diagnostic, as find 4.11.0 prints it in the
+//! C locale (measured: `'no\nsuch'`, `'no\'such'`, `'caf\303\251-missing'`):
+//! the name in single quotes; a quote or a backslash escaped with a
+//! backslash; the C escapes for the controls that have one; every other byte
+//! outside printable ASCII in three-digit octal. Own code.
+
+fn octal(mut out: List[byte], c: int) {
+    (mut out).push(92 as byte)
+    (mut out).push((48 + c / 64) as byte)
+    (mut out).push((48 + c / 8 % 8) as byte)
+    (mut out).push((48 + c % 8) as byte)
+}
+
+/// `name` quoted for a diagnostic, quotes included.
+pub fn quote(name: List[byte]) -> str {
+    var out = List[byte]()
+    (mut out).push(39 as byte)
+    for b in name {
+        let c = b as int
+        if c == 39 || c == 92 {
+            (mut out).push(92 as byte)
+            (mut out).push(b)
+        } else if c == 7 {
+            (mut out).push(92 as byte)
+            (mut out).push(97 as byte)
+        } else if c == 8 {
+            (mut out).push(92 as byte)
+            (mut out).push(98 as byte)
+        } else if c == 9 {
+            (mut out).push(92 as byte)
+            (mut out).push(116 as byte)
+        } else if c == 10 {
+            (mut out).push(92 as byte)
+            (mut out).push(110 as byte)
+        } else if c == 11 {
+            (mut out).push(92 as byte)
+            (mut out).push(118 as byte)
+        } else if c == 12 {
+            (mut out).push(92 as byte)
+            (mut out).push(102 as byte)
+        } else if c == 13 {
+            (mut out).push(92 as byte)
+            (mut out).push(114 as byte)
+        } else if c < 32 || c >= 127 {
+            octal(mut out, c)
+        } else {
+            (mut out).push(b)
+        }
+    }
+    (mut out).push(39 as byte)
+    str_from_utf8(out) else "''"
+}

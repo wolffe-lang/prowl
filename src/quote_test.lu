@@ -1,0 +1,13 @@
+//! member: false
+
+use quote
+
+fn main() {
+    assert(quote.quote("nope".bytes()) == "'nope'")
+    assert(quote.quote("".bytes()) == "''")
+    assert(quote.quote("no\nsuch".bytes()) == "'no\\nsuch'")
+    assert(quote.quote("no'such".bytes()) == "'no\\'such'")
+    assert(quote.quote("café-missing".bytes()) == "'caf\\303\\251-missing'")
+    assert(quote.quote("a\\b".bytes()) == "'a\\\\b'")
+    assert(quote.quote("t\tx".bytes()) == "'t\\tx'")
+}

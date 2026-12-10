@@ -10,6 +10,7 @@ use std.fs
 use order
 use expr
 use glob
+use quote
 
 /// The walk's state: the buffered output, the status so far, the options,
 /// the file system answers by device, and under -L the open directories.
@@ -81,8 +82,8 @@ fn emit_end(mut w: Walker, path: List[byte], end: int) {
 
 fn diag(mut w: Walker, path: List[byte], why: str) {
     flush(mut w)
-    let p = str_from_utf8(path) else "?"
-    eprint("find: '{p}': {why}")
+    let p = quote.quote(path)
+    eprint("find: {p}: {why}")
     w.status = 1
 }
 
@@ -459,9 +460,9 @@ fn node(
         if w.follow == 2 && is_loop(mut w, mut c) {
             // GNU's words (measured: loop-L): its own shape, not "'path': why"
             flush(mut w)
-            let lp = str_from_utf8(path) else "?"
+            let lp = quote.quote(copy path)
             eprint(
-                "find: File system loop detected; the following directory is part of the cycle: '{lp}'",
+                "find: File system loop detected; the following directory is part of the cycle: {lp}",
             )
             w.status = 1
         } else {
@@ -483,7 +484,7 @@ pub fn start(mut w: Walker, path: List[byte]) {
     }
     let p = str_from_utf8(path) else ""
     if p == "" {
-        diag(mut w, path, "a starting point that is not UTF-8 is not handled by this build yet")
+        diag(mut w, path, "a name that is not UTF-8 cannot be examined yet")
         return
     }
     var kind = kind_of(p, w.follow >= 1)
