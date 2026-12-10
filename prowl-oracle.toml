@@ -10,8 +10,9 @@
 # fingerprint, against whatever keyring GNU serves: the keyring's own digest is
 # recorded as observed and compared with nothing, since GNU replaces that file.
 #
-# find_sha256 and xargs_sha256 are empty until the first build in the image
-# measures them. While either is empty the harness compares no case.
+# find_sha256, xargs_sha256 and glibc_line were measured from two builds of the
+# image with no network and no layer cache (2026-12-10, both builds agreeing);
+# the harness compares no case unless the binaries and the C library are these.
 [oracle]
 version = "4.11.0"
 find_version_line = "find (GNU findutils) 4.11.0"
@@ -43,11 +44,11 @@ configure_args = []
 # Where the image keeps the two programs it built.
 find = "/opt/gnu/bin/find"
 xargs = "/opt/gnu/bin/xargs"
-find_sha256 = ""
-xargs_sha256 = ""
+find_sha256 = "38d7dca8ec28ea85c6bfba137581f9dea6dc2a9e5c58b293e04b02f3a730b691"
+xargs_sha256 = "80b5c5cad7e6753b627c73039ad930cd8b9ca75d1954a035e91e2ca94cd64005"
 # The image's C library: the first line /usr/lib/x86_64-linux-gnu/libc.so.6 prints when run (not ldd's, which
-# belongs to libc-bin, left at the base image's version); empty until the first build.
-glibc_line = ""
+# belongs to libc-bin, left at the base image's version).
+glibc_line = "GNU C Library (Ubuntu GLIBC 2.39-0ubuntu8.13) stable release version 2.39."
 
 [oracle.env]
 LC_ALL = "C"
