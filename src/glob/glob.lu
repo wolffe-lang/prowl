@@ -1,10 +1,14 @@
 //! The byte pattern matcher for `-name`, `-iname`, `-path` and `-ipath`:
 //! shell patterns over bytes. `*` matches any run of bytes (a `/` included,
 //! as `-path` wants), `?` any one byte, `[...]` one byte of a set (`!` or
-//! `^` first negates; `a-z` is a range; a `]` first is literal; a `[` with no
-//! closing `]` is literal), and `\` makes the next byte literal. `fold`
-//! compares ASCII letters without case. Own code (the shape of pelt's
-//! pattern matcher; no other matcher's source read).
+//! `^` first negates; `a-z` is a range; a `]` first is literal; `\` makes
+//! the next byte a member, so `[\]` has no closing `]`; a `[` with no closing
+//! `]` is literal), and `\` makes the next byte literal. As GNU's find
+//! answers (measured on Linux, the glob-* rows), a pattern that ends in an
+//! unescaped `\`, or reaches its end in the middle of a range inside a
+//! bracket (`[*-`), matches nothing. `fold` compares ASCII letters without
+//! case. Own code (the shape of pelt's pattern matcher; no other matcher's
+//! source read).
 
 fn lower(c: int) -> int {
     if c >= 65 && c <= 90 {
@@ -21,25 +25,52 @@ fn same(a: int, b: int, fold: bool) -> bool {
 }
 
 // The end of the bracket expression that starts at `i` (the index of the
-// byte after its closing `]`), or -1 when it has no closing `]`.
+// byte after its closing `]`); -1 when it has no closing `]` (its `[` is then
+// literal); -2 when the pattern ends in the middle of a range in it (the
+// pattern then matches nothing).
 fn bracket_end(p: List[byte], i: int) -> int {
     var j = i + 1
     if j < p.len && (p[j] as int == 33 || p[j] as int == 94) {
         j = j + 1
     }
-    if j < p.len && p[j] as int == 93 {
-        j = j + 1
-    }
+    var first = true
     while j < p.len {
-        if p[j] as int == 93 {
+        if p[j] as int == 93 && !first {
             return j + 1
         }
-        j = j + 1
+        first = false
+        // one member: a byte, or `\` and the byte after it
+        if p[j] as int == 92 {
+            if j + 1 >= p.len {
+                return -1
+            }
+            j = j + 2
+        } else {
+            j = j + 1
+        }
+        // a range: `-` and its end, unless the `-` is last before `]`
+        if j < p.len && p[j] as int == 45 {
+            if j + 1 >= p.len {
+                return -2
+            }
+            if p[j + 1] as int != 93 {
+                j = j + 1
+                if p[j] as int == 92 {
+                    if j + 1 >= p.len {
+                        return -2
+                    }
+                    j = j + 2
+                } else {
+                    j = j + 1
+                }
+            }
+        }
     }
     -1
 }
 
-// Whether byte `c` is in the bracket expression p[i..end).
+// Whether byte `c` is in the bracket expression p[i..end), whose `]` is at
+// end - 1.
 fn in_bracket(p: List[byte], i: int, end: int, c: int, fold: bool) -> bool {
     var j = i + 1
     var negate = false
@@ -50,29 +81,67 @@ fn in_bracket(p: List[byte], i: int, end: int, c: int, fold: bool) -> bool {
     var hit = false
     var first = true
     while j < end - 1 {
-        let lo = p[j] as int
+        var lo = p[j] as int
         if lo == 93 && !first {
             break
         }
         first = false
-        if j + 2 < end - 1 && p[j + 1] as int == 45 {
-            let hi = p[j + 2] as int
+        if lo == 92 {
+            j = j + 1
+            lo = p[j] as int
+        }
+        j = j + 1
+        if j + 1 < end - 1 && p[j] as int == 45 {
+            var hi = p[j + 1] as int
+            var width = 2
+            if hi == 92 {
+                hi = p[j + 2] as int
+                width = 3
+            }
             if c >= lo && c <= hi || fold && lower(c) >= lower(lo) && lower(c) <= lower(hi) {
                 hit = true
             }
-            j = j + 3
-        } else {
-            if same(lo, c, fold) {
-                hit = true
-            }
-            j = j + 1
+            j = j + width
+        } else if same(lo, c, fold) {
+            hit = true
         }
     }
     hit != negate
 }
 
+// Whether the pattern can match at all: one ending in an unescaped `\`, or
+// in the middle of a range inside a bracket, matches nothing.
+fn usable(p: List[byte]) -> bool {
+    var i = 0
+    while i < p.len {
+        let c = p[i] as int
+        if c == 92 {
+            if i + 1 >= p.len {
+                return false
+            }
+            i = i + 2
+        } else if c == 91 {
+            let end = bracket_end(p, i)
+            if end == -2 {
+                return false
+            }
+            if end > 0 {
+                i = end
+            } else {
+                i = i + 1
+            }
+        } else {
+            i = i + 1
+        }
+    }
+    true
+}
+
 /// Whether `s` matches the pattern `p`.
 pub fn matches(p: List[byte], s: List[byte], fold: bool) -> bool {
+    if !usable(p) {
+        return false
+    }
     var pi = 0
     var si = 0
     var star_p = -1
