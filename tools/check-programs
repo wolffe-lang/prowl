@@ -5,8 +5,9 @@
 
 Own code. For find and xargs under target/native and target/release (each tier that is built; none built is a
 failure): `--help` exits 0 with GNU findutils 4.11.0's usage line first and nothing on stderr; `--version` exits 0
-with `PROG (prowl) VERSION` first; with no argument, with an option and with an operand, each program exits 1, says
-nothing on stdout and names what it refuses on stderr, as `find:` or `xargs:` whatever argv[0] is. A row per check:
+with `PROG (prowl) VERSION` first; find given an unknown predicate, a missing starting point or an empty one, and
+xargs with no argument, an option or an operand, each exit 1, say nothing on stdout and name what they refuse on
+stderr, as `find:` or `xargs:` whatever argv[0] is. A row per check:
 `PASS` or `FAIL`, then CHECK-PROGRAMS rows=N failed=M; exit 1 when any row fails. Until the oracle runs these
 programs, this is the binary-level check of the first build.
 """
@@ -18,9 +19,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 USAGE = {'find': 'Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]',
          'xargs': 'Usage: xargs [OPTION]... [COMMAND [INITIAL-ARGS]...]'}
 REFUSALS = {
-    'find': [([], "find: walking '.' is not implemented in this build yet"),
-             (['-name', 'x'], "find: '-name' is not implemented in this build yet"),
-             (['t'], "find: walking 't' is not implemented in this build yet")],
+    'find': [(['-dash'], "find: unknown predicate `-dash'"),
+             (['no-such-start-here'], "find: 'no-such-start-here': No such file or directory"),
+             ([''], "find: '': No such file or directory")],
     'xargs': [([], 'xargs: reading items from standard input is not implemented in this build yet'),
               (['-0'], "xargs: option '-0' is not implemented in this build yet"),
               (['echo'], "xargs: running 'echo' is not implemented in this build yet")],

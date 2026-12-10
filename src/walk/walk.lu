@@ -1,0 +1,348 @@
+//! The walk of the first light: starting points as given, then each
+//! directory's entries in GNU's order (`order`), pre-order or, under
+//! `-depth`, post-order; `-P` follows no link, `-H` the starting points'
+//! own, `-L` every link. Every directory is held open while its children are
+//! read and entered (one descriptor per level for now: the bounded set of the
+//! design comes with the deep rows). Diagnostics are GNU's words, the output
+//! flushed first; the status becomes 1 at the first.
+
+use std.fs
+use order
+
+pub struct Walker {
+    out: List[byte],
+    status: int,
+    follow: int,
+    depth_first: bool,
+    // devices whose file system was asked, and whether each sorts
+    devs: List[int],
+    dev_sorts: List[bool],
+    // under -L, the open directories' device and inode, to refuse a loop
+    anc_dev: List[int],
+    anc_ino: List[int],
+}
+
+pub fn new(follow: int, depth_first: bool) -> Walker {
+    Walker {
+        out: List[byte](),
+        status: 0,
+        follow: follow,
+        depth_first: depth_first,
+        devs: List[int](),
+        dev_sorts: List[bool](),
+        anc_dev: List[int](),
+        anc_ino: List[int](),
+    }
+}
+
+/// Flush what is buffered; the status the program exits with.
+pub fn finish(mut w: Walker) -> int {
+    flush(mut w)
+    w.status
+}
+
+fn flush(mut w: Walker) {
+    if w.out.len > 0 {
+        var so = fs.stdout()
+        fs.write_chunk(mut so, w.out) else |_| { }
+        (mut w.out).reset()
+    }
+}
+
+fn emit(mut w: Walker, path: List[byte]) {
+    for b in path {
+        (mut w.out).push(b)
+    }
+    (mut w.out).push(10 as byte)
+    if w.out.len >= 65536 {
+        flush(mut w)
+    }
+}
+
+fn diag(mut w: Walker, path: List[byte], why: str) {
+    flush(mut w)
+    let p = str_from_utf8(path) else "?"
+    eprint("find: '{p}': {why}")
+    w.status = 1
+}
+
+fn join(path: List[byte], name: List[byte]) -> List[byte] {
+    var out = List[byte]()
+    for b in path {
+        (mut out).push(b)
+    }
+    if path.len == 0 || path[path.len - 1] as int != 47 {
+        (mut out).push(47 as byte)
+    }
+    for b in name {
+        (mut out).push(b)
+    }
+    out
+}
+
+// The kind of `path`: its own (a link is 3) unless `follow`; -1 missing,
+// -2 denied, -3 another error.
+fn kind_of(path: str, follow: bool) -> int {
+    if follow {
+        let i = fs.stat(path) else |e| match e {
+            not_found => { return -1 },
+            denied => { return -2 },
+            io => { return -3 },
+        }
+        return i.kind
+    }
+    let i = fs.lstat(path) else |e| match e {
+        not_found => { return -1 },
+        denied => { return -2 },
+        io => { return -3 },
+    }
+    i.kind
+}
+
+// The inode number of `name` in `d`, by its own record (no link followed);
+// 0 when the host gives none. Only a block that sorts asks (until the
+// listing carries inode numbers: wolf-std#192).
+fn ino_at(d: fs.File, name: List[byte]) -> int {
+    let n = str_from_utf8(name) else ""
+    if n == "" {
+        return 0
+    }
+    let i = fs.lstat_at(d, n) else |_| { return 0 }
+    i.ino
+}
+
+// Whether the directory held in `d` (at `p`) is on a file system that
+// sorts, asked once per device.
+fn sorts_here(mut w: Walker, mut d: fs.File, p: str) -> bool {
+    let rec = fs.fstat_record(mut d) else |_| { return true }
+    var i = 0
+    while i < w.devs.len {
+        if w.devs[i] == rec.dev {
+            return w.dev_sorts[i]
+        }
+        i = i + 1
+    }
+    let v = fs.statfs(p) else |_| { return true }
+    let answer = order.sorts(v.type_number)
+    (mut w.devs).push(rec.dev)
+    (mut w.dev_sorts).push(answer)
+    answer
+}
+
+// The listing positions of `es` in the order they are printed.
+fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[int] {
+    let n = es.len
+    var out = List[int]()
+    var known = false
+    var fs_sorts = false
+    for s in order.block_starts(n) {
+        let len = order.block_len(n, s)
+        var sorted = false
+        if len > order.sort_above() {
+            if !known {
+                fs_sorts = sorts_here(mut w, mut d, p)
+                known = true
+            }
+            sorted = fs_sorts
+        }
+        if sorted {
+            var inodes = List[int]()
+            var i = 0
+            while i < len {
+                (mut inodes).push(ino_at(d, es[s + i].name))
+                i = i + 1
+            }
+            for k in order.block_order(inodes) {
+                (mut out).push(s + k)
+            }
+        } else {
+            var i = 0
+            while i < len {
+                (mut out).push(s + i)
+                i = i + 1
+            }
+        }
+    }
+    out
+}
+
+// Under -L, whether the directory held in `d` is one of the open ones.
+fn is_loop(mut w: Walker, mut d: fs.File) -> bool {
+    let rec = fs.fstat_record(mut d) else |_| { return false }
+    var i = 0
+    while i < w.anc_dev.len {
+        if w.anc_dev[i] == rec.dev && w.anc_ino[i] == rec.ino {
+            return true
+        }
+        i = i + 1
+    }
+    (mut w.anc_dev).push(rec.dev)
+    (mut w.anc_ino).push(rec.ino)
+    false
+}
+
+fn leave(mut w: Walker) {
+    if w.follow == 2 && w.anc_dev.len > 0 {
+        let a = (mut w.anc_dev).pop() else |_| { return }
+        let b = (mut w.anc_ino).pop() else |_| { return }
+    }
+}
+
+// The directory `path`, held in `d`: its children, each printed and, if a
+// directory, entered.
+fn children(mut w: Walker, mut d: fs.File, path: List[byte]) {
+    let p = str_from_utf8(path) else ""
+    let es = fs.entries_at(mut d) else |e| match e {
+        denied => {
+            diag(mut w, path, "Permission denied")
+            return
+        },
+        not_found => {
+            diag(mut w, path, "No such file or directory")
+            return
+        },
+        invalid => {
+            diag(mut w, path, "Not a directory")
+            return
+        },
+        unsupported => {
+            diag(mut w, path, "Operation not supported")
+            return
+        },
+        io => {
+            diag(mut w, path, "Input/output error")
+            return
+        },
+    }
+    for k in ordered(mut w, mut d, p, es) {
+        let e = es[k]
+        let child = join(path, e.name)
+        let cs = str_from_utf8(child) else ""
+        var kind = e.kind
+        if kind == 2 && cs != "" {
+            kind = kind_of(cs, false)
+        }
+        if kind == 3 && w.follow == 2 && cs != "" {
+            let t = kind_of(cs, true)
+            if t >= 0 {
+                kind = t
+            }
+        }
+        if kind == 1 {
+            node(mut w, d, e.name, child, w.follow == 2)
+        } else {
+            emit(mut w, child)
+        }
+    }
+}
+
+// A directory reached as `name` in `parent` (or by its path when `by_path`):
+// printed before or after its children, and entered.
+fn node(mut w: Walker, parent: fs.File, name: List[byte], path: List[byte], by_path: bool) {
+    if !w.depth_first {
+        emit(mut w, path)
+    }
+    let ns = str_from_utf8(name) else ""
+    let ps = str_from_utf8(path) else ""
+    var opened = true
+    var c = fs.stdin()
+    if by_path {
+        c = fs.open_dir(ps) else |e| match e {
+            not_found => {
+                diag(mut w, path, "No such file or directory")
+                opened = false
+                fs.stdin()
+            },
+            denied => {
+                diag(mut w, path, "Permission denied")
+                opened = false
+                fs.stdin()
+            },
+            invalid => {
+                diag(mut w, path, "Not a directory")
+                opened = false
+                fs.stdin()
+            },
+            io => {
+                diag(mut w, path, "Input/output error")
+                opened = false
+                fs.stdin()
+            },
+        }
+    } else {
+        c = fs.open_dir_at(parent, ns) else |e| match e {
+            denied => {
+                diag(mut w, path, "Permission denied")
+                opened = false
+                fs.stdin()
+            },
+            not_found => {
+                diag(mut w, path, "No such file or directory")
+                opened = false
+                fs.stdin()
+            },
+            invalid => {
+                diag(mut w, path, "Not a directory")
+                opened = false
+                fs.stdin()
+            },
+            unsupported => {
+                diag(mut w, path, "Operation not supported")
+                opened = false
+                fs.stdin()
+            },
+            io => {
+                diag(mut w, path, "Input/output error")
+                opened = false
+                fs.stdin()
+            },
+        }
+    }
+    if opened {
+        if w.follow == 2 && is_loop(mut w, mut c) {
+            diag(mut w, path, "File system loop detected")
+        } else {
+            children(mut w, mut c, path)
+            leave(mut w)
+        }
+        fs.close(take c) else |_| { }
+    }
+    if w.depth_first {
+        emit(mut w, path)
+    }
+}
+
+/// One starting point, as given.
+pub fn start(mut w: Walker, path: List[byte]) {
+    if path.len == 0 {
+        diag(mut w, path, "No such file or directory")
+        return
+    }
+    let p = str_from_utf8(path) else ""
+    if p == "" {
+        diag(mut w, path, "a starting point that is not UTF-8 is not handled by this build yet")
+        return
+    }
+    var kind = kind_of(p, w.follow >= 1)
+    if kind == -1 && w.follow >= 1 {
+        // a dangling link is itself under -H and -L
+        kind = kind_of(p, false)
+    }
+    if kind == -1 {
+        diag(mut w, path, "No such file or directory")
+        return
+    }
+    if kind == -2 {
+        diag(mut w, path, "Permission denied")
+        return
+    }
+    if kind == -3 {
+        diag(mut w, path, "Input/output error")
+        return
+    }
+    if kind != 1 {
+        emit(mut w, path)
+        return
+    }
+    node(mut w, fs.stdin(), path, path, true)
+}

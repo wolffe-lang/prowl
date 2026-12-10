@@ -1,0 +1,81 @@
+//! The first light's command line for find: the global options before the
+//! starting points (`-P`, `-H`, `-L`; the last wins), the starting points
+//! (every argument up to the first that starts an expression), and the few
+//! expression words the walk alone needs (`-depth`, `-d`, `-follow`,
+//! `-print`). Any other expression word is GNU's "unknown predicate" for now;
+//! the expression parser replaces this when its family lands.
+
+pub struct Opts {
+    // 0 -P (never follow), 1 -H (follow starting points), 2 -L (follow all)
+    follow: int,
+    depth_first: bool,
+    starts: List[List[byte]],
+    // the first word no part of this build takes, empty when none
+    unknown: List[byte],
+}
+
+/// Whether `w` begins an expression: `-` and more, or `(`, `)`, `!`, `,`.
+pub fn starts_expression(w: List[byte]) -> bool {
+    if w.len == 0 {
+        return false
+    }
+    let c = w[0] as int
+    if c == 45 {
+        return w.len > 1
+    }
+    w.len == 1 && (c == 40 || c == 41 || c == 33 || c == 44)
+}
+
+fn is(w: List[byte], s: str) -> bool {
+    let b = s.bytes()
+    if w.len != b.len {
+        return false
+    }
+    var i = 0
+    while i < w.len {
+        if w[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// argv without argv[0].
+pub fn parse(args: List[List[byte]]) -> Opts {
+    var o = Opts { follow: 0, depth_first: false, starts: List[List[byte]](), unknown: List[byte]() }
+    var i = 0
+    while i < args.len {
+        let w = args[i]
+        if is(w, "-P") {
+            o.follow = 0
+        } else if is(w, "-H") {
+            o.follow = 1
+        } else if is(w, "-L") {
+            o.follow = 2
+        } else {
+            break
+        }
+        i = i + 1
+    }
+    while i < args.len && !starts_expression(args[i]) {
+        (mut o.starts).push(args[i])
+        i = i + 1
+    }
+    while i < args.len {
+        let w = args[i]
+        if is(w, "-depth") || is(w, "-d") {
+            o.depth_first = true
+        } else if is(w, "-follow") {
+            o.follow = 2
+        } else if is(w, "-print") {
+            // the default action, the only one this build has
+        } else {
+            if o.unknown.len == 0 {
+                o.unknown = w
+            }
+        }
+        i = i + 1
+    }
+    o
+}

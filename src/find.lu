@@ -5,7 +5,33 @@
 // black-box runs of the pinned build. No findutils, gnulib, busybox, toybox,
 // BSD or fd source is read.
 use cli
+use opts
+use walk
 
 fn main() -> int {
-    cli.run("find")
+    let args = env_args_bytes()
+    let what = cli.action(args)
+    if what == "help" || what == "version" {
+        return cli.run("find")
+    }
+    var rest = List[List[byte]]()
+    var i = 1
+    while i < args.len {
+        (mut rest).push(args[i])
+        i = i + 1
+    }
+    let o = opts.parse(rest)
+    if o.unknown.len > 0 {
+        let u = str_from_utf8(o.unknown) else "?"
+        eprint("find: unknown predicate `{u}'")
+        return 1
+    }
+    var w = walk.new(o.follow, o.depth_first)
+    if o.starts.len == 0 {
+        walk.start(mut w, ".".bytes())
+    }
+    for s in o.starts {
+        walk.start(mut w, s)
+    }
+    walk.finish(mut w)
 }
