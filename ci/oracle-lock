@@ -1,0 +1,19 @@
+#!/bin/sh
+# ci/oracle-lock — resolve the oracle image's package closure. By hand only, never in a job, in a container of
+# the base tarball with network:
+#
+#   podman import ubuntu-base-24.04.4-base-amd64.tar.gz localhost/prowl-base
+#   podman run --rm -v "$PWD/ci:/ci:ro" localhost/prowl-base sh /ci/oracle-lock > print-uris.txt
+#   python3 -I ci/oracle-inputs lock-from print-uris.txt    # the lock's deb lines
+#
+# Prints apt's `--print-uris` line for every package the install would fetch beyond the base: `'URI' FILE
+# SIZE SHA512:HEX`, the digest from Ubuntu's signed index. Each apt call is bounded; a failure exits 75 and
+# says which call failed.
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+packages="gcc make libc6-dev binutils python3 xz-utils time strace clang lld"
+timeout --kill-after=30 300 apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 \
+    -o Acquire::http::Timeout=60 update >/dev/null || { echo "ORACLE-LOCK FAILED apt-get update" >&2; exit 75; }
+# shellcheck disable=SC2086
+timeout --kill-after=30 120 apt-get install --print-uris -qq -y --no-install-recommends $packages ||
+    { echo "ORACLE-LOCK FAILED apt-get install --print-uris" >&2; exit 75; }
