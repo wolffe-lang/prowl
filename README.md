@@ -16,7 +16,10 @@ unprivileged user, in an Ubuntu 24.04 image that is built with no network at all
 Every input of that image is held by digest: Canonical's root filesystem tarball, each package of a lock file
 (`ci/oracle-inputs.lock`), and findutils' tarball, accepted on its published sha256, with its signature checked
 at the signer's fingerprint (`prowl-oracle.toml`). `ci/oracle-inputs` fetches them through a ladder of sources,
-each attempt bounded, so no job waits on a package archive. The package closure is resolved by hand from Ubuntu's
+each attempt bounded, so no job waits on a package archive. The root filesystem tarball and GNU's files, which have
+no other durable source, are also kept unmodified on this repository's `oracle-inputs` branch, asked first for
+them. The packages are not kept there: each has three sources of its own (the archive's pool, Launchpad's
+librarian and the archive's snapshot), and each is held to a digest read from a signed index. The package closure is resolved by hand from Ubuntu's
 signed package indexes alone (`ci/oracle-lock`): each index is verified against the archive key that the root
 filesystem tarball carries, and each package's size and digest are read from it, so no working mirror and no apt
 are needed. The lock is committed with the closure's index entries (`ci/oracle-inputs.packages`), from which apt
