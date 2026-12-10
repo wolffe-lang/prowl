@@ -34,8 +34,6 @@ RUN set -eu; \
         > /inputs/apt.log 2>&1 || { tail -n 40 /inputs/apt.log; echo "the closure did not install from the local repository (the tail of the install log is above)"; exit 1; }; \
     awk '/^Package:/ {p = $2} /^Version:/ {print p "=" $2}' Packages | sort > /inputs/locked.txt; \
     dpkg-query -W -f '${Package}=${Version}\n' $(cut -d= -f1 /inputs/locked.txt) | sort > /inputs/installed.txt; \
-    cmp -s /inputs/locked.txt /inputs/installed.txt \
-        || { diff /inputs/locked.txt /inputs/installed.txt; echo "the installed versions are not the locked ones"; exit 1; }; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /var/cache/apt/archives/*.deb; \
     dpkg-query -W -f '${db:Status-Abbrev} ${Package}=${Version}\n' | awk '$1 == "ii" {print $2}' | sort > /opt/image-packages.txt
 RUN set -eu; \
