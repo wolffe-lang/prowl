@@ -699,6 +699,23 @@ def self_test():
         say(ok, 'OS18 --record writes the table: a header naming what made it, then per case its class (hosted, '
                 'card-only and why, macOS or not) and GNU\'s status, stdout and stderr as digests and sorted '
                 'records (%s)' % ((broken or (head.get('record'), kinds, sorted(rows_))),))
+        linked = tmp / 'linked'
+        linked.mkdir()
+        try:
+            make_tree(linked, {'entries': [{'d': 't'}, {'f': 't/f'}, {'l': 't/l', 'to': 'f'}, {'l': 't/m', 'to': 'no'}]})
+            lmodes = [stat.S_IMODE(os.lstat(linked / 't' / n).st_mode) for n in ('l', 'm')]
+            broken = None
+        except Exception as e:
+            lmodes, broken = [], '%s: %s' % (type(e).__name__, e)
+        say(broken is None and lmodes == [0o777, 0o777],
+            'OS19 a link the harness makes has mode 0777 on every host, as Linux gives every link (%s)'
+            % (broken or ' '.join('%o' % m for m in lmodes)))
+        batch = classify({'name': 'exec-x', 'prog': 'find', 'argv': ['t', '-exec', 'echo', '{}', '+']})
+        each = classify({'name': 'exec-y', 'prog': 'find', 'argv': ['t', '-exec', 'echo', '{}', ';']})
+        plus = classify({'name': 'exec-z', 'prog': 'find', 'argv': ['t', '-name', '+']})
+        say(batch[0] == 'card-only' and 'batch' in batch[1] and each[0] == 'hosted' and plus[0] == 'hosted',
+            'OS20 a case with -exec ... {} + is card-only: a batch line holds its paths in directory order (%s)'
+            % ((batch, each, plus),))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
