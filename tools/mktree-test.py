@@ -8,11 +8,15 @@
   MK5 two names in one directory that differ only in letter case are refused, unless allowed
   MK6 a DIR that exists, an unknown tree and an unknown setting are refused (exit 2)
   MK7 --remove takes away a tree deeper than PATH_MAX and Python's recursion limit
+  MK8 every tree at its default size, at seeds 1 and 7, names no path twice (the wide tree's million files
+      included): the spec is made in memory, nothing is built
 
 Prints PASS or FAIL per row, then MKTREE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -105,6 +109,18 @@ finally:
     mk.remove(scratch)
 say(rc1 == 2 and 'exists' in out1 and rc2 == 2 and 'no tree named' in out2 and rc3 == 2 and 'no setting' in out3,
     'MK6 an existing DIR, an unknown tree and an unknown setting are refused (exit %d %d %d)' % (rc1, rc2, rc3))
+
+# MK8
+twice = []
+for tree in sorted(mk.BUILDERS):
+    for seed in (1, 7):
+        heard = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(heard):
+                n = len(mk.spec(tree, seed, []))
+        except SystemExit:
+            twice.append('%s seed %d: %s' % (tree, seed, heard.getvalue().strip().replace('mktree: REFUSED: ', '')))
+say(not twice, 'MK8 every default tree at seeds 1 and 7 names no path twice%s' % (': ' + '; '.join(twice) if twice else ''))
 
 print('MKTREE-ROWS rows=%d failed=%d' % (rows, fails))
 sys.exit(1 if fails else 0)
