@@ -7,16 +7,13 @@
       prowl-oracle.toml's three digests as the build args.
   OI2 ci/oracle-inputs.lock parses: one base line at Canonical's digest, every deb line a pool path, a size and a
       sha512. While it lists no package, ci/oracle-inputs and ci/oracle-image refuse by name with exit 75.
-  OI3 the fetch ladder, against a loopback server that answers by a plan: a kept copy first, then the
-      librarian, then the archive (retried); a source that failed two files in a row is skipped; a wrong digest
-      is never accepted; sources.txt names the source of every file; a second run finds every file there and asks
-      nothing; a file no source serves is `FETCH-FAILURE oracle-inputs: FILE: SOURCES`, exit 75.
   OI4 the bounds: 30 s to connect and read, 180 s a file, 2,400 s the whole fetch, pauses of 10 and 20 s, a
       source skipped after 2 failures in a row.
   OI5 `lock-from` turns apt's --print-uris lines, and the same lines with a set name in front, into sorted deb
       lines; other sets and noise are dropped.
   OI6 ci/oracle-image against a stand-in engine: the key follows the recipe's three files; a cold build gets
       --network none and the three build args and is saved under --cache; a warm cache is loaded, not built.
+The fetch ladder's own rows are ci/fetch-retry-test.py's inputs-* rows.
 
 Prints PASS or FAIL per row, then ORACLE-IMAGE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -90,29 +87,6 @@ if not debs:
         'OI2 with no package pinned, fetch and the image refuse by name (exit %d, %d)' % (r1.returncode, r2.returncode))
 
 
-# OI3: a copy of the tools in a scratch tree, with a test lock and pin, against a planned loopback server
-class Server:
-    def __init__(self):
-        self.plan, self.hits = {}, []
-        srv = self
-
-        class H(http.server.BaseHTTPRequestHandler):
-            def do_GET(self):
-                srv.hits.append(self.path)
-                steps = srv.plan.get(self.path, [(404, b'')])
-                status, body = steps[0] if len(steps) == 1 else steps.pop(0)
-                self.send_response(status)
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-
-            def log_message(self, *a):
-                pass
-        self.httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
-        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
-        self.url = 'http://127.0.0.1:%d' % self.httpd.server_address[1]
-
-
 FAKE_ENGINE = '''#!/usr/bin/env python3
 import pathlib, sys
 st = pathlib.Path(%r)
@@ -145,70 +119,34 @@ def blob(name):
     return hashlib.sha256(name.encode()).digest() * 40
 
 
-srv = Server()
+# OI6 needs filled inputs: they are written in place (the fetch ladder's rows are ci/fetch-retry-test.py's), so the
+# image tool's own fetch finds every file there and asks no source.
 tree = pathlib.Path(tempfile.mkdtemp(prefix='oracle-image-test-'))
 try:
     (tree / 'ci').mkdir()
     shutil.copy2(ROOT / 'ci' / 'oracle-inputs', tree / 'ci' / 'oracle-inputs')
     shutil.copy2(ROOT / 'ci' / 'oracle-image', tree / 'ci' / 'oracle-image')
     shutil.copy2(ROOT / 'ci' / 'oracle.Containerfile', tree / 'ci' / 'oracle.Containerfile')
-    files = {n: blob(n) for n in ('base.tar.gz', 'f.tar.xz', 'f.tar.xz.sig', 'keyring.gpg', 'd1.deb', 'd2.deb', 'd3.deb', 'd4.deb', 'd5.deb')}
-    lines = ['base base.tar.gz %d %s %s/up/base.tar.gz' % (len(files['base.tar.gz']), hashlib.sha256(files['base.tar.gz']).hexdigest(), srv.url),
-             'source kept %s/kept' % srv.url]
-    for d in ('d1', 'd2', 'd3', 'd4', 'd5'):
+    files = {n: blob(n) for n in ('base.tar.gz', 'f.tar.xz', 'f.tar.xz.sig', 'keyring.gpg', 'd1.deb', 'd2.deb')}
+    nowhere = 'http://127.0.0.1:9'
+    lines = ['base base.tar.gz %d %s %s/base.tar.gz' % (len(files['base.tar.gz']), hashlib.sha256(files['base.tar.gz']).hexdigest(), nowhere)]
+    for d in ('d1', 'd2'):
         lines.append('deb pool/main/x/%s/%s.deb %d %s' % (d, d, len(files[d + '.deb']), hashlib.sha512(files[d + '.deb']).hexdigest()))
     (tree / 'ci' / 'oracle-inputs.lock').write_text('\n'.join(lines) + '\n')
     (tree / 'prowl-oracle.toml').write_text(
-        '[oracle]\ntarball = "f.tar.xz"\nsize = %d\nsha256 = "%s"\nurls = ["%s/gnu/f.tar.xz"]\nsig = "f.tar.xz.sig"\n'
-        'sig_sha256 = "%s"\nsig_urls = ["%s/gnu/f.tar.xz.sig"]\nkeyring = "keyring.gpg"\nkeyring_urls = ["%s/gnu/keyring.gpg"]\n'
-        'signing_fingerprint = "ABCD"\n' % (len(files['f.tar.xz']), hashlib.sha256(files['f.tar.xz']).hexdigest(), srv.url,
-                                             hashlib.sha256(files['f.tar.xz.sig']).hexdigest(), srv.url, srv.url))
-    ok = lambda b: [(200, b)]
-    srv.plan.update({'/up/base.tar.gz': ok(files['base.tar.gz']), '/gnu/f.tar.xz': ok(files['f.tar.xz']),
-                     '/gnu/f.tar.xz.sig': ok(files['f.tar.xz.sig']), '/gnu/keyring.gpg': ok(files['keyring.gpg']),
-                     '/kept/base.tar.gz': ok(b'not the base'),
-                     '/kept/f.tar.xz': ok(files['f.tar.xz']), '/kept/f.tar.xz.sig': ok(files['f.tar.xz.sig']),
-                     '/kept/keyring.gpg': ok(files['keyring.gpg']),
-                     '/kept/d1.deb': ok(files['d1.deb']),
-                     '/lib/d2.deb': ok(files['d2.deb']),
-                     '/archive/pool/main/x/d3/d3.deb': ok(files['d3.deb']),
-                     '/lib/d4.deb': ok(b'wrong bytes'),
-                     '/archive/pool/main/x/d4/d4.deb': [(503, b''), (200, files['d4.deb'])],
-                     '/archive/pool/main/x/d5/d5.deb': ok(files['d5.deb'])})
-    env = dict(os.environ, PROWL_INPUTS_LIBRARIAN=srv.url + '/lib/', PROWL_INPUTS_ARCHIVE=srv.url + '/archive/',
-               PROWL_INPUTS_PAUSE='0')
+        '[oracle]\ntarball = "f.tar.xz"\nsize = %d\nsha256 = "%s"\nurls = ["%s/f.tar.xz"]\nsig = "f.tar.xz.sig"\n'
+        'sig_sha256 = "%s"\nsig_urls = ["%s/f.tar.xz.sig"]\nkeyring = "keyring.gpg"\nkeyring_urls = ["%s/keyring.gpg"]\n'
+        'signing_fingerprint = "ABCD"\n' % (len(files['f.tar.xz']), hashlib.sha256(files['f.tar.xz']).hexdigest(), nowhere,
+                                             hashlib.sha256(files['f.tar.xz.sig']).hexdigest(), nowhere, nowhere))
     out = tree / 'inputs'
-    r = subprocess.run([sys.executable, '-I', str(tree / 'ci' / 'oracle-inputs'), 'fetch', str(out)], capture_output=True,
-                       text=True, env=env)
-    served = dict((l.split()[0], l.split()[3]) for l in (out / 'sources.txt').read_text().splitlines()) if r.returncode == 0 else {}
-    src = lambda f: served.get(f, '').replace(srv.url, '')
-    say(r.returncode == 0 and src('debs/d1.deb') == '/kept/d1.deb' and src('debs/d2.deb') == '/lib/d2.deb'
-        and src('debs/d3.deb') == '/archive/pool/main/x/d3/d3.deb' and src('debs/d4.deb') == '/archive/pool/main/x/d4/d4.deb'
-        and src('debs/d5.deb') == '/archive/pool/main/x/d5/d5.deb'
-        and src('base.tar.gz') == '/up/base.tar.gz' and src('gnu/f.tar.xz') == '/kept/f.tar.xz'
-        and 'MISMATCH base.tar.gz from kept' in r.stdout and 'MISMATCH d4.deb from librarian' in r.stdout
-        and 'kept skipped for the rest of the run after 2 failures in a row' in r.stdout
-        and 'librarian skipped for the rest of the run after 2 failures in a row' in r.stdout
-        and '/kept/d4.deb' not in srv.hits and '/lib/d5.deb' not in srv.hits
-        and srv.hits.count('/archive/pool/main/x/d4/d4.deb') == 2,
-        'OI3 the ladder: kept copy, librarian, archive retried; a source skipped after two failures; no wrong digest kept%s'
-        % ('' if r.returncode == 0 else ': exit %d %s' % (r.returncode, r.stdout[-300:])))
-    sums = (out / 'debs.sums').read_text() if r.returncode == 0 else ''
-    say(sums.count('\n') == 5 and all(hashlib.sha512(files[d]).hexdigest() + '  ' + d in sums for d in ('d1.deb', 'd5.deb')),
-        'OI3 debs.sums holds each package\'s sha512')
-    before = len(srv.hits)
-    r = subprocess.run([sys.executable, '-I', str(tree / 'ci' / 'oracle-inputs'), 'fetch', str(out)], capture_output=True,
-                       text=True, env=env)
-    say(r.returncode == 0 and len(srv.hits) == before and r.stdout.count('source=already-there') == 9,
-        'OI3 a second run finds every file there and asks nothing (%d requests)' % (len(srv.hits) - before))
-    lines.append('deb pool/main/x/d6/d6.deb 10 %s' % ('0' * 128))
-    (tree / 'ci' / 'oracle-inputs.lock').write_text('\n'.join(lines) + '\n')
-    r = subprocess.run([sys.executable, '-I', str(tree / 'ci' / 'oracle-inputs'), 'fetch', str(out)], capture_output=True,
-                       text=True, env=env)
-    say(r.returncode == 75 and 'FETCH-FAILURE oracle-inputs: d6.deb: kept, librarian, archive' in r.stdout,
-        'OI3 a file no source serves is a named FETCH-FAILURE, exit %d' % r.returncode)
-    lines.pop()
-    (tree / 'ci' / 'oracle-inputs.lock').write_text('\n'.join(lines) + '\n')
+    (out / 'gnu').mkdir(parents=True)
+    (out / 'debs').mkdir()
+    (out / 'base.tar.gz').write_bytes(files['base.tar.gz'])
+    for n in ('f.tar.xz', 'f.tar.xz.sig', 'keyring.gpg'):
+        (out / 'gnu' / n).write_bytes(files[n])
+    for n in ('d1.deb', 'd2.deb'):
+        (out / 'debs' / n).write_bytes(files[n])
+    env = dict(os.environ, PROWL_INPUTS_PAUSE='0')
 
     # OI6: the image tool against a stand-in engine, over the filled inputs
     state = tree / 'engine-state'
@@ -238,7 +176,6 @@ try:
     k2 = load(tree / 'ci' / 'oracle-image', 'oracle_image_copy2').key()
     say(k2 != k, 'OI6 the key follows the recipe (%s, then %s)' % (k, k2))
 finally:
-    srv.httpd.shutdown()
     shutil.rmtree(tree, ignore_errors=True)
 
 # OI4
