@@ -234,6 +234,20 @@ def self_test():
         c7, b7 = run([dict(case, name='walk-new')], 'plain')
         say(b7 is None and c7.get('unrecorded') == 1,
             'RP7 a case with no record yet is counted by name, not run (%s)' % ((b7 or c7),))
+        # a table recorded under older rules: the batch case's row says hosted; the head's rules make it card-only
+        batch = dict(case, name='exec-batch', argv=['t', '-exec', 'echo', '{}', '+'])
+        old_table = tmp / 'old-table.jsonl'
+        (tmp / 'rec-old').mkdir()
+        oracle.oracle([batch], {'find': progs['plain']}, bins['plain'], tmp / 'rec-old', {}, {}, 'SELF',
+                      record=old_table)
+        lines = [json.loads(x) for x in old_table.read_text().splitlines()]
+        for x in lines[1:]:
+            x.update(replay='hosted', why='', macos=True)
+        old_table.write_text(''.join(json.dumps(x, sort_keys=True) + '\n' for x in lines))
+        c8, b8 = run([batch], 'rev', tab=old_table)
+        say(b8 is None and c8.get('card-only') == 1 and c8.get('agree') == 0 and c8.get('differ') == 0,
+            'RP8 a case the head\'s rules make card-only is card-only, though the table says hosted (%s)'
+            % ((b8 or c8),))
     finally:
         oracle.MKTREE.remove(tmp)
     print('REPLAY-SELF-TEST rows=%d failed=%d' % (rows, fails))
