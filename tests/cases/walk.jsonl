@@ -1,0 +1,25 @@
+{"name": "walk-none", "prog": "find", "argv": [], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-dot", "prog": "find", "argv": ["."], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-dot-slash", "prog": "find", "argv": ["./"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-t", "prog": "find", "argv": ["t"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-t-slash", "prog": "find", "argv": ["t/"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-t-double-slash", "prog": "find", "argv": ["t//"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-t-dot", "prog": "find", "argv": ["t/."], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-sub-trailing", "prog": "find", "argv": ["t/sub/"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-missing", "prog": "find", "argv": ["nope"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-empty", "prog": "find", "argv": [""], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-missing-then-t", "prog": "find", "argv": ["nope", "t"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-file", "prog": "find", "argv": ["t/a"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-link-p", "prog": "find", "argv": ["t/dirlink"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-link-h", "prog": "find", "argv": ["-H", "t/dirlink"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-link-l", "prog": "find", "argv": ["-L", "t/dirlink"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-link-hl", "prog": "find", "argv": ["-H", "-L", "t/dirlink"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-follow", "prog": "find", "argv": ["t/dirlink", "-follow"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-dotdot", "prog": "find", "argv": [".."], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t/sub"}
+{"name": "walk-two-starts", "prog": "find", "argv": ["t/sub", "t/emptydir"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-same-twice", "prog": "find", "argv": ["t", "t"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-depth", "prog": "find", "argv": ["t", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-d", "prog": "find", "argv": ["t", "-d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-dash-start", "prog": "find", "argv": ["-dash"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-name-trailing", "prog": "find", "argv": ["t/sub/", "-name", "sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-dangling-l", "prog": "find", "argv": ["-L", "t/dangling"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
