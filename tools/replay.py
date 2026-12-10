@@ -13,8 +13,10 @@ by NUL), sorted. Directory order belongs to each file system, and this host's ar
 case agrees when the status, the stdout records and the stderr records agree (and, for a merged case, the merged
 run's status); the exact digests only count how many also agree in order, never gate. A case published in
 `tests/divergences.json` or `tests/upstream-blocked.json` agrees when prowl's outcome is its entry's, compared the
-same way. A case whose digest no longer matches its record is stale. Card-only cases, cases this host does not run
-and cases with no record yet are counted and printed by name and reason, never run. Exit 1 on any difference, stale
+same way. A case whose digest no longer matches its record is stale. A case is card-only when its record says so
+or the head's class rules do (`tools/oracle.py`'s `classify`: a table recorded under older rules may call hosted what
+the head knows to depend on the host). Card-only cases, cases this host does not run and cases with no record yet
+are counted and printed by name and reason, never run. Exit 1 on any difference, stale
 record or harness failure; 2 on a refusal.
 """
 import argparse, fnmatch, importlib.util, json, os, pathlib, sys, tempfile
@@ -97,11 +99,15 @@ def replay(cases, head, table, bin_dir, host, reviews, blocked, scratch_root):
             counts['stale'] += 1
             print('STALE %s (the case moved since its record: record it again)' % name, flush=True)
             continue
-        if row.get('replay') != 'hosted':
+        # the head's rules as well as the record's: a table recorded under older rules may call hosted what the
+        # head knows to depend on the host
+        rule, rule_why, rule_macos = oracle.classify(case)
+        if row.get('replay') != 'hosted' or rule != 'hosted':
             counts['card-only'] += 1
-            print('CARD-ONLY %s (%s)' % (name, row.get('why')), flush=True)
+            print('CARD-ONLY %s (%s)' % (name, row.get('why') if row.get('replay') != 'hosted' else rule_why),
+                  flush=True)
             continue
-        if host == 'macos' and not row.get('macos'):
+        if host == 'macos' and not (row.get('macos') and rule_macos):
             counts['not-this-host'] += 1
             print('NOT-THIS-HOST %s (GNU\'s Linux result is not the bar on macOS)' % name, flush=True)
             continue
