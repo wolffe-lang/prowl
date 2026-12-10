@@ -17,6 +17,9 @@
       --network none and the five build args, a context holding the local repository (Packages as locked, each
       package at its pool path, their sums) and is saved under --cache; a warm cache is loaded, not built.
   OI7 a packages file that is not the one the lock names is refused by name before any fetch or build (exit 1).
+  OI8 the oracle is pinned: prowl-oracle.toml's find_sha256 and xargs_sha256 are sha256 digests, and its
+      glibc_line is the first line of the C library the lock installs (libc6 at the version
+      ci/oracle-inputs.packages names), so a lock that moves libc6 fails here until the identity is measured again.
 The fetch ladder's own rows are ci/fetch-retry-test.py's inputs-* rows; the lock's are ci/oracle-lock-test.py's.
 
 Prints PASS or FAIL per row, then ORACLE-IMAGE-ROWS rows=N failed=M; exit 1 when any row fails.
@@ -241,6 +244,15 @@ finally:
 say((inputs.CONNECT_READ, inputs.WHOLE_FILE, inputs.PAUSES, inputs.DEMOTE_AFTER) == (30, 180, (10, 20), 2)
     and float(os.environ.get('PROWL_INPUTS_BUDGET', '2400')) == inputs.BUDGET == 2400.0,
     'OI4 the bounds: 30 s connect and read, 180 s a file, 2,400 s in all, pauses 10 and 20 s, asked last after 2')
+
+# OI8
+pin8 = tomllib.loads((ROOT / 'prowl-oracle.toml').read_text())['oracle']
+pk8 = (ROOT / 'ci' / 'oracle-inputs.packages').read_text() if (ROOT / 'ci' / 'oracle-inputs.packages').is_file() else ''
+libc6 = re.search(r'^Package: libc6\n(?:.+\n)*?Version: (\S+)$', pk8, re.M)
+want8 = 'GNU C Library (Ubuntu GLIBC %s) stable release version %s.' % (libc6.group(1), libc6.group(1).split('-')[0]) if libc6 else None
+say(all(re.fullmatch(r'[0-9a-f]{64}', pin8.get(k, '')) for k in ('find_sha256', 'xargs_sha256')) and want8 is not None
+    and pin8.get('glibc_line') == want8,
+    'OI8 the oracle is pinned: both digests, and the glibc line of the locked libc6 (%s; pinned %r)' % (want8, pin8.get('glibc_line')))
 
 print('ORACLE-IMAGE-ROWS rows=%d failed=%d' % (rows, fails))
 sys.exit(1 if fails else 0)
