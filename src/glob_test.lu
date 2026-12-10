@@ -30,4 +30,30 @@ fn main() {
     assert(glob.matches("A*".bytes(), "a".bytes(), true))
     assert(glob.matches("*.TXT".bytes(), "b.txt".bytes(), true))
     assert(!glob.matches("A*".bytes(), "a".bytes(), false))
+    // GNU's matcher, measured on Linux (the glob-* rows at 3858fdf): a pattern ending in an unescaped backslash
+    // matches nothing
+    assert(!m("\\", "\\"))
+    assert(!m("a\\", "a\\"))
+    assert(!m("*\\", "a\\"))
+    assert(m("\\\\", "\\"))
+    // inside brackets a backslash escapes: `[\]` has no closing `]`, so its `[` is literal and `\]` is `]`
+    assert(m("[\\]", "[]"))
+    assert(!m("[\\]", "\\"))
+    assert(m("[\\]]", "]"))
+    // an unterminated bracket that ends in an unfinished range matches nothing; another unterminated `[` is literal
+    assert(!m("[*-", "[-"))
+    assert(m("[*", "[-"))
+    assert(m("[-", "[-"))
+    // the edges the rows measure next: a finished range before the end leaves the `[` literal; an escaped range
+    // end is a range end; a negated bracket ending in an unfinished range matches nothing
+    assert(m("[a-z", "[a-z"))
+    assert(!m("[a-z", "b"))
+    assert(!m("[!a-", "[!a-"))
+    assert(!m("*[a-", "x[a-"))
+    assert(m("[a-\\z]", "b"))
+    assert(!m("[a-\\z]", "\\"))
+    assert(m("[\\b", "[b"))
+    assert(m("[a-]", "-"))
+    assert(m("[!]", "[!]"))
+    assert(!glob.matches("[A-".bytes(), "[a-".bytes(), true))
 }
