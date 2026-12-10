@@ -27,3 +27,14 @@
 - `tools/mktree` names no two entries alike: the default wide tree (1,000,000 files) could not be built, because a
   random stem ending in a hex digit ran into the index after it (#2). The breadth, large and wide trees' digests
   change with it.
+- GNU's recorded results, replayed on the hosted runners: a run of the oracle image records each case's outcome
+  (`tools/oracle.py --record`, `tools/record-table.py`), and `tools/replay` compares prowl with the table
+  (`tests/gnu-record.jsonl`) by status and by each stream's records; order is counted and never gated, a moved
+  case is stale, and a host-dependent case is card-only, counted by reason.
+- Fixed from the first record: a pattern ending in an unescaped backslash, or in a range a bracket leaves
+  unfinished, matches nothing, and a backslash escapes inside brackets; `-perm +MODE` is symbolic and exact, and
+  `X` is computed per file type; `-user` and `-group` with no argument; under `-L` a link out of reach for want of
+  permission is reported and then printed; the global-option warning names the first word that is not an option,
+  and `-d`, `-mount` and `-noleaf` warn too; `-iname` with a slash warns; `-mount` leaves out entries on another
+  device.
+- Published differences: `--help`, `--version`, and `-L` past `PATH_MAX`, which GNU stops at.
