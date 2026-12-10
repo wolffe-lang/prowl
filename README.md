@@ -31,6 +31,11 @@ every row of `tests/cases/`. `xargs` answers `--help` and `--version` and refuse
     ([wolf-std#191]).
 
   Each of these rows keeps GNU's outcome as its witness in `tests/upstream-blocked.json`.
+- **Where prowl differs from GNU on purpose**, each difference is published with both outcomes in
+  `tests/divergences.json`:
+  - `--help` and `--version` print prowl's own text;
+  - under `-L`, GNU stops at a path of `PATH_MAX` bytes with `File name too long` and status 1, so it never
+    reaches an entry deeper than that; prowl reaches it, as both do without `-L`.
 
 [wolf-lang#687]: https://github.com/wolffe-lang/wolf-lang/issues/687
 [wolf-lang#1019]: https://github.com/wolffe-lang/wolf-lang/issues/1019
