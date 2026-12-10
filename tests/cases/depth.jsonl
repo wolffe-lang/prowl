@@ -1,0 +1,12 @@
+{"name": "depth-maxdepth-0", "prog": "find", "argv": ["t", "-maxdepth", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-maxdepth-1", "prog": "find", "argv": ["t", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-mindepth-1", "prog": "find", "argv": ["t", "-mindepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-min-max-2", "prog": "find", "argv": ["t", "-mindepth", "2", "-maxdepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-maxdepth-bad", "prog": "find", "argv": ["t", "-maxdepth", "x"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-maxdepth-negative", "prog": "find", "argv": ["t", "-maxdepth", "-1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-maxdepth-missing", "prog": "find", "argv": ["t", "-maxdepth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-warn-after-test", "prog": "find", "argv": ["t", "-type", "f", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-warn-depth-after-test", "prog": "find", "argv": ["t", "-name", "a", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-mindepth-big", "prog": "find", "argv": ["t", "-mindepth", "99"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-maxdepth-plus", "prog": "find", "argv": ["t", "-maxdepth", "+1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "depth-warn-mount", "prog": "find", "argv": ["t", "-type", "d", "-mount"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}

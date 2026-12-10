@@ -1,0 +1,12 @@
+{"name": "type-f", "prog": "find", "argv": ["t", "-type", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-d", "prog": "find", "argv": ["t", "-type", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-l", "prog": "find", "argv": ["t", "-type", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-p", "prog": "find", "argv": ["t", "-type", "p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-b", "prog": "find", "argv": ["t", "-type", "b"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-c", "prog": "find", "argv": ["t", "-type", "c"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-s", "prog": "find", "argv": ["t", "-type", "s"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-comma", "prog": "find", "argv": ["t", "-type", "f,l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-bad", "prog": "find", "argv": ["t", "-type", "x"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-missing", "prog": "find", "argv": ["t", "-type"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-l-under-l", "prog": "find", "argv": ["-L", "t", "-type", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "type-xtype-l", "prog": "find", "argv": ["t", "-xtype", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
