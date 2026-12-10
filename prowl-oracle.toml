@@ -1,0 +1,53 @@
+# prowl's behavioural pin: GNU findutils 4.11.0, built from its release tarball
+# by configure and make only, as an unprivileged user, inside the oracle image
+# (ci/oracle.Containerfile), which is built with no network from inputs held by
+# digest (ci/oracle-inputs.lock). Nobody reads findutils' source; the tree is
+# built by tools only, and its manual and --help are the only texts taken from it.
+#
+# The tarball's digest was read on 2026-12-09 from two GNU mirrors, which agree;
+# ftp.gnu.org did not answer then, so the mirrors are tried after it and the
+# digest decides. The signature is checked with gpgv at the signer's
+# fingerprint, against whatever keyring GNU serves: the keyring's own digest is
+# recorded as observed and compared with nothing, since GNU replaces that file.
+#
+# find_sha256 and xargs_sha256 are empty until the first build in the image
+# measures them. While either is empty the harness compares no case.
+[oracle]
+version = "4.11.0"
+find_version_line = "find (GNU findutils) 4.11.0"
+xargs_version_line = "xargs (GNU findutils) 4.11.0"
+tarball = "findutils-4.11.0.tar.xz"
+size = 2451424
+sha256 = "bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd"
+urls = [
+    "https://ftp.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz",
+    "https://mirrors.kernel.org/gnu/findutils/findutils-4.11.0.tar.xz",
+    "https://mirrors.dotsrc.org/gnu/findutils/findutils-4.11.0.tar.xz",
+]
+sig = "findutils-4.11.0.tar.xz.sig"
+sig_sha256 = "532caaa3173e1bd500db929cd7bc1c9a8769e4607d97a754d57c274fc00f7c5c"
+sig_urls = [
+    "https://ftp.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz.sig",
+    "https://mirrors.kernel.org/gnu/findutils/findutils-4.11.0.tar.xz.sig",
+    "https://mirrors.dotsrc.org/gnu/findutils/findutils-4.11.0.tar.xz.sig",
+]
+keyring = "gnu-keyring.gpg"
+keyring_urls = [
+    "https://ftp.gnu.org/gnu/gnu-keyring.gpg",
+    "https://mirrors.kernel.org/gnu/gnu-keyring.gpg",
+    "https://mirrors.dotsrc.org/gnu/gnu-keyring.gpg",
+]
+keyring_sha256_observed = "4ca09b53f83528ed6b73d2e212f03f659fedc7e16da6369f0ae7b6da5c0acf82"
+signing_fingerprint = "0CF4E8D871593224842832B888DD9E08C5DDACB9"
+configure_args = []
+# Where the image keeps the two programs it built.
+find = "/opt/gnu/bin/find"
+xargs = "/opt/gnu/bin/xargs"
+find_sha256 = ""
+xargs_sha256 = ""
+# The image's C library, read by `ldd --version`; empty until the first build.
+glibc_line = ""
+
+[oracle.env]
+LC_ALL = "C"
+TZ = "UTC"
