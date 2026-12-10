@@ -1,0 +1,12 @@
+{"name": "deep-60", "prog": "find", "argv": ["t"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=60"], "at": "t"}}
+{"name": "deep-2000", "prog": "find", "argv": ["t"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=2000"], "at": "t"}, "timeout": 120}
+{"name": "deep-2000-depth", "prog": "find", "argv": ["t", "-depth"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=2000"], "at": "t"}, "timeout": 120}
+{"name": "deep-10000-leaf", "prog": "find", "argv": ["t", "-name", "leaf"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "deep-10000-depth-leaf", "prog": "find", "argv": ["t", "-depth", "-name", "leaf"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "deep-10000-type-f", "prog": "find", "argv": ["t", "-type", "f"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "deep-10000-perm", "prog": "find", "argv": ["t", "-name", "leaf", "-perm", "-u+r"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "deep-10000-exec", "prog": "find", "argv": ["t", "-name", "leaf", "-exec", "sh", "-c", "echo ${#1}", "sh", "{}", ";"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "deep-10000-L-leaf", "prog": "find", "argv": ["-L", "t", "-name", "leaf"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
+{"name": "nofile-deep-60", "prog": "find", "argv": ["t"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=60"], "at": "t"}, "nofile": 16}
+{"name": "nofile-deep-2000", "prog": "find", "argv": ["t"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=2000"], "at": "t"}, "nofile": 32, "timeout": 120}
+{"name": "nofile-deep-10000-leaf", "prog": "find", "argv": ["t", "-name", "leaf"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 32, "timeout": 300}
