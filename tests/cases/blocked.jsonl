@@ -1,0 +1,1 @@
+{"name": "blocked-access-deep", "prog": "find", "argv": ["t", "-name", "leaf", "-readable"], "tree": {"gen": "chain", "seed": 1, "set": ["depth=10000"], "at": "t"}, "nofile": 64, "timeout": 300}
