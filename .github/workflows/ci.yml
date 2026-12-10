@@ -89,6 +89,8 @@ jobs:
       - name: the lock from signed indexes, against a stand-in archive signed with a throwaway key (ci/oracle-lock-test.py)
         run: gpg --version | head -n 1 && gpgv --version | head -n 1 && python3 -I ci/oracle-lock-test.py
       - run: python3 -I tools/check-public-text --self-test
+      - name: every Python tool compiles with warnings as errors (tools/py-check)
+        run: python3 -I tools/py-check
       - name: the tree builder's rows (tools/mktree-test.py)
         run: python3 -I tools/mktree-test.py
       - name: the generated cases' rows (tools/m1-cases-test.py)
