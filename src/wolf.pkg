@@ -4,5 +4,7 @@ pkg {
     name: "prowl",
     version: "0.1.0",
     edition: "1",
-    capabilities: [env, fs],
+    // exec: -exec runs commands; net: std.process imports std.net (its start_with takes listeners), so a
+    // package that uses std.process declares it; prowl opens no socket
+    capabilities: [env, fs, exec, net],
 }

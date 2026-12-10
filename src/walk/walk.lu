@@ -12,6 +12,7 @@ use expr
 use glob
 use quote
 use perm
+use std.process
 
 /// The walk's state: the buffered output, the status so far, the options,
 /// the file system answers by device, and under -L the open directories.
@@ -29,6 +30,9 @@ pub struct Walker {
     // the parsed expression, and whether -prune fired at the node now evaluated
     e: expr.Expr,
     pruned: bool,
+    // -exec ... {} +: the paths waiting in each node's batch, and their bytes
+    batches: List[List[List[byte]]],
+    batch_bytes: List[int],
 }
 
 /// A walk that follows links as `follow` says (0 -P, 1 -H, 2 -L; `-follow`
@@ -50,13 +54,149 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         anc_ino: List[int](),
         e: copy e,
         pruned: false,
+        batches: empty_batches(e.nodes.len),
+        batch_bytes: zeros(e.nodes.len),
     }
 }
 
-/// Flush what is buffered; the status the program exits with.
+fn empty_batches(n: int) -> List[List[List[byte]]] {
+    var out = List[List[List[byte]]]()
+    var i = 0
+    while i < n {
+        (mut out).push(List[List[byte]]())
+        i = i + 1
+    }
+    out
+}
+
+fn zeros(n: int) -> List[int] {
+    var out = List[int]()
+    var i = 0
+    while i < n {
+        (mut out).push(0)
+        i = i + 1
+    }
+    out
+}
+
+/// Run what every `-exec ... {} +` still holds, flush what is buffered; the
+/// status the program exits with.
 pub fn finish(mut w: Walker) -> int {
+    var n = 0
+    while n < w.batches.len {
+        if w.batches[n].len > 0 {
+            run_batch(mut w, n)
+        }
+        n = n + 1
+    }
     flush(mut w)
     w.status
+}
+
+// The bytes `-exec ... {} +` may hand one command: GNU's measured 131,072,
+// each argument with its NUL, the command's own words included.
+fn batch_limit() -> int {
+    131072
+}
+
+// `word` with every `{}` in it replaced by `path`.
+fn substitute(word: List[byte], path: List[byte]) -> List[byte] {
+    var out = List[byte]()
+    var i = 0
+    while i < word.len {
+        if i + 1 < word.len && word[i] as int == 123 && word[i + 1] as int == 125 {
+            for b in path {
+                (mut out).push(b)
+            }
+            i = i + 2
+        } else {
+            (mut out).push(word[i])
+            i = i + 1
+        }
+    }
+    out
+}
+
+// Run `argv`, the program's output flushed first: its status (0..255), or
+// -1 when it could not start (named on stderr in GNU's words), or -2 when a
+// word is not UTF-8 (refused by name: no spawn takes bytes yet).
+fn run(mut w: Walker, argv: List[List[byte]]) -> int {
+    flush(mut w)
+    var words = List[str]()
+    for a in argv {
+        let t = str_from_utf8(copy a) else ""
+        if t == "" && a.len > 0 {
+            diag(mut w, copy a, "cannot pass a name that is not UTF-8 to a command yet")
+            return -2
+        }
+        (mut words).push(t)
+    }
+    let program = copy argv[0]
+    var started = true
+    var child = process.start(process.from_argv(words)) else |e| match e {
+        not_found => {
+            note(mut w, copy program, "No such file or directory")
+            started = false
+            process.Child { slot: -1 }
+        },
+        denied => {
+            note(mut w, copy program, "Permission denied")
+            started = false
+            process.Child { slot: -1 }
+        },
+        invalid => {
+            note(mut w, copy program, "Invalid argument")
+            started = false
+            process.Child { slot: -1 }
+        },
+        unsupported => {
+            note(mut w, copy program, "Operation not supported")
+            started = false
+            process.Child { slot: -1 }
+        },
+        io => {
+            note(mut w, copy program, "Input/output error")
+            started = false
+            process.Child { slot: -1 }
+        },
+    }
+    if !started {
+        return -1
+    }
+    let st = process.wait_status(take child) else -1
+    st
+}
+
+// Run node `n`'s `{} +` batch and empty it; a command that fails or cannot
+// start makes the status 1.
+fn run_batch(mut w: Walker, n: int) {
+    var argv = List[List[byte]]()
+    let words = copy w.e.nodes[n].words
+    var i = 0
+    while i + 1 < words.len {
+        (mut argv).push(copy words[i])
+        i = i + 1
+    }
+    for p in w.batches[n] {
+        (mut argv).push(copy p)
+    }
+    (mut w.batches[n]).reset()
+    w.batch_bytes[n] = 0
+    let st = run(mut w, argv)
+    if st != 0 {
+        w.status = 1
+    }
+}
+
+// The bytes node `n`'s command words take in a batch.
+fn fixed_bytes(w: Walker, n: int) -> int {
+    var total = 0
+    var i = 0
+    while i + 1 < w.e.nodes[n].words.len {
+        total = total + w.e.nodes[n].words[i].len + 1
+        i = i + 1
+    }
+    total
 }
 
 fn flush(mut w: Walker) {
@@ -79,6 +219,15 @@ fn emit_end(mut w: Walker, path: List[byte], end: int) {
     if w.out.len >= 65536 {
         flush(mut w)
     }
+}
+
+// A command that could not start, in GNU's words: `-exec ... ;` is then
+// false and the status is untouched (measured: exec-notfound ends 0); a
+// `{} +` batch sets the status itself.
+fn note(mut w: Walker, path: List[byte], why: str) {
+    flush(mut w)
+    let p = quote.quote(path)
+    eprint("find: {p}: {why}")
 }
 
 fn diag(mut w: Walker, path: List[byte], why: str) {
@@ -219,7 +368,22 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         fs.access(ps, want) else |_| { return false }
         return true
     }
-    // -exec comes with its family
+    if k == expr.k_exec() {
+        var argv = List[List[byte]]()
+        for word in w.e.nodes[n].words {
+            (mut argv).push(substitute(copy word, copy path))
+        }
+        return run(mut w, argv) == 0
+    }
+    if k == expr.k_exec_plus() {
+        let need = path.len + 1
+        if w.batches[n].len > 0 && fixed_bytes(w, n) + w.batch_bytes[n] + need > batch_limit() {
+            run_batch(mut w, n)
+        }
+        (mut w.batches[n]).push(copy path)
+        w.batch_bytes[n] = w.batch_bytes[n] + need
+        return true
+    }
     false
 }
 
