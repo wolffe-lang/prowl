@@ -78,15 +78,24 @@ fn main() {
             m("[[:digit:][:upper:]]", "5") &&
             !m("[[:digit:][:upper:]]", "z"),
     )
-    // an unknown class, or a class as a range's start or end, makes the pattern match nothing
+    // an unknown class, or a class as a range's end, makes the pattern match nothing
     assert(!m("[[:foo:]]", "f") && !m("[[:DIGIT:]]", "1") && !m("[![:foo:]]", "x"))
-    assert(!m("[[:digit:]-z]", "z") && !m("[[:digit:]-z]", "5") && !m("[a-[:digit:]]", "a"))
+    assert(!m("[a-[:digit:]]", "a") && !m("[a-[:digit:]]", "5"))
+    // a class starts no range: a `-` after it is a member (GNU's glob-cls-081)
+    assert(m("[[:digit:]-z]", "z") && m("[[:digit:]-z]", "5") && m("[[:digit:]-z]", "-"))
+    assert(!m("[[:digit:]-z]", "a") && !m("[[:digit:]-z]", "y"))
     // the other bracket forms: a collating symbol and an equivalence class of one byte
     assert(m("[[.a.]]", "a") && m("[[=a=]]", "a") && !m("[[.a.]]", "b"))
     // with no closing `:]` the `[` and `:` are members; a bracket that never closes leaves its `[` literal
     assert(m("[[:digit]]", "d]") && !m("[[:digit]]", "7"))
     assert(!m("[[:digit:]", "7") && !m("[[:digit:]", "[7") && m("[[:digit:]", "[d"))
-    // without case, a class takes a letter whose other case it holds
-    assert(glob.matches("[[:upper:]]".bytes(), "a".bytes(), true))
-    assert(glob.matches("[[:lower:]]".bytes(), "Q".bytes(), true))
+    // without case, a class still takes the byte as it is, while a byte or a range takes either case (GNU's
+    // glob-cls-085 to -087)
+    assert(glob.matches("[[:upper:]]".bytes(), "A".bytes(), true))
+    assert(!glob.matches("[[:upper:]]".bytes(), "a".bytes(), true))
+    assert(!glob.matches("[[:lower:]]".bytes(), "Q".bytes(), true))
+    assert(glob.matches("[![:upper:]]".bytes(), "a".bytes(), true))
+    assert(!glob.matches("[![:upper:]]".bytes(), "A".bytes(), true))
+    assert(glob.matches("[a-c]".bytes(), "B".bytes(), true))
+    assert(glob.matches("[[:digit:]q]".bytes(), "Q".bytes(), true))
 }
