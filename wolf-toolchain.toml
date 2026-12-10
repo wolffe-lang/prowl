@@ -1,0 +1,30 @@
+# prowl's toolchain, pinned: the same three pins as wolffe-lang/molt 81fa259f. The
+# release archives are pinned by their published digests, read twice on
+# 2026-12-10 from the GitHub release assets; tools/fetch-toolchain
+# refuses an archive whose sha256 differs, and tools/lib-toolchain.sh refuses a
+# binary whose first `--version` line is not `version_line`. `rev` is the commit
+# the release tag names, for information. The std tree is the one wolf 0.2.45
+# bundles (its STD-PIN). A bump is its own commit, with every gate green at the
+# new pin. Windows is out of scope, so its archive is not pinned.
+
+[wolf]
+version = "0.2.45"
+repo = "wolffe-lang/wolf-lang"
+rev = "0c12edec295d7ec32091555382123ee3e65d1004"
+version_line = "wolf 0.2.45 (wolfgang, pin 0c12ede)"
+aarch64-apple-darwin = "6e6525a462715b55c535ecc92477254ee76aa270643c49742ba23c9005a25c0d"
+x86_64-unknown-linux-gnu = "6f70608a0d87a2594d0bec835d2af87ce9fc2b3d3d45c0e1f46b755c20f539b8"
+aarch64-unknown-linux-gnu = "f8dc9e457db758cbb9676a17b7e19743cbc65bc7b38910909dbbcf02b4bcebf1"
+
+[lupin]
+version = "0.1.63"
+repo = "wolffe-lang/wolf-interp"
+rev = "2becebc40bfb897de99c8e38f972566a5ae3059b"
+version_line = "lupin 0.1.63 (wolf-interp, reference interpreter at pin 5f1f1c9)"
+aarch64-apple-darwin = "8e6a14d7192170275af558f7258f1705c70ea9b7b7721ef87db9949d20d4482a"
+x86_64-unknown-linux-gnu = "45e71c6f8f577f045312d58be28e70abd5f94f2160740043976da041501df554"
+aarch64-unknown-linux-gnu = "3a8e83f26cf24a3a40450e1508fe66b51abdf53d077107dcac33f3768fd92a6e"
+
+[std]
+repo = "wolffe-lang/wolf-std"
+rev = "20e8daba49745fa56d92bfd3d6a3c76de0457f4d"
