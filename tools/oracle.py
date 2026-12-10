@@ -451,6 +451,23 @@ def self_test():
         say(run == [case] and skipped == [('order-tmpfs-x', 'needs PROWL_TMPFS, a tmpfs mount')]
             and run2 == [c4, case] and skipped2 == [],
             'OS13 without $PROWL_TMPFS a tmpfs case is skipped by name and counted, never compared (%s)' % (skipped,))
+        locked = {'entries': [{'d': 't'}, {'d': 't/locked', 'mode': '000'}, {'f': 't/locked/f'},
+                              {'d': 't/noread', 'mode': '300'}, {'f': 't/noread/f'}, {'f': 't/z'}]}
+        c5 = {'name': 'denied-x', 'prog': 'find', 'argv': ['t'], 'tree': locked}
+        w = tmp / 's8w'
+        try:
+            got, broken = compare(c5, progs['plain'], progs['plain'], tmp / 's8')
+            w.mkdir()
+            make_tree(w, locked)
+            seen = (oct(os.lstat(w / 't/locked').st_mode & 0o7777), oct(os.lstat(w / 't/noread').st_mode & 0o7777))
+            os.chmod(w / 't/locked', 0o700)
+            os.chmod(w / 't/noread', 0o700)
+            held = sorted(p.name for p in (w / 't').rglob('f'))
+        except Exception as e:
+            broken, seen, held = '%s: %s' % (type(e).__name__, e), None, None
+        say(broken is None and seen == ('0o0', '0o300') and held == ['f', 'f'],
+            'OS14 an entries tree may hold entries in a directory whose mode forbids it: each directory takes its '
+            'mode after every entry is made (%s)' % (broken or (seen, held),))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
