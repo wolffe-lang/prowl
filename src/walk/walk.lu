@@ -1,7 +1,8 @@
 //! The walk: starting points as given, then each directory's entries in
 //! GNU's order (`order`), the expression (`expr`) evaluated at each, pre-order
 //! or, under `-depth`, post-order, within `-mindepth` and `-maxdepth`; `-P` follows no link, `-H` the starting points'
-//! own, `-L` every link. Every directory is held open while its children are
+//! own, `-L` every link. Under `-xdev` a directory on another device than its
+//! starting point's is printed but not entered. Every directory is held open while its children are
 //! read and entered (one descriptor per level for now: the bounded set of the
 //! design comes with the deep rows). Diagnostics are GNU's words, the output
 //! flushed first; the status becomes 1 at the first.
@@ -27,6 +28,9 @@ pub struct Walker {
     // under -L, the open directories' device and inode, to refuse a loop
     anc_dev: List[int],
     anc_ino: List[int],
+    // -xdev: enter no directory whose device is not the starting point's
+    xdev: bool,
+    start_dev: int,
     // the parsed expression, and whether -prune fired at the node now evaluated
     e: expr.Expr,
     pruned: bool,
@@ -43,6 +47,7 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         f = 2
     }
     let depth_first = e.depth_first
+    let xdev = e.xdev
     Walker {
         out: List[byte](),
         status: 0,
@@ -52,6 +57,8 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         dev_sorts: List[bool](),
         anc_dev: List[int](),
         anc_ino: List[int](),
+        xdev: xdev,
+        start_dev: -1,
         e: copy e,
         pruned: false,
         batches: empty_batches(e.nodes.len),
@@ -529,6 +536,27 @@ fn is_loop(mut w: Walker, mut d: fs.File) -> bool {
     false
 }
 
+// The device holding the directory in `d`; -1 when the host gives none.
+fn dev_of(mut d: fs.File) -> int {
+    let rec = fs.fstat_record(mut d) else |_| { return -1 }
+    rec.dev
+}
+
+// Under -xdev, whether the directory held in `d`, reached at `depth`, is
+// entered: a starting point always is, and sets the device; below it, a
+// directory on another device is printed but not entered.
+fn same_device(mut w: Walker, mut d: fs.File, depth: int) -> bool {
+    if !w.xdev {
+        return true
+    }
+    let dev = dev_of(mut d)
+    if depth == 0 {
+        w.start_dev = dev
+        return true
+    }
+    dev < 0 || w.start_dev < 0 || dev == w.start_dev
+}
+
 fn leave(mut w: Walker) {
     if w.follow == 2 && w.anc_dev.len > 0 {
         let a = (mut w.anc_dev).pop() else |_| { return }
@@ -670,7 +698,9 @@ fn node(
         }
     }
     if opened {
-        if w.follow == 2 && is_loop(mut w, mut c) {
+        if !same_device(mut w, mut c, depth) {
+            // -xdev: a directory on another file system is printed, not entered
+        } else if w.follow == 2 && is_loop(mut w, mut c) {
             // GNU's words (measured: loop-L): its own shape, not "'path': why"
             flush(mut w)
             let lp = quote.quote(copy path)

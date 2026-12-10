@@ -54,4 +54,11 @@ fn main() {
     assert(pr.error == "" && pr.nodes[pr.root].kind == expr.k_print())
     let g = expr.parse(a(["-maxdepth", "2", "-depth"]))
     assert(g.maxdepth == 2 && g.depth_first)
+    // -xdev and -mount are one global option, taken wherever it stands
+    let x = expr.parse(a(["-name", "a", "-xdev"]))
+    assert(x.error == "" && x.xdev)
+    let m = expr.parse(a(["-mount", "-print"]))
+    assert(m.error == "" && m.xdev)
+    let n = expr.parse(a(["-print"]))
+    assert(!n.xdev)
 }
