@@ -8,3 +8,4 @@
 {"name": "user-not-root-name", "prog": "find", "argv": ["t", "-not", "-user", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
 {"name": "user-root-name", "prog": "find", "argv": ["t", "-user", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
 {"name": "group-root-name", "prog": "find", "argv": ["t", "-group", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "hosts": ["linux"]}
+{"name": "group-missing", "prog": "find", "argv": ["t", "-group"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
