@@ -14,7 +14,8 @@ stdout and stderr), `nofile` (the soft RLIMIT_NOFILE both programs start with), 
 $PROWL_TMPFS, a tmpfs mount the caller provides; without it the case is skipped by name and counted) and `tree`: either a generator call {"gen": TREE,
 "seed": N, "set": [...], "at": DIR} (tools/mktree) or {"entries": [...]}, each {"d": PATH} | {"f": PATH,
 "size": N, "mode": "644"} | {"l": PATH, "to": TARGET} | {"p": PATH} | {"h": PATH, "of": PATH}; a {"d": PATH, "mode":
-"000"} takes its mode after every entry is made, so it may hold entries its mode forbids.
+"000"} takes its mode after every entry is made, so it may hold entries its mode forbids; a PATH or TARGET
+may be {"hex": ...} for bytes that are not UTF-8.
 
 One tree, both programs: the case's tree is built once, and GNU's program and prowl's run on that same instance,
 one after the other, so the host's directory order is the same for both. The tree is read before and after each
@@ -102,6 +103,9 @@ def make_tree(work, spec):
         return
     dir_modes = []
     for e in spec.get('entries', []):
+        # a path or link target may be {"hex": ...}: bytes that are not UTF-8, as the host takes them
+        e = {k: (os.fsdecode(bytes.fromhex(v['hex'])) if isinstance(v, dict) and 'hex' in v else v)
+             for k, v in e.items()}
         if 'd' in e:
             (work / e['d']).mkdir(parents=True)
             dir_modes.append((work / e['d'], int(e.get('mode', '755'), 8)))
