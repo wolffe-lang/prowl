@@ -1,0 +1,12 @@
+{"name": "prune-dir", "prog": "find", "argv": ["t", "-name", "sub", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-or-print", "prog": "find", "argv": ["t", "-name", "sub", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-path", "prog": "find", "argv": ["t", "-path", "t/sub/deeper", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-depth", "prog": "find", "argv": ["t", "-depth", "-name", "sub", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-start", "prog": "find", "argv": ["t", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-file", "prog": "find", "argv": ["t", "-name", "a", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-mindepth", "prog": "find", "argv": ["t", "-mindepth", "1", "-type", "d", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-maxdepth", "prog": "find", "argv": ["t", "-maxdepth", "1", "-name", "sub", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-not", "prog": "find", "argv": ["t", "!", "-name", "t", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-print-first", "prog": "find", "argv": ["t", "-print", "-name", "sub", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-two-starts", "prog": "find", "argv": ["t", "t/sub", "-name", "sub", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "prune-L-dirlink", "prog": "find", "argv": ["-L", "t", "-name", "dirlink", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
