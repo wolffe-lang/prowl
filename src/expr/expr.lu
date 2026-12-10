@@ -151,6 +151,9 @@ pub struct Expr {
     depth_first: bool,
     follow: bool,
     xdev: bool,
+    // -mount (POSIX.1-2024's, which GNU 4.11.0 follows): an entry on another
+    // device than its starting point's is neither evaluated nor entered
+    mount: bool,
     error: str,
     error2: str,
     warnings: List[str],
@@ -333,6 +336,10 @@ fn primary(mut p: P) -> int {
     let w = copy p.words[p.i]
     let name = text(copy w)
     p.i = p.i + 1
+    if p.first_arg == "" && !is_option(name) {
+        // measured: warn-paren-first names `(`
+        p.first_arg = name
+    }
     if is(copy w, "(") {
         if peek_is(p, ")") {
             return fail(mut p, "find: invalid expression; empty parentheses are not allowed.")
@@ -355,9 +362,6 @@ fn primary(mut p: P) -> int {
     }
     if name.starts_with("-") {
         p.last_pred = name
-        if p.first_arg == "" && !is_option(name) {
-            p.first_arg = name
-        }
     }
     if is(copy w, "-warn") {
         p.warn = true
@@ -369,7 +373,9 @@ fn primary(mut p: P) -> int {
     }
     if is(copy w, "-noleaf") {
         // GNU's option for file systems without Unix link counts; prowl never
-        // reads link counts to skip a directory, so it changes nothing
+        // reads link counts to skip a directory, so it changes nothing. A
+        // global option in GNU's --help: it warns as one (a stated guess)
+        global_after(mut p, name)
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-true") {
@@ -388,10 +394,14 @@ fn primary(mut p: P) -> int {
         if p.e.error != "" {
             return -1
         }
-        if name == "-name" && p.warn && has_slash(arg) {
-            // measured: warn-name-slash, warn-name-trailing-slash
+        if (name == "-name" || name == "-iname") && p.warn && has_slash(arg) {
+            // measured: warn-name-slash, warn-name-trailing-slash, warn-iname-slash
+            var whole = "-wholename"
+            if name == "-iname" {
+                whole = "-iwholename"
+            }
             (mut p.e.warnings).push(
-                "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?",
+                "find: warning: '{name}' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '{whole}'?",
             )
         }
         var k = k_name()
@@ -434,10 +444,10 @@ fn primary(mut p: P) -> int {
         return n
     }
     if is(copy w, "-user") || is(copy w, "-group") {
-        var arg = List[byte]()
-        if !at_end(p) {
-            arg = copy p.words[p.i]
-            p.i = p.i + 1
+        // measured: user-missing (`-group`'s by the same words, a stated guess)
+        let arg = take_arg(mut p, name)
+        if p.e.error != "" {
+            return -1
         }
         let id = owner_id(copy arg, name == "-user")
         if id < 0 {
@@ -490,8 +500,12 @@ fn primary(mut p: P) -> int {
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-depth") || is(copy w, "-d") {
-        if name == "-depth" {
-            global_after(mut p, name)
+        global_after(mut p, name)
+        if name == "-d" && p.warn {
+            // measured: warn-d-after (after the global-option warning)
+            (mut p.e.warnings).push(
+                "find: warning: the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.",
+            )
         }
         p.e.depth_first = true
         return add(mut p, k_true(), -1, -1, List[byte]())
@@ -501,10 +515,13 @@ fn primary(mut p: P) -> int {
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-xdev") || is(copy w, "-mount") {
-        if name == "-xdev" {
-            global_after(mut p, name)
-        }
+        global_after(mut p, name)
         p.e.xdev = true
+        if name == "-mount" {
+            // measured: xdev-mount (GNU 4.11.0 follows POSIX.1-2024 here,
+            // not its manual's synonym)
+            p.e.mount = true
+        }
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if name.starts_with("-") && name.len > 1 {
@@ -537,10 +554,10 @@ fn has_slash(arg: List[byte]) -> bool {
     false
 }
 
-// A global option after a test or action, with warnings on: GNU's warning,
-// measured for -maxdepth, -mindepth, -depth and -xdev (warn-*-after). Which
-// argument it names when several came first, and whether -d, -mount and
-// -follow warn, are not measured: the first test or action, and no.
+// A global option after the expression's first word that is not an option,
+// with warnings on: GNU's warning, measured for -maxdepth, -mindepth, -depth,
+// -d, -xdev and -mount (warn-*-after), naming that first word (`(`
+// measured, `!` a stated guess); -follow does not warn (warn-follow-after).
 fn global_after(mut p: P, opt: str) {
     if p.warn && p.first_arg != "" {
         let a = p.first_arg
@@ -578,6 +595,9 @@ fn exec(mut p: P, pred: str) -> int {
 fn negation(mut p: P) -> int {
     if peek_is(p, "!") || peek_is(p, "-not") {
         let op = text(copy p.words[p.i])
+        if p.first_arg == "" {
+            p.first_arg = op
+        }
         p.i = p.i + 1
         if at_end(p) {
             return fail(mut p, "find: expected an expression after '{op}'")
@@ -664,6 +684,7 @@ pub fn parse_warn(words: List[List[byte]], warn: bool) -> Expr {
             depth_first: false,
             follow: false,
             xdev: false,
+            mount: false,
             error: "",
             error2: "",
             warnings: List[str](),
