@@ -431,7 +431,23 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         } else if k == expr.k_writable() {
             want = 2
         }
-        fs.access(ps, want) else |_| { return false }
+        fs.access(ps, want) else |e| match e {
+            denied => { return false },
+            not_found => { return false },
+            invalid => { return false },
+            unsupported => { return false },
+            io => {
+                // past PATH_MAX the host refuses the path, and std has no
+                // access relative to a held directory yet (wolf-std#191):
+                // refused by name in the host's words, status 1
+                // (blocked-access-deep); any other refusal is a quiet false
+                let why = host_why("")
+                if why == "File name too long" {
+                    diag(mut w, copy path, why)
+                }
+                return false
+            },
+        }
         return true
     }
     if k == expr.k_exec() {
