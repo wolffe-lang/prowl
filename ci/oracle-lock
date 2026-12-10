@@ -1,19 +1,464 @@
-#!/bin/sh
-# ci/oracle-lock — resolve the oracle image's package closure. By hand only, never in a job, in a container of
-# the base tarball with network:
-#
-#   podman import ubuntu-base-24.04.4-base-amd64.tar.gz localhost/prowl-base
-#   podman run --rm -v "$PWD/ci:/ci:ro" localhost/prowl-base sh /ci/oracle-lock > print-uris.txt
-#   python3 -I ci/oracle-inputs lock-from print-uris.txt    # the lock's deb lines
-#
-# Prints apt's `--print-uris` line for every package the install would fetch beyond the base: `'URI' FILE
-# SIZE SHA512:HEX`, the digest from Ubuntu's signed index. Each apt call is bounded; a failure exits 75 and
-# says which call failed.
-set -eu
-export DEBIAN_FRONTEND=noninteractive
-packages="gcc make libc6-dev binutils python3 xz-utils time strace clang lld"
-timeout --kill-after=30 300 apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 \
-    -o Acquire::http::Timeout=60 update >/dev/null || { echo "ORACLE-LOCK FAILED apt-get update" >&2; exit 75; }
-# shellcheck disable=SC2086
-timeout --kill-after=30 120 apt-get install --print-uris -qq -y --no-install-recommends $packages ||
-    { echo "ORACLE-LOCK FAILED apt-get install --print-uris" >&2; exit 75; }
+#!/usr/bin/env python3
+"""ci/oracle-lock — resolve the oracle image's package closure from Ubuntu's signed indexes, and lock it.
+
+    python3 -I ci/oracle-lock --base TARBALL [--snapshot-stamp YYYYMMDDTHHMMSSZ] [--evidence FILE]
+
+Own code; the anchoring is the method of the organization's CI work of 2026-12-10 (every index through a verified
+InRelease, live archive first), with a resolver of its own so that no apt and no working archive mirror is needed.
+Run by hand when the package set or the base changes, never in a job; the result is a deliberate commit.
+
+1. The base. TARBALL must be the lock's `base` file at its digest. From it come the dpkg status (what is already
+   installed), the archive keyring (usr/share/keyrings/ubuntu-archive-keyring.gpg) and the apt sources: the
+   pockets noble, noble-updates and noble-security with their components (backports, which apt asks only on
+   request, are not read).
+2. The indexes. Each pocket's InRelease is taken only when gpgv verifies it against that keyring; each
+   Packages.xz only at the SHA256 and size its InRelease names; a package's size, SHA256 and SHA512 come from
+   those indexes alone. A version's .deb never changes, so its digest is the same in every index that lists it.
+3. The closure, as `apt-get install --no-install-recommends WANT` would take it: each wanted package at its
+   candidate (the highest version in the three pockets); for every Depends and Pre-Depends group not already met
+   by what is installed or chosen, the first alternative whose candidate meets it, or the one provider of a
+   virtual package; an installed package that a chosen one Breaks or Conflicts with, or whose own dependencies
+   an upgrade no longer meets, is upgraded to its candidate. Recommends and Suggests are not followed. The
+   final state is checked whole: every Depends and Pre-Depends met, no Breaks or Conflicts between two packages.
+   The image build installs the closure with apt from a local repository of exactly these packages, so apt
+   itself checks this resolution, offline, and names anything it lacks.
+4. What it writes, only when every step held: ci/oracle-inputs.lock keeps its comments and its want, base and
+   source lines, and gets one `snapshot` line (the snapshot at --snapshot-stamp, default now), one `anchor
+   SUITE SHA256 DATE` line per pocket (its InRelease's digest and Date), one `packages SHA256` line (the digest
+   of ci/oracle-inputs.packages) and one `deb POOL-PATH SIZE SHA512` line per package, sorted;
+   ci/oracle-inputs.packages holds each package's stanza exactly as its signed index gives it, sorted by name.
+   --evidence FILE (default target/oracle-lock/evidence.tsv) names the index that anchored each package.
+
+Prints a NEW or UPGRADE line per package of the closure, then CLOSURE packages=N bytes=B. Exit 0; 1 when the
+lock cannot be made (a REFUSED line says why: an index that does not verify, a dependency no index meets, a
+virtual package with several providers, a conflict no upgrade mends); 75 when an index could not be fetched
+(FETCH-FAILURE, not run). Each fetch is bounded: 30 s to connect and between reads, 300 s a file, three tries.
+"""
+import datetime
+import hashlib
+import lzma
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LOCK = ROOT / 'ci' / 'oracle-inputs.lock'
+PACKAGES = ROOT / 'ci' / 'oracle-inputs.packages'
+POCKETS = ('noble', 'noble-updates', 'noble-security')
+ARCHES = ('amd64', 'all')
+SNAPSHOT = 'https://snapshot.ubuntu.com/ubuntu/%s/'
+
+
+class Refused(Exception):
+    pass
+
+
+class NotFetched(Exception):
+    pass
+
+
+# ---- dpkg's version order ----
+def _order(c):
+    if c == '~':
+        return -1
+    if c.isdigit() or not c:
+        return 0
+    if c.isalpha():
+        return ord(c)
+    return ord(c) + 256
+
+
+def _verrevcmp(a, b):
+    i = j = 0
+    while i < len(a) or j < len(b):
+        diff = 0
+        while (i < len(a) and not a[i].isdigit()) or (j < len(b) and not b[j].isdigit()):
+            ac = _order(a[i]) if i < len(a) else 0
+            bc = _order(b[j]) if j < len(b) else 0
+            if ac != bc:
+                return ac - bc
+            i += 1
+            j += 1
+        while i < len(a) and a[i] == '0':
+            i += 1
+        while j < len(b) and b[j] == '0':
+            j += 1
+        while i < len(a) and a[i].isdigit() and j < len(b) and b[j].isdigit():
+            if not diff:
+                diff = ord(a[i]) - ord(b[j])
+            i += 1
+            j += 1
+        if i < len(a) and a[i].isdigit():
+            return 1
+        if j < len(b) and b[j].isdigit():
+            return -1
+        if diff:
+            return diff
+    return 0
+
+
+def _split(v):
+    epoch, _, rest = v.partition(':') if ':' in v else ('0', '', v)
+    upstream, _, revision = rest.rpartition('-') if '-' in rest else (rest, '', '')
+    return int(epoch or 0), upstream, revision
+
+
+def vercmp(a, b):
+    """< 0, 0 or > 0 as dpkg orders versions a and b."""
+    ea, ua, ra = _split(a)
+    eb, ub, rb = _split(b)
+    if ea != eb:
+        return ea - eb
+    return _verrevcmp(ua, ub) or _verrevcmp(ra, rb)
+
+
+def meets_version(version, op, want):
+    if op is None:
+        return True
+    c = vercmp(version, want)
+    return {'<<': c < 0, '<': c < 0, '<=': c <= 0, '=': c == 0, '>=': c >= 0, '>>': c > 0, '>': c > 0}[op]
+
+
+DEP = re.compile(r'^([a-z0-9][a-z0-9+.-]*)(?::[a-z0-9-]+)?\s*(?:\(\s*(<<|<=|=|>=|>>|<|>)\s*([^)\s]+)\s*\))?')
+
+
+def parse_deps(text):
+    """'a (>= 1) | b, c' -> [[('a', '>=', '1'), ('b', None, None)], [('c', None, None)]]"""
+    groups = []
+    for part in (text or '').split(','):
+        alts = []
+        for alt in part.split('|'):
+            alt = re.sub(r'<[^>]*>', '', alt).strip()
+            m = DEP.match(alt)
+            if m:
+                alts.append((m.group(1), m.group(2), m.group(3)))
+        if alts:
+            groups.append(alts)
+    return groups
+
+
+def render(group):
+    return ' | '.join(n + (' (%s %s)' % (o, v) if o else '') for n, o, v in group)
+
+
+def stanzas(text, **extra):
+    out = []
+    for para in text.split('\n\n'):
+        if not para.strip():
+            continue
+        f, key = {}, None
+        for line in para.splitlines():
+            if line[:1] in (' ', '\t') and key:
+                f[key] += '\n' + line
+            elif ':' in line:
+                key, _, v = line.partition(':')
+                f[key] = v.strip()
+        if f.get('Package'):
+            f['_raw'] = para.strip('\n') + '\n'
+            f.update(extra)
+            out.append(f)
+    return out
+
+
+# ---- the base and the indexes ----
+def base_parts(tarball):
+    with tarfile.open(tarball) as t:
+        members = {m.name[2:] if m.name.startswith('./') else m.name: m for m in t.getmembers()}
+
+        def read(name):
+            m = members.get(name)
+            if m is None or not m.isfile():
+                raise Refused('REFUSED the base has no %s' % name)
+            return t.extractfile(m).read()
+        return (read('var/lib/dpkg/status').decode(), read('usr/share/keyrings/ubuntu-archive-keyring.gpg'),
+                read('etc/apt/sources.list.d/ubuntu.sources').decode())
+
+
+def pockets(sources):
+    """{suite: (uri, [components])} for the pockets read, from the base's deb822 sources."""
+    out = {}
+    for para in sources.split('\n\n'):
+        f = {}
+        for line in para.splitlines():
+            if ':' in line and not line.startswith('#'):
+                k, _, v = line.partition(':')
+                f[k.strip()] = v.split()
+        if 'deb' not in f.get('Types', []):
+            continue
+        for suite in f.get('Suites', []):
+            if suite in POCKETS:
+                out[suite] = (f['URIs'][0].rstrip('/') + '/', f.get('Components', []))
+    missing = [p for p in POCKETS if p not in out]
+    if missing:
+        raise Refused('REFUSED the base\'s apt sources name no %s' % ', '.join(missing))
+    return out
+
+
+def get(url):
+    last = None
+    for attempt, pause in enumerate((10, 20, 0), 1):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'prowl-oracle-lock'})
+            deadline = time.monotonic() + 300
+            with urllib.request.urlopen(req, timeout=30) as r:
+                chunks = []
+                while True:
+                    if time.monotonic() > deadline:
+                        raise TimeoutError('the 300 s bound for a file')
+                    b = r.read(1 << 20)
+                    if not b:
+                        return b''.join(chunks)
+                    chunks.append(b)
+        except Exception as e:  # bounded; named below when every try failed
+            last = e
+            print('try %s attempt %d: %s' % (url, attempt, e), file=sys.stderr, flush=True)
+            if getattr(e, 'code', None) == 404:
+                break
+            time.sleep(pause)
+    raise NotFetched('FETCH-FAILURE oracle-lock: %s: %s' % (url, last))
+
+
+def release(uri, suite, keyring, work):
+    data = get(uri + 'dists/%s/InRelease' % suite)
+    path = work / ('%s.InRelease' % suite)
+    path.write_bytes(data)
+    (work / 'gnupg').mkdir(mode=0o700, exist_ok=True)
+    env = dict(os.environ, GNUPGHOME=str(work / 'gnupg'))
+    p = subprocess.run(['gpgv', '--keyring', str(keyring), '--output', '-', str(path)], capture_output=True, env=env)
+    if p.returncode != 0:
+        why = [l for l in p.stderr.decode('utf-8', 'replace').splitlines() if l.strip()]
+        raise Refused('REFUSED %s InRelease: gpgv: %s' % (suite, why[-1] if why else 'exit %d' % p.returncode))
+    text = p.stdout.decode('utf-8', 'replace')
+    date = next((l.split(':', 1)[1].strip() for l in text.splitlines() if l.startswith('Date:')), '?')
+    sums, section = {}, None
+    for line in text.splitlines():
+        if not line.startswith(' '):
+            section = line.rstrip(':')
+        elif section == 'SHA256':
+            h, size, name = line.split()
+            sums[name] = (h, int(size))
+    print('%s InRelease: verified, Date %s, sha256 %s' % (suite, date, hashlib.sha256(data).hexdigest()[:12]),
+          file=sys.stderr, flush=True)
+    return dict(sums=sums, date=date, sha256=hashlib.sha256(data).hexdigest())
+
+
+def index(uri, suite, component, rel):
+    name = '%s/binary-amd64/Packages.xz' % component
+    if name not in rel['sums']:
+        return []
+    h, size = rel['sums'][name]
+    data = get(uri + 'dists/%s/%s' % (suite, name))
+    if hashlib.sha256(data).hexdigest() != h or len(data) != size:
+        raise Refused('REFUSED %s %s Packages.xz: not the sha256 and size its InRelease names' % (suite, component))
+    rows = stanzas(lzma.decompress(data).decode('utf-8', 'replace'), _suite=suite, _component=component, _index=h)
+    print('%s %s: %d packages, Packages.xz sha256 %s as its InRelease names' % (suite, component, len(rows), h[:12]),
+          file=sys.stderr, flush=True)
+    return rows
+
+
+# ---- the closure ----
+def provides(pkg):
+    out = []
+    for group in parse_deps(pkg.get('Provides', '')):
+        for name, op, ver in group:
+            out.append((name, ver if op == '=' else None))
+    return out
+
+
+def resolve(want, installed, rows):
+    cands = {}
+    for s in rows:
+        if s.get('Architecture') in ARCHES:
+            cur = cands.get(s['Package'])
+            if cur is None or vercmp(s['Version'], cur['Version']) > 0:
+                cands[s['Package']] = s
+    virtual = {}
+    for s in cands.values():
+        for name, ver in provides(s):
+            virtual.setdefault(name, []).append((s, ver))
+    marked, queue, why = {}, [], {}
+
+    def state():
+        out = dict(installed)
+        out.update(marked)
+        return out
+
+    def meets(alt, st):
+        name, op, ver = alt
+        cur = st.get(name)
+        if cur is not None and meets_version(cur['Version'], op, ver):
+            return True
+        for pkg in st.values():
+            for pname, pver in provides(pkg):
+                if pname == name and (op is None or (pver is not None and meets_version(pver, op, ver))):
+                    return True
+        return False
+
+    def mark(name, reason):
+        if name in marked:
+            return
+        c = cands.get(name)
+        if c is None:
+            raise Refused('REFUSED %s: no signed index lists it (%s)' % (name, reason))
+        cur = installed.get(name)
+        if cur is not None and vercmp(cur['Version'], c['Version']) >= 0:
+            return
+        marked[name] = c
+        why[name] = reason
+        queue.append(name)
+
+    def choose(group, owner):
+        for name, op, ver in group:
+            c = cands.get(name)
+            if c is not None and meets_version(c['Version'], op, ver):
+                mark(name, 'for %s: %s' % (owner, render(group)))
+                return
+            prov = [s for s, pver in virtual.get(name, []) if op is None or (pver is not None and meets_version(pver, op, ver))]
+            if len(prov) == 1:
+                mark(prov[0]['Package'], 'for %s: %s' % (owner, render(group)))
+                return
+            if len(prov) > 1:
+                raise Refused('REFUSED %s: the virtual package %s has several providers (%s) and the lock names none'
+                              % (owner, name, ', '.join(sorted(s['Package'] for s in prov))))
+        raise Refused('REFUSED %s: no signed index meets %s' % (owner, render(group)))
+
+    for w in want:
+        if w not in cands:
+            raise Refused('REFUSED %s: no signed index lists it' % w)
+        mark(w, 'wanted')
+    for _ in range(100):
+        while queue:
+            n = queue.pop(0)
+            for field in ('Pre-Depends', 'Depends'):
+                for group in parse_deps(marked[n].get(field)):
+                    if not any(meets(a, state()) for a in group):
+                        choose(group, n)
+        st = state()
+        mend = []
+        for name, pkg in st.items():
+            for field in ('Breaks', 'Conflicts'):
+                for group in parse_deps(pkg.get(field)):
+                    for other, op, ver in group:
+                        o = st.get(other)
+                        if other == name or o is None or not meets_version(o['Version'], op, ver):
+                            continue
+                        move = other if other not in marked else name if name not in marked else None
+                        if move is None:
+                            raise Refused('REFUSED %s %s %s: both are in the closure' % (name, field, render(group)))
+                        mend.append((move, '%s %s %s' % (name, field, render(group))))
+            if name not in marked:
+                for field in ('Pre-Depends', 'Depends'):
+                    for group in parse_deps(pkg.get(field)):
+                        if not any(meets(a, st) for a in group):
+                            mend.append((name, 'its %s %s is no longer met' % (field, render(group))))
+        if not mend:
+            break
+        for name, reason in mend:
+            if name in marked:
+                continue
+            c = cands.get(name)
+            if c is None or vercmp(installed[name]['Version'], c['Version']) >= 0:
+                raise Refused('REFUSED %s: %s, and no newer version in a signed index mends it' % (name, reason))
+            mark(name, reason)
+    else:
+        raise Refused('REFUSED the closure did not settle in 100 rounds')
+    st = state()
+    for name, pkg in sorted(st.items()):
+        for field in ('Pre-Depends', 'Depends'):
+            for group in parse_deps(pkg.get(field)):
+                if not any(meets(a, st) for a in group):
+                    raise Refused('REFUSED %s: %s %s is not met in the final state' % (name, field, render(group)))
+    return marked, why
+
+
+# ---- the lock ----
+USAGE = 'usage: ci/oracle-lock --base TARBALL [--snapshot-stamp YYYYMMDDTHHMMSSZ] [--evidence FILE]'
+
+
+def main(argv):
+    base_path = stamp = evidence = None
+    args = list(argv)
+    while args:
+        a = args.pop(0)
+        if a == '--base' and args:
+            base_path = pathlib.Path(args.pop(0))
+        elif a == '--snapshot-stamp' and args:
+            stamp = args.pop(0)
+        elif a == '--evidence' and args:
+            evidence = pathlib.Path(args.pop(0))
+        else:
+            print(USAGE)
+            return 2
+    if base_path is None:
+        print(USAGE)
+        return 2
+    stamp = stamp or datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    if not re.fullmatch(r'\d{8}T\d{6}Z', stamp):
+        print('REFUSED --snapshot-stamp %s is not YYYYMMDDTHHMMSSZ' % stamp)
+        return 1
+    evidence = evidence or ROOT / 'target' / 'oracle-lock' / 'evidence.tsv'
+    lines = LOCK.read_text().splitlines()
+    kept = [l for l in lines if not l.strip() or l.startswith('#') or l.split()[0] in ('want', 'base', 'source')]
+    want = next((l.split()[1:] for l in lines if l.split()[:1] == ['want']), None)
+    base_line = next((l.split() for l in lines if l.split()[:1] == ['base']), None)
+    try:
+        if not want:
+            raise Refused('REFUSED the lock has no want line')
+        if base_line is None or hashlib.sha256(base_path.read_bytes()).hexdigest() != base_line[3]:
+            raise Refused('REFUSED %s is not the lock\'s base at its digest' % base_path)
+        status, keyring_bytes, sources = base_parts(base_path)
+        installed = {s['Package']: s for s in stanzas(status) if s.get('Status', '').endswith(' installed')}
+        rows, anchors = [], []
+        with tempfile.TemporaryDirectory(prefix='oracle-lock-') as tmp:
+            work = pathlib.Path(tmp)
+            keyring = work / 'ubuntu-archive-keyring.gpg'
+            keyring.write_bytes(keyring_bytes)
+            for suite, (uri, components) in sorted(pockets(sources).items(), key=lambda kv: POCKETS.index(kv[0])):
+                rel = release(uri, suite, keyring, work)
+                anchors.append('anchor %s %s %s' % (suite, rel['sha256'], rel['date']))
+                for component in components:
+                    for s in index(uri, suite, component, rel):
+                        s['_inrelease'] = rel['sha256']
+                        rows.append(s)
+        marked, why = resolve(want, installed, rows)
+    except Refused as e:
+        print(e, flush=True)
+        return 1
+    except NotFetched as e:
+        print(e, flush=True)
+        return 75
+    total = 0
+    for name in sorted(marked):
+        s = marked[name]
+        total += int(s['Size'])
+        old = installed.get(name)
+        print('%s %s %s%s (%s)' % ('UPGRADE' if old else 'NEW', name, ('%s -> ' % old['Version']) if old else '',
+                                   s['Version'], why[name]))
+    packages = '\n'.join(marked[n]['_raw'] for n in sorted(marked))
+    debs = sorted('deb %s %s %s' % (s['Filename'], s['Size'], s['SHA512']) for s in marked.values())
+    out = kept + ['snapshot ' + SNAPSHOT % stamp] + anchors + ['packages ' + hashlib.sha256(packages.encode()).hexdigest()] + debs
+    tmp_lock = LOCK.with_name(LOCK.name + '.new')
+    tmp_pk = PACKAGES.with_name(PACKAGES.name + '.new')
+    tmp_lock.write_text('\n'.join(out) + '\n')
+    tmp_pk.write_text(packages)
+    os.replace(tmp_pk, PACKAGES)
+    os.replace(tmp_lock, LOCK)
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    with open(evidence, 'w') as ev:
+        ev.write('file\tversion\tsize\tsha512\tsuite\tcomponent\tInRelease sha256\tPackages.xz sha256\n')
+        for n in sorted(marked):
+            s = marked[n]
+            ev.write('\t'.join([s['Filename'].rsplit('/', 1)[1], s['Version'], s['Size'], s['SHA512'], s['_suite'],
+                                s['_component'], s['_inrelease'], s['_index']]) + '\n')
+    print('CLOSURE packages=%d bytes=%d' % (len(marked), total))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
