@@ -2,9 +2,11 @@
 //! GNU's order (`order`), the expression (`expr`) evaluated at each, pre-order
 //! or, under `-depth`, post-order, within `-mindepth` and `-maxdepth`; `-P` follows no link, `-H` the starting points'
 //! own, `-L` every link. Under `-xdev` a directory on another device than its
-//! starting point's is printed but not entered. Every directory is held open while its children are
-//! read and entered (one descriptor per level for now: the bounded set of the
-//! design comes with the deep rows). Diagnostics are GNU's words, the output
+//! starting point's is printed but not entered. A directory is read through
+//! a descriptor and every entry below a starting point is reached relative
+//! to its held directory, so no path length bounds the walk; at most
+//! `budget()` directories are held, the shallowest let go and opened again
+//! through `..` on the way back. Diagnostics are GNU's words, the output
 //! flushed first; the status becomes 1 at the first.
 
 use std.fs
@@ -16,7 +18,7 @@ use perm
 use std.process
 
 /// The walk's state: the buffered output, the status so far, the options,
-/// the file system answers by device, and under -L the open directories.
+/// the file system answers by device, and the directories held.
 pub struct Walker {
     out: List[byte],
     status: int,
@@ -25,9 +27,21 @@ pub struct Walker {
     // devices whose file system was asked, and whether each sorts
     devs: List[int],
     dev_sorts: List[bool],
-    // under -L, the open directories' device and inode, to refuse a loop
-    anc_dev: List[int],
-    anc_ino: List[int],
+    // the directories from the starting point down to the one being read,
+    // one per level: its descriptor (-1 once let go), device, inode and the
+    // name it was opened by; the top `low` levels are let go, `open` held;
+    // `start_at` is the path the starting point was opened by
+    held: List[int],
+    held_dev: List[int],
+    held_ino: List[int],
+    held_name: List[str],
+    low: int,
+    open: int,
+    start_at: str,
+    // the entry being evaluated: its directory's descriptor (-1 for a
+    // starting point, which goes by its path) and its name there
+    at_dir: int,
+    at_name: str,
     // -xdev: enter no directory whose device is not the starting point's
     xdev: bool,
     start_dev: int,
@@ -55,8 +69,15 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         depth_first: depth_first,
         devs: List[int](),
         dev_sorts: List[bool](),
-        anc_dev: List[int](),
-        anc_ino: List[int](),
+        held: List[int](),
+        held_dev: List[int](),
+        held_ino: List[int](),
+        held_name: List[str](),
+        low: 0,
+        open: 0,
+        start_at: "",
+        at_dir: -1,
+        at_name: "",
         xdev: xdev,
         start_dev: -1,
         e: copy e,
@@ -344,6 +365,9 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
     if k == expr.k_xtype() {
         let ps = str_from_utf8(copy path) else ""
         var other = kind_of(ps, w.follow != 2)
+        if w.at_dir >= 0 && w.at_name != "" {
+            other = kind_at(w.at_dir, copy w.at_name, w.follow != 2)
+        }
         if other < 0 {
             other = kind
         }
@@ -363,9 +387,9 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
     }
     if k == expr.k_perm() || k == expr.k_user() || k == expr.k_group() {
         let ps = str_from_utf8(copy path) else ""
-        var r = record(ps, w.follow == 2)
+        var r = record(w, ps, w.follow == 2)
         if r.len == 0 && w.follow == 2 {
-            r = record(ps, false)
+            r = record(w, ps, false)
         }
         if r.len == 0 {
             return false
@@ -415,8 +439,18 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
 }
 
 // The record `-perm`, `-user` and `-group` read: [mode, uid, gid], or empty
-// when the host gives none.
-fn record(ps: str, follow: bool) -> List[int] {
+// when the host gives none. Below a starting point it is read relative to
+// the entry's held directory, so no path length bounds it.
+fn record(w: Walker, ps: str, follow: bool) -> List[int] {
+    if w.at_dir >= 0 && w.at_name != "" {
+        let d = view(w.at_dir)
+        if follow {
+            let i = fs.stat_at(d, copy w.at_name) else |_| { return List[int]() }
+            return [i.mode, i.uid, i.gid]
+        }
+        let i = fs.lstat_at(d, copy w.at_name) else |_| { return List[int]() }
+        return [i.mode, i.uid, i.gid]
+    }
     if ps == "" {
         return List[int]()
     }
@@ -470,6 +504,29 @@ fn kind_of(path: str, follow: bool) -> int {
         not_found => { return -1 },
         denied => { return -2 },
         io => { return -3 },
+    }
+    i.kind
+}
+
+// The kind of `name` in the held directory `dir`: its own (a link is 3)
+// unless `follow`; -1 missing, -2 denied, -3 another error.
+fn kind_at(dir: int, name: str, follow: bool) -> int {
+    if follow {
+        let i = fs.stat_at(view(dir), name) else |e| match e {
+            not_found => { return -1 },
+            denied => { return -2 },
+            invalid => { return -3 },
+            io => { return -3 },
+            unsupported => { return -3 },
+        }
+        return i.kind
+    }
+    let i = fs.lstat_at(view(dir), name) else |e| match e {
+        not_found => { return -1 },
+        denied => { return -2 },
+        invalid => { return -3 },
+        io => { return -3 },
+        unsupported => { return -3 },
     }
     i.kind
 }
@@ -541,12 +598,35 @@ fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[in
     out
 }
 
+// At most this many directories are held at once: past it the shallowest
+// is let go and opened again through `..` on the way back. GNU walks a
+// 2,000-deep chain with 32 descriptors, and 60 deep with 16 (the Air's
+// nofile rows); eight leaves room under 16 for the standard streams and a
+// command's pipes.
+fn budget() -> int {
+    8
+}
+
+// A handle on the descriptor `fd` the walk holds; it owns nothing.
+fn view(fd: int) -> fs.File {
+    fs.File { fd: fd }
+}
+
+// The device and inode of the directory held in `fd`; [-1, -1] when the
+// host gives none.
+fn ident(fd: int) -> List[int] {
+    var c = view(fd)
+    let rec = fs.fstat_record(mut c) else |_| { return [-1, -1] }
+    [rec.dev, rec.ino]
+}
+
 // Under -L, whether the directory with this device and inode is one of the
-// open ones: the starting point's chain down to the directory being read.
+// held ones: the starting point's chain down to the directory being read
+// (those let go keep their device and inode).
 fn is_open(w: Walker, dev: int, ino: int) -> bool {
     var i = 0
-    while i < w.anc_dev.len {
-        if w.anc_dev[i] == dev && w.anc_ino[i] == ino {
+    while i < w.held_dev.len {
+        if w.held_dev[i] == dev && w.held_ino[i] == ino {
             return true
         }
         i = i + 1
@@ -554,20 +634,31 @@ fn is_open(w: Walker, dev: int, ino: int) -> bool {
     false
 }
 
-// Under -L, the kind of what the link `cs` (printed as `child`) names: its
-// target's; 3 when it dangles (GNU prints a dangling link as itself); -9
-// after a diagnostic, the entry then neither printed nor entered: a link
-// cycle, a directory that is one of the open ones (measured: loop-L, also
-// past -maxdepth in loop-HL-order), or another refusal (a stated guess:
-// only a missing target falls back to the link; loop-L-link-locked).
-fn followed(mut w: Walker, child: List[byte], cs: str) -> int {
-    let i = fs.stat(cs) else |e| match e {
+// Under -L, the kind of what the link `name` in the held directory `dir`
+// (printed as `child`) names: its target's; 3 when it dangles (GNU prints a
+// dangling link as itself); -9 after a diagnostic, the entry then neither
+// printed nor entered: a link cycle, a directory that is one of the held
+// ones (measured: loop-L, also past -maxdepth in loop-HL-order), or another
+// refusal (a stated guess: only a missing target falls back to the link;
+// loop-L-link-locked).
+fn followed(mut w: Walker, child: List[byte], dir: int, name: str) -> int {
+    let i = fs.stat_at(view(dir), name) else |e| match e {
         not_found => { return 3 },
         denied => {
             diag(mut w, copy child, "Permission denied")
             return -9
         },
+        invalid => {
+            let why = host_why("Input/output error")
+            diag(mut w, copy child, why)
+            return -9
+        },
         io => {
+            let why = host_why("Input/output error")
+            diag(mut w, copy child, why)
+            return -9
+        },
+        unsupported => {
             let why = host_why("Input/output error")
             diag(mut w, copy child, why)
             return -9
@@ -580,54 +671,192 @@ fn followed(mut w: Walker, child: List[byte], cs: str) -> int {
     i.kind
 }
 
-// Under -L, whether the directory held in `d` is one of the open ones; if
-// not, it joins them.
-fn is_loop(mut w: Walker, mut d: fs.File) -> bool {
-    let rec = fs.fstat_record(mut d) else |_| { return false }
-    var i = 0
-    while i < w.anc_dev.len {
-        if w.anc_dev[i] == rec.dev && w.anc_ino[i] == rec.ino {
-            return true
+// Holds the directory just opened (its descriptor, device, inode and name)
+// as the deepest level; past the budget, lets go of the shallowest held.
+fn hold(mut w: Walker, fd: int, dev: int, ino: int, name: str) {
+    (mut w.held).push(fd)
+    (mut w.held_dev).push(dev)
+    (mut w.held_ino).push(ino)
+    (mut w.held_name).push(name)
+    w.open = w.open + 1
+    if w.open > budget() && w.low < w.held.len - 1 {
+        var g = view(w.held[w.low])
+        fs.close(take g) else |_| {}
+        w.held[w.low] = -1
+        w.low = w.low + 1
+        w.open = w.open - 1
+    }
+}
+
+// Lets go of the deepest level, the directory just read.
+fn release(mut w: Walker) {
+    let fd = (mut w.held).pop() else |_| { return }
+    let dev = (mut w.held_dev).pop() else |_| { return }
+    let ino = (mut w.held_ino).pop() else |_| { return }
+    let name = (mut w.held_name).pop() else |_| { return }
+    if fd >= 0 {
+        var g = view(fd)
+        fs.close(take g) else |_| {}
+        w.open = w.open - 1
+    }
+    if w.low > w.held.len {
+        w.low = w.held.len
+    }
+}
+
+// The let-go directory at level `k`, opened again through `..` of the held
+// level below it and checked by device and inode; when `..` is another
+// directory (under -L a level reached through a link has its target's
+// parent), opened again from the starting point down by the names held.
+// Not measured against GNU: a tree that changes under the walk.
+fn reacquire(mut w: Walker, k: int, path: List[byte]) {
+    var up = fs.open_dir_at(view(w.held[k + 1]), "..") else |_| { view(-1) }
+    if up.fd >= 0 {
+        let id = ident(up.fd)
+        if id[0] == w.held_dev[k] && id[1] == w.held_ino[k] {
+            w.held[k] = up.fd
+            w.low = k
+            w.open = w.open + 1
+            return
         }
+        fs.close(take up) else |_| {}
+    }
+    let fd = from_top(w, k)
+    if fd < 0 {
+        diag(mut w, path, "No such file or directory")
+        return
+    }
+    w.held[k] = fd
+    w.low = k
+    w.open = w.open + 1
+}
+
+// The directory at level `k` opened again from the starting point down by
+// the names held, each level checked by device and inode; -1 when one is
+// not the same directory or cannot be opened.
+fn from_top(w: Walker, k: int) -> int {
+    var cur = fs.open_dir(copy w.start_at) else |_| { return -1 }
+    var i = 0
+    while i <= k {
+        let id = ident(cur.fd)
+        if id[0] != w.held_dev[i] || id[1] != w.held_ino[i] {
+            fs.close(take cur) else |_| {}
+            return -1
+        }
+        if i == k {
+            return cur.fd
+        }
+        var next = view(-1)
+        if w.follow == 2 {
+            next = fs.open_at(cur, copy w.held_name[i + 1], fs.DIRECTORY, 0) else |_| { view(-1) }
+        } else {
+            next = fs.open_dir_at(cur, copy w.held_name[i + 1]) else |_| { view(-1) }
+        }
+        fs.close(take cur) else |_| {}
+        if next.fd < 0 {
+            return -1
+        }
+        cur = next
         i = i + 1
     }
-    (mut w.anc_dev).push(rec.dev)
-    (mut w.anc_ino).push(rec.ino)
-    false
+    -1
 }
 
-// The device holding the directory in `d`; -1 when the host gives none.
-fn dev_of(mut d: fs.File) -> int {
-    let rec = fs.fstat_record(mut d) else |_| { return -1 }
-    rec.dev
-}
-
-// Under -xdev, whether the directory held in `d`, reached at `depth`, is
-// entered: a starting point always is, and sets the device; below it, a
-// directory on another device is printed but not entered.
-fn same_device(mut w: Walker, mut d: fs.File, depth: int) -> bool {
-    if !w.xdev {
-        return true
-    }
-    let dev = dev_of(mut d)
+// The directory `path` reached at `depth`, opened: a starting point by its
+// path (open_dir refuses a link, so under -H or -L it is opened at what it
+// names); below it, `ns` in the held directory above, a link followed only
+// under -L. Its descriptor, or -1 after a diagnostic.
+fn open_level(mut w: Walker, path: List[byte], ns: str, depth: int) -> int {
     if depth == 0 {
-        w.start_dev = dev
-        return true
+        let ps = str_from_utf8(copy path) else ""
+        var real = fs.realpath(ps) else ""
+        if real == "" {
+            real = ps
+        }
+        w.start_at = copy real
+        var c = fs.open_dir(real) else |e| match e {
+            not_found => {
+                diag(mut w, path, "No such file or directory")
+                return -1
+            },
+            denied => {
+                diag(mut w, path, "Permission denied")
+                return -1
+            },
+            invalid => {
+                diag(mut w, path, "Not a directory")
+                return -1
+            },
+            io => {
+                let why = host_why("Input/output error")
+                diag(mut w, path, why)
+                return -1
+            },
+        }
+        return c.fd
     }
-    dev < 0 || w.start_dev < 0 || dev == w.start_dev
+    let up = view(w.held[depth - 1])
+    if w.follow == 2 {
+        var c = fs.open_at(up, ns, fs.DIRECTORY, 0) else |e| match e {
+            denied => {
+                diag(mut w, path, "Permission denied")
+                return -1
+            },
+            exists => {
+                diag(mut w, path, "File exists")
+                return -1
+            },
+            invalid => {
+                diag(mut w, path, "Not a directory")
+                return -1
+            },
+            io => {
+                let why = host_why("Input/output error")
+                diag(mut w, path, why)
+                return -1
+            },
+            not_found => {
+                diag(mut w, path, "No such file or directory")
+                return -1
+            },
+            unsupported => {
+                diag(mut w, path, "Operation not supported")
+                return -1
+            },
+        }
+        return c.fd
+    }
+    var c = fs.open_dir_at(up, ns) else |e| match e {
+        denied => {
+            diag(mut w, path, "Permission denied")
+            return -1
+        },
+        not_found => {
+            diag(mut w, path, "No such file or directory")
+            return -1
+        },
+        invalid => {
+            diag(mut w, path, "Not a directory")
+            return -1
+        },
+        unsupported => {
+            diag(mut w, path, "Operation not supported")
+            return -1
+        },
+        io => {
+            let why = host_why("Input/output error")
+            diag(mut w, path, why)
+            return -1
+        },
+    }
+    c.fd
 }
 
-fn leave(mut w: Walker) {
-    if w.follow == 2 && w.anc_dev.len > 0 {
-        let a = (mut w.anc_dev).pop() else |_| { return }
-        let b = (mut w.anc_ino).pop() else |_| { return }
-    }
-}
-
-// The directory `path`, held in `d`: its children, each printed and, if a
-// directory, entered.
-fn children(mut w: Walker, mut d: fs.File, path: List[byte], depth: int) {
-    let p = str_from_utf8(path) else ""
+// The directory `path` at level `depth`, held: its children, each printed
+// and, if a directory, entered.
+fn children(mut w: Walker, path: List[byte], depth: int) {
+    let p = str_from_utf8(copy path) else ""
+    var d = view(w.held[depth])
     let es = fs.entries_at(mut d) else |e| match e {
         denied => {
             diag(mut w, path, "Permission denied")
@@ -646,41 +875,51 @@ fn children(mut w: Walker, mut d: fs.File, path: List[byte], depth: int) {
             return
         },
         io => {
-            diag(mut w, path, "Input/output error")
+            let why = host_why("Input/output error")
+            diag(mut w, path, why)
             return
         },
     }
     for k in ordered(mut w, mut d, p, es) {
         let name = copy es[k].name
         let child = join(path, name)
-        let cs = str_from_utf8(child) else ""
+        let ns = str_from_utf8(copy name) else ""
+        // a directory entered below may have let this one go and opened it
+        // again under another number
+        let here = w.held[depth]
         var kind = es[k].kind
-        if kind == 2 && cs != "" {
-            kind = kind_of(cs, false)
+        if kind == 2 && ns != "" {
+            kind = kind_at(here, copy ns, false)
         }
-        if kind == 3 && w.follow == 2 && cs != "" {
-            kind = followed(mut w, copy child, cs)
+        if kind == 3 && w.follow == 2 && ns != "" {
+            kind = followed(mut w, copy child, here, copy ns)
         }
         if kind == 1 {
-            node(mut w, d, name, child, w.follow == 2, depth + 1)
+            node(mut w, name, child, depth + 1)
         } else if kind != -9 {
+            w.at_dir = here
+            w.at_name = ns
             visit(mut w, child, kind, depth + 1)
         }
     }
 }
 
-// A directory reached as `name` in `parent` (or by its path when `by_path`):
+// The held directory above level `depth`, or -1 at a starting point.
+fn above(w: Walker, depth: int) -> int {
+    if depth == 0 {
+        return -1
+    }
+    w.held[depth - 1]
+}
+
+// A directory reached as `name` at `depth` (a starting point by its path):
 // printed before or after its children, and entered.
-fn node(
-    mut w: Walker,
-    parent: fs.File,
-    name: List[byte],
-    path: List[byte],
-    by_path: bool,
-    depth: int,
-) {
+fn node(mut w: Walker, name: List[byte], path: List[byte], depth: int) {
+    let ns = str_from_utf8(copy name) else ""
     if !w.depth_first {
         w.pruned = false
+        w.at_dir = above(w, depth)
+        w.at_name = copy ns
         visit(mut w, copy path, 1, depth)
     }
     if w.pruned && !w.depth_first {
@@ -688,95 +927,55 @@ fn node(
     }
     if w.e.maxdepth >= 0 && depth >= w.e.maxdepth {
         if w.depth_first {
+            w.at_dir = above(w, depth)
+            w.at_name = copy ns
             visit(mut w, copy path, 1, depth)
         }
         return
     }
-    let ns = str_from_utf8(name) else ""
-    let ps = str_from_utf8(path) else ""
-    var opened = true
-    var c = fs.stdin()
-    if by_path {
-        // open_dir refuses a link; a starting point under -H or -L, and every
-        // link under -L, is opened at what it names
-        var real = fs.realpath(ps) else ""
-        if real == "" {
-            real = ps
+    let fd = open_level(mut w, copy path, copy ns, depth)
+    if fd >= 0 {
+        let id = ident(fd)
+        if w.xdev && depth == 0 {
+            w.start_dev = id[0]
         }
-        c = fs.open_dir(real) else |e| match e {
-            not_found => {
-                diag(mut w, path, "No such file or directory")
-                opened = false
-                fs.stdin()
-            },
-            denied => {
-                diag(mut w, path, "Permission denied")
-                opened = false
-                fs.stdin()
-            },
-            invalid => {
-                diag(mut w, path, "Not a directory")
-                opened = false
-                fs.stdin()
-            },
-            io => {
-                diag(mut w, path, "Input/output error")
-                opened = false
-                fs.stdin()
-            },
+        var other_fs = false
+        if w.xdev && depth > 0 && id[0] >= 0 && w.start_dev >= 0 && id[0] != w.start_dev {
+            other_fs = true
         }
-    } else {
-        c = fs.open_dir_at(parent, ns) else |e| match e {
-            denied => {
-                diag(mut w, path, "Permission denied")
-                opened = false
-                fs.stdin()
-            },
-            not_found => {
-                diag(mut w, path, "No such file or directory")
-                opened = false
-                fs.stdin()
-            },
-            invalid => {
-                diag(mut w, path, "Not a directory")
-                opened = false
-                fs.stdin()
-            },
-            unsupported => {
-                diag(mut w, path, "Operation not supported")
-                opened = false
-                fs.stdin()
-            },
-            io => {
-                diag(mut w, path, "Input/output error")
-                opened = false
-                fs.stdin()
-            },
-        }
-    }
-    if opened {
-        if !same_device(mut w, mut c, depth) {
+        if other_fs {
             // -xdev: a directory on another file system is printed, not entered
-        } else if w.follow == 2 && is_loop(mut w, mut c) {
+            var g = view(fd)
+            fs.close(take g) else |_| {}
+        } else if w.follow == 2 && id[0] >= 0 && is_open(w, id[0], id[1]) {
             loop_found(mut w, copy path)
+            var g = view(fd)
+            fs.close(take g) else |_| {}
         } else {
-            children(mut w, mut c, copy path, depth)
-            leave(mut w)
+            hold(mut w, fd, id[0], id[1], copy ns)
+            children(mut w, copy path, depth)
+            if depth > 0 && w.held[depth - 1] < 0 {
+                reacquire(mut w, depth - 1, copy path)
+            }
+            release(mut w)
         }
-        fs.close(take c) else |_| {}
     }
     if w.depth_first {
+        w.at_dir = above(w, depth)
+        w.at_name = ns
         visit(mut w, path, 1, depth)
     }
 }
 
 /// One starting point, as given.
 pub fn start(mut w: Walker, path: List[byte]) {
+    w.at_dir = -1
+    w.at_name = ""
     if path.len == 0 {
         diag(mut w, path, "No such file or directory")
         return
     }
-    let p = str_from_utf8(path) else ""
+    let p = str_from_utf8(copy path) else ""
     if p == "" {
         diag(mut w, path, "a name that is not UTF-8 cannot be examined yet")
         return
@@ -805,5 +1004,5 @@ pub fn start(mut w: Walker, path: List[byte]) {
         visit(mut w, path, kind, 0)
         return
     }
-    node(mut w, fs.stdin(), copy path, path, true, 0)
+    node(mut w, copy path, path, 0)
 }
