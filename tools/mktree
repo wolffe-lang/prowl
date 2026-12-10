@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""mktree: build a test tree from a seed, the same on every host.
+
+    tools/mktree TREE DIR [--seed N] [--set KEY=VALUE ...]   build it; print its digest
+    tools/mktree TREE --spec [--seed N] [--set KEY=VALUE ...] print the digest only, building nothing
+    tools/mktree --remove DIR                                 remove a tree of any depth
+
+Own code. A tree is first written down as a spec: a list of entries in the order they are made, each a kind,
+a path (bytes) and what the kind needs (a file's mode and size, a link's target, a hard link's source). The
+spec comes from splitmix64, so the sequence is the same on Linux, macOS and PAX and under every Python
+version (Python's `random` promises no such thing). The digest is the sha256 of the spec, one line an entry
+(`KIND PATH-HEX EXTRA`), so the same tree, seed and settings give the same digest everywhere, whatever order
+a host lists a directory in. Entries are made relative to an open directory, one descent per level, so a
+tree deeper than PATH_MAX builds.
+
+Trees and their settings (defaults in brackets):
+  basic    every kind once: files, an empty file, an executable, directories, an empty directory, a link to
+           a file, a link to a directory, a dangling link, a fifo, a hard link, a hidden file
+  breadth  dirs [100] directories of files [100] files each, names from an alphabet with spaces, dots,
+           dashes, glob characters and UTF-8
+  chain    a chain depth [60] directories deep, `d` each, with a file `leaf` at the bottom
+  large    dirs [50000], files [930000] and links [20000] spread over directories at most 8 deep, names of
+           4 to 24 bytes, one file in 20 mode 0755
+  wide     files [1000000] in one directory
+
+Two names in one directory that differ only in letter case are refused when the spec is made (macOS folds
+case; a case that needs both is Linux-only and says so with --set fold=allow). DIR must not exist. Output:
+`TREE NAME entries=N digest=HEX` and exit 0; a refusal prints `mktree: REFUSED: ...` and exits 2.
+"""
+import hashlib
+import os
+import stat
+import sys
+
+MASK = (1 << 64) - 1
+ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789._-'
+ODD = ['a', 'b', ' ', '.', '-', '*', '?', '[', ']', 'x', 'é', '_']
+EXTS = ['.lu', '.txt', '.c', '.h', '.md', '', '', '']
+DEFAULTS = {
+    'basic': {},
+    'breadth': {'dirs': 100, 'files': 100},
+    'chain': {'depth': 60},
+    'large': {'dirs': 50000, 'files': 930000, 'links': 20000},
+    'wide': {'files': 1000000},
+}
+
+
+class SplitMix:
+    """splitmix64, as published by Steele, Lea and Flood (2014)."""
+
+    def __init__(self, seed):
+        self.s = seed & MASK
+
+    def next(self):
+        self.s = (self.s + 0x9E3779B97F4A7C15) & MASK
+        z = self.s
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
+        return z ^ (z >> 31)
+
+    def below(self, n):
+        return self.next() % n
+
+
+def refuse(text):
+    print('mktree: REFUSED: ' + text, flush=True)
+    sys.exit(2)
+
+
+def name(s, i, lo, hi, alpha=ALPHA):
+    n = lo + s.below(hi - lo + 1)
+    stem = ''.join(alpha[s.below(len(alpha))] for _ in range(max(1, n - 8)))
+    return ('%s%x' % (stem, i))[:hi]
+
+
+def basic(s, opts):
+    return [
+        ('f', 'a', (0o644, 2)),
+        ('f', 'empty', (0o644, 0)),
+        ('f', 'b.txt', (0o644, 12)),
+        ('f', '.hidden', (0o644, 1)),
+        ('d', 'sub', 0o755),
+        ('f', 'sub/c.txt', (0o644, 3)),
+        ('d', 'sub/deeper', 0o755),
+        ('f', 'sub/deeper/e.sh', (0o755, 9)),
+        ('d', 'emptydir', 0o755),
+        ('l', 'link', 'a'),
+        ('l', 'dirlink', 'sub'),
+        ('l', 'dangling', 'nowhere'),
+        ('p', 'pipe', 0o644),
+        ('h', 'hard', 'a'),
+    ]
+
+
+def breadth(s, opts):
+    out = []
+    for i in range(opts['dirs']):
+        d = 'd%d-%s' % (i, name(s, i, 2, 10, ODD).strip() or 'x')
+        out.append(('d', d, 0o755))
+        for j in range(opts['files']):
+            out.append(('f', d + '/' + name(s, j, 3, 14, ODD), (0o644, s.below(3))))
+    return out
+
+
+def chain(s, opts):
+    path = ''
+    out = []
+    for _ in range(opts['depth']):
+        path = path + '/d' if path else 'd'
+        out.append(('d', path, 0o755))
+    out.append(('f', (path + '/' if path else '') + 'leaf', (0o644, 0)))
+    return out
+
+
+def large(s, opts):
+    dirs_n, files_n, links_n = opts['dirs'], opts['files'], opts['links']
+    depth, parent, paths, eligible = [0], [-1], [''], [0]
+    out = []
+    for i in range(1, dirs_n):
+        p = eligible[s.below(len(eligible))]
+        parent.append(p)
+        depth.append(depth[p] + 1)
+        nm = 'D' + name(s, i, 3, 16)
+        paths.append(nm if p == 0 else paths[p] + '/' + nm)
+        out.append(('d', paths[i], 0o755))
+        if depth[i] < 8:
+            eligible.append(i)
+    for i in range(files_n):
+        d = paths[s.below(dirs_n)]
+        nm = name(s, i, 4, 24) + EXTS[s.below(len(EXTS))]
+        mode = 0o755 if s.below(20) == 0 else 0o644
+        out.append(('f', (d + '/' if d else '') + nm, (mode, 0)))
+    for i in range(links_n):
+        d = paths[s.below(dirs_n)]
+        out.append(('l', (d + '/' if d else '') + 'L' + name(s, i, 3, 12), 'target%x' % s.below(1000)))
+    return out
+
+
+def wide(s, opts):
+    return [('f', name(s, i, 6, 20), (0o644, 0)) for i in range(opts['files'])]
+
+
+BUILDERS = {'basic': basic, 'breadth': breadth, 'chain': chain, 'large': large, 'wide': wide}
+
+
+def spec(tree, seed, sets):
+    if tree not in BUILDERS:
+        refuse('no tree named %r (trees: %s)' % (tree, ', '.join(sorted(BUILDERS))))
+    opts = dict(DEFAULTS[tree])
+    fold = 'refuse'
+    for kv in sets:
+        k, eq, v = kv.partition('=')
+        if k == 'fold' and v in ('refuse', 'allow'):
+            fold = v
+        elif eq and k in opts and v.isdigit():
+            opts[k] = int(v)
+        else:
+            refuse('the tree %s takes no setting %r' % (tree, kv))
+    entries = BUILDERS[tree](SplitMix(seed), opts)
+    seen = {}
+    for kind, path, _ in entries:
+        if path in seen:
+            refuse('the spec names %r twice' % path)
+        seen[path] = kind
+    if fold == 'refuse':
+        folded = {}
+        for _, path, _ in entries:
+            head, _, leaf = path.rpartition('/')
+            key = (head.casefold(), leaf.casefold())
+            if key in folded and folded[key] != path:
+                refuse('%r and %r differ only in letter case (--set fold=allow for a Linux-only case)'
+                       % (folded[key], path))
+            folded[key] = path
+    return entries
+
+
+def digest(entries):
+    h = hashlib.sha256()
+    for kind, path, extra in entries:
+        if isinstance(extra, tuple):
+            extra = '%o:%d' % extra
+        elif isinstance(extra, int):
+            extra = '%o' % extra
+        h.update(('%s %s %s\n' % (kind, path.encode().hex(), extra)).encode())
+    return h.hexdigest()
+
+
+class Opener:
+    """Open directories one descent at a time, keeping the last one open, so no path grows past one name."""
+
+    def __init__(self, root_fd):
+        self.root = root_fd
+        self.path, self.fd = '', None
+
+    def at(self, path):
+        if path == self.path and self.fd is not None:
+            return self.fd
+        common = ''
+        if self.fd is not None and (path + '/').startswith(self.path + '/') and self.path:
+            common, fd = self.path, os.dup(self.fd)
+        else:
+            fd = os.dup(self.root)
+        rest = path[len(common):].lstrip('/')
+        for part in [p for p in rest.split('/') if p]:
+            nxt = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nxt
+        if self.fd is not None:
+            os.close(self.fd)
+        self.path, self.fd = path, fd
+        return fd
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+
+def build(root, entries):
+    if os.path.lexists(root):
+        refuse('%s exists' % root)
+    os.makedirs(root)
+    rfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    op = Opener(rfd)
+    try:
+        for kind, path, extra in entries:
+            head, _, leaf = path.rpartition('/')
+            fd = op.at(head)
+            if kind == 'd':
+                os.mkdir(leaf, extra, dir_fd=fd)
+                os.chmod(leaf, extra, dir_fd=fd)
+            elif kind == 'f':
+                mode, size = extra
+                f = os.open(leaf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=fd)
+                os.write(f, (b'x' * (size - 1) + b'\n') if size else b'')
+                os.close(f)
+                os.chmod(leaf, mode, dir_fd=fd)
+            elif kind == 'l':
+                os.symlink(extra, leaf, dir_fd=fd)
+            elif kind == 'p':
+                os.mkfifo(leaf, extra, dir_fd=fd)
+                os.chmod(leaf, extra, dir_fd=fd)
+            elif kind == 'h':
+                os.link(extra, leaf, src_dir_fd=rfd, dst_dir_fd=fd, follow_symlinks=False)
+    finally:
+        op.close()
+        os.close(rfd)
+
+
+def check(root, entries):
+    """-> the entries the tree on disk lacks or holds otherwise (empty when it matches the spec)."""
+    rfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    op = Opener(rfd)
+    bad = []
+    want_kind = {'d': stat.S_ISDIR, 'f': stat.S_ISREG, 'l': stat.S_ISLNK, 'p': stat.S_ISFIFO, 'h': stat.S_ISREG}
+    try:
+        for kind, path, extra in entries:
+            head, _, leaf = path.rpartition('/')
+            try:
+                st = os.stat(leaf, dir_fd=op.at(head), follow_symlinks=False)
+            except OSError as e:
+                bad.append('%s: %s' % (path, e.strerror))
+                continue
+            if not want_kind[kind](st.st_mode):
+                bad.append('%s: not of kind %s' % (path, kind))
+            elif kind == 'l' and os.readlink(leaf, dir_fd=op.at(head)) != extra:
+                bad.append('%s: link target differs' % path)
+            elif kind == 'f' and (stat.S_IMODE(st.st_mode), st.st_size) != extra:
+                bad.append('%s: mode or size differs' % path)
+    finally:
+        op.close()
+        os.close(rfd)
+    return bad
+
+
+def remove(root):
+    """Remove a tree of any depth: one directory open at a time, climbing back by `..` (a tree this tool made
+    changes under no one else), so neither the descriptor limit nor PATH_MAX nor Python's recursion limit
+    bounds it. A directory with no search or write permission is given them first."""
+    if not os.path.lexists(root):
+        return
+    if os.path.islink(root) or not os.path.isdir(root):
+        os.unlink(root)
+        return
+    os.chmod(root, 0o700)
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    names = []
+    while True:
+        sub = None
+        for e in list(os.scandir(fd)):
+            if e.is_dir(follow_symlinks=False):
+                sub = e.name
+                break
+            os.unlink(e.name, dir_fd=fd)
+        if sub is not None:
+            os.chmod(sub, 0o700, dir_fd=fd)
+            nfd = os.open(sub, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nfd
+            names.append(sub)
+            continue
+        if not names:
+            os.close(fd)
+            os.rmdir(root)
+            return
+        up = os.open('..', os.O_RDONLY | os.O_DIRECTORY, dir_fd=fd)
+        os.close(fd)
+        fd = up
+        os.rmdir(names.pop(), dir_fd=fd)
+
+
+def main(argv):
+    args = list(argv)
+    if args[:1] == ['--remove']:
+        if len(args) != 2:
+            refuse('usage: mktree --remove DIR')
+        remove(args[1])
+        print('REMOVED %s' % args[1], flush=True)
+        return 0
+    seed, sets, only_spec = 1, [], False
+    rest = []
+    while args:
+        a = args.pop(0)
+        if a == '--seed' and args:
+            v = args.pop(0)
+            if not v.isdigit():
+                refuse('--seed takes a number')
+            seed = int(v)
+        elif a == '--set' and args:
+            sets.append(args.pop(0))
+        elif a == '--spec':
+            only_spec = True
+        elif a.startswith('-'):
+            refuse('unknown option %s' % a)
+        else:
+            rest.append(a)
+    if len(rest) != (1 if only_spec else 2):
+        refuse('usage: mktree TREE DIR [--seed N] [--set K=V ...] | mktree TREE --spec [--seed N] [--set K=V ...]')
+    entries = spec(rest[0], seed, sets)
+    if not only_spec:
+        build(rest[1], entries)
+    print('TREE %s entries=%d digest=%s' % (rest[0], len(entries), digest(entries)), flush=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
