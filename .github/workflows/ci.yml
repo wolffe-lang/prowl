@@ -1,0 +1,171 @@
+# Local PR evidence is cheap unless ci/full-matrix opts in.
+# Shape: wolffe-lang/molt 81fa259f .github/workflows/ci.yml (scent bc3be25a's, itself aspen's); one behavioural
+# oracle. Pull requests are never filtered by path (ci/tiers-test.py's T14): the push that makes a branch shows
+# no changed files, so this workflow first runs at the first pull request. Until the oracle image is pinned, the
+# linux job builds and tests on the runner, whose clang (unpinned) is named and held to the release tier's floor;
+# once ci/oracle-inputs.lock pins the closure, it runs in the image and compares with GNU findutils.
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [trunk]
+    paths:
+      - '.github/**'
+      - 'ci/**'
+      - '!ci/*.md'
+      - '!ci/**/*.md'
+      - 'tools/**'
+      - '**/wolf-toolchain.toml'
+      - 'prowl-oracle.toml'
+  schedule:
+    - cron: '41 19 * * *'
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'job ids, space-separated; empty selects all'
+        type: string
+        default: ''
+# The plan job reads this workflow's runs at a trunk push's commit (ci/tiers.py); no job writes.
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}-{1}', github.head_ref, contains(github.event.pull_request.labels.*.name, 'full-matrix') && 'full' || 'pr') || format('ci-{0}-{1}', github.event_name, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      jobs: ${{ steps.plan.outputs.jobs }}
+      macos_covered: ${{ steps.plan.outputs.macos_covered }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        with:
+          fetch-depth: 2
+      # The tree this run tests, in a step's name, where the jobs listing
+      # shows it: a trunk push leaves the macOS job a run at its commit
+      # already ran green over the same tree (a pull request's run tests
+      # its merge with the base).
+      - name: the tree under test
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        id: tree
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - name: the tree under test is ${{ steps.tree.outputs.tree }}
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        run: test "$(git rev-parse 'HEAD^{tree}')" = "${{ steps.tree.outputs.tree }}"
+      - id: plan
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        env:
+          EVENT: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'release-matrix') && 'push' || github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IN_JOBS: ${{ inputs.jobs }}
+          # the workflow's own token, read-only: a trunk push reads its commit's runs
+          PLAN_TOKEN: ${{ github.token }}
+        run: python3 -I ci/tiers.py plan --merge --github-output "$GITHUB_OUTPUT"
+      - name: local evidence gate
+        if: ${{ !(github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) }}
+        run: echo 'Local gauntlet evidence is the gate; request ci or full-matrix for CI.'
+  plan-test:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'plan-test')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I ci/tiers-test.py
+      - name: the toolchain fetch retried through any error (ci/fetch-retry-test.py)
+        run: python3 -I ci/fetch-retry-test.py
+      - name: the oracle image's recipe, lock and fetch ladder (ci/oracle-image-test.py)
+        run: python3 -I ci/oracle-image-test.py
+      - run: python3 -I tools/check-public-text --self-test
+      - name: the tree builder's rows (tools/mktree-test.py)
+        run: python3 -I tools/mktree-test.py
+      - name: the harness's own rows (tools/oracle --self-test)
+        run: python3 -I tools/oracle.py --self-test
+  linux:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache the digest-pinned toolchain
+        uses: actions/cache@v4
+        with:
+          path: .wolf-bin
+          key: prowl-linux-toolchain-${{ hashFiles('wolf-toolchain.toml', 'tools/fetch-toolchain') }}
+      - name: Stage the digest-pinned toolchain
+        run: tools/fetch-toolchain
+      - name: The release tier's clang (the runner's, unpinned), named and held to its floor
+        run: tools/clang-identity
+      - name: Format and both compiler tiers
+        run: tools/check-fmt && tools/build --all
+      - name: Checked tests with explicit native-fallback reruns, native and lupin
+        if: ${{ !cancelled() }}
+        run: tools/check-test
+      - name: Both programs on both tiers (tools/check-programs)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/check-programs
+      - name: The tree builder's rows and the harness's own rows
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+      - name: Retain the unit rows
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-evidence
+          include-hidden-files: true
+          path: |
+            target/tests
+  macos:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'macos')) }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/fetch-toolchain
+      - name: The release tier's clang (the runner's), named and held to its floor
+        run: tools/clang-identity
+      - run: tools/check-fmt
+      - run: tools/build --all
+      - run: tools/check-test
+      - run: python3 -I tools/check-programs
+      - run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+  tier:
+    name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}
+    needs:
+      - plan
+      - plan-test
+      - linux
+      - macos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I ci/tiers.py verdict
+  nightly-red:
+    needs: tier
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ci/nightly-red.sh
