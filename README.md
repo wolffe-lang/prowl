@@ -1,0 +1,56 @@
+# prowl
+
+`find` and `xargs` in [wolf](https://github.com/wolffe-lang/wolf-lang), compared byte for byte with GNU
+findutils 4.11.0.
+
+## Status
+
+This is the scaffold: the toolchain and oracle pins, the offline oracle image's recipe, the tree builder, the
+byte harness and CI. `find` and `xargs` answer `--help` and `--version` and refuse everything else by name. No
+walk is implemented yet, and `tests/cases/` holds no case.
+
+## How it is checked
+
+The oracle is GNU findutils 4.11.0, built from its release tarball by `configure` and `make` only, as an
+unprivileged user, in an Ubuntu 24.04 image that is built with no network at all (`ci/oracle.Containerfile`).
+Every input of that image is held by digest: Canonical's root filesystem tarball, each package of a lock file
+(`ci/oracle-inputs.lock`), and findutils' tarball, accepted on its published sha256, with its signature checked
+at the signer's fingerprint (`prowl-oracle.toml`). `ci/oracle-inputs` fetches them through a ladder of sources,
+each attempt bounded, so no job waits on a package archive. The package closure is resolved once, by hand, and
+committed; until it is, the image is not built and the tools that need it refuse by name.
+
+`tools/oracle` runs each case of `tests/cases/` through both programs on one tree instance, one after the
+other, so the host's directory order is the same for both, with `LC_ALL=C`. It compares standard output,
+standard error, the exit status and, where a case asks, the interleaving of both in one pipe. A difference is
+either fixed or published by name in `tests/divergences.json`; a row that a missing feature of wolf blocks is
+kept in `tests/upstream-blocked.json` with GNU's outcome as its witness. `tools/mktree` builds the test trees
+from a seed, the same on every host.
+
+## Clean room
+
+prowl is written from POSIX.1-2024's `find` and `xargs`, the findutils manual and `--help`, and black-box runs
+of the pinned build. No source of GNU findutils, gnulib, busybox, toybox, any BSD `find` or `xargs`, or `fd` is
+read.
+
+## Building and testing
+
+    tools/fetch-toolchain              # the pinned wolf, lupin and std, by digest
+    tools/build                        # target/native/ and target/release/, each with find and xargs
+    tools/check-test                   # unit tests: checked machine, native, lupin
+    tools/check-fmt
+    python3 -I tools/check-programs    # both programs on every tier built
+    python3 -I tools/mktree-test.py
+    python3 -I tools/oracle.py --self-test
+    tools/in-container tools/gate      # every leaf, in the oracle image
+
+The release tier compiles through the `clang` on `PATH`, which must be clang 15 or newer; `tools/clang-identity`
+names it and refuses an older one. `tools/in-container` runs a command in the oracle image as the calling user
+(podman by default; `PROWL_ENGINE=docker` for docker).
+
+## On PAX
+
+prowl is meant to ship on PAX as `/bin/find` and `/bin/xargs`.
+
+## Licence
+
+GPL-3.0-or-later with the wolf Training Data Permission: see `LICENSE` and `LICENSE-TRAINING-DATA`.
