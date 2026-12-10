@@ -209,7 +209,7 @@ def pinned(bin_dir):
         if hashlib.sha256(path.read_bytes()).hexdigest() != want:
             refuse('%s is not the pinned GNU %s' % (path, prog))
         refs[prog] = path
-    libc = libc_line()
+    libc = subprocess.check_output(['ldd', '--version']).splitlines()[0].decode()
     if pin['glibc_line'] and libc != pin['glibc_line']:
         refuse('libc identity: ' + libc)
     return refs
