@@ -370,6 +370,18 @@ def self_test():
             os.environ.pop('PROWL_IN_CONTAINER', None)
         say(unpinned is not None and (pin['find_sha256'] == '' and 'not pinned yet' in unpinned or pin['find_sha256'] != ''),
             'OS10 while the GNU digests are empty, the gate compares nothing (%s)' % unpinned)
+        stub = pathlib.Path(tmp) / 'libc-stand-in'
+        stub.write_text('#!/bin/sh\necho "GNU C Library (stand-in 9.1) stable release version 9."\necho "second line"\n')
+        stub.chmod(0o755)
+        line_of = globals().get('libc_line')
+        try:
+            got_line = line_of(str(stub)) if line_of else None
+        except Exception as e:
+            got_line = '%s: %s' % (type(e).__name__, e)
+        import inspect
+        say(got_line == 'GNU C Library (stand-in 9.1) stable release version 9.' and "'ldd'" not in inspect.getsource(pinned)
+            and 'libc_line(' in inspect.getsource(pinned),
+            'OS11 the C library\'s identity is the first line the library itself prints, not ldd\'s (%s)' % got_line)
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
