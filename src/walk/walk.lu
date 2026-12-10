@@ -58,6 +58,9 @@ pub struct Walker {
     // the parsed expression, and whether -prune fired at the node now evaluated
     e: expr.Expr,
     pruned: bool,
+    // the entry at hand was refused (a name that is not UTF-8 where the
+    // expression needs more than the listing): the rest of it is skipped
+    skip: bool,
     // -exec ... {} +: the paths waiting in each node's batch, and their bytes
     batches: List[List[List[byte]]],
     batch_bytes: List[int],
@@ -97,6 +100,7 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         start_dev: -1,
         e: copy e,
         pruned: false,
+        skip: false,
         batches: empty_batches(e.nodes.len),
         batch_bytes: zeros(e.nodes.len),
     }
@@ -346,6 +350,9 @@ fn type_matches(letters: List[byte], kind: int) -> bool {
 // Node `n` of the expression at `path`, whose kind (as this walk sees it,
 // links followed under -L) is `kind`.
 fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
+    if w.skip {
+        return false
+    }
     let k = w.e.nodes[n].kind
     if k == expr.k_true() {
         return true
@@ -378,6 +385,9 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         return type_matches(copy w.e.nodes[n].arg, kind)
     }
     if k == expr.k_xtype() {
+        if byte_named(w) {
+            return refuse_bytes(mut w, path, "a name that is not UTF-8 cannot be examined yet")
+        }
         let ps = str_from_utf8(copy path) else ""
         var other = kind_of(ps, w.follow != 2)
         if w.at_dir >= 0 && w.at_name != "" {
@@ -401,6 +411,9 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         return true
     }
     if k == expr.k_perm() || k == expr.k_user() || k == expr.k_group() {
+        if byte_named(w) {
+            return refuse_bytes(mut w, path, "a name that is not UTF-8 cannot be examined yet")
+        }
         let ps = str_from_utf8(copy path) else ""
         var r = record(w, ps, w.follow == 2)
         if r.len == 0 && w.follow == 2 {
@@ -424,6 +437,9 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         return r[2] == w.e.nodes[n].num
     }
     if k == expr.k_executable() || k == expr.k_readable() || k == expr.k_writable() {
+        if byte_named(w) {
+            return refuse_bytes(mut w, path, "a name that is not UTF-8 cannot be examined yet")
+        }
         let ps = str_from_utf8(copy path) else ""
         var want = 1
         if k == expr.k_readable() {
@@ -455,9 +471,22 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         for word in w.e.nodes[n].words {
             (mut argv).push(substitute(copy word, copy path))
         }
-        return run(mut w, argv) == 0
+        let st = run(mut w, argv)
+        if st == -2 {
+            w.skip = true
+        }
+        return st == 0
     }
     if k == expr.k_exec_plus() {
+        let pt = str_from_utf8(copy path) else ""
+        if pt == "" && path.len > 0 {
+            // left out of the batch, which still runs for the rest
+            return refuse_bytes(
+                mut w,
+                path,
+                "cannot pass a name that is not UTF-8 to a command yet",
+            )
+        }
         let need = path.len + 1
         if w.batches[n].len > 0 && fixed_bytes(w, n) + w.batch_bytes[n] + need > batch_limit() {
             run_batch(mut w, n)
@@ -466,6 +495,22 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         w.batch_bytes[n] = w.batch_bytes[n] + need
         return true
     }
+    false
+}
+
+// Whether the entry at hand has a name that is not UTF-8: below a starting
+// point its name in its directory is then empty (the listing gives bytes, and
+// no path call takes bytes yet: wolf-lang#687).
+fn byte_named(w: Walker) -> bool {
+    w.at_dir >= 0 && w.at_name == ""
+}
+
+// An entry whose name is not UTF-8 where the expression needs more than the
+// listing: refused by name in prowl's words (contract section 8), status 1,
+// and the rest of the expression skipped for it. Always false.
+fn refuse_bytes(mut w: Walker, path: List[byte], why: str) -> bool {
+    diag(mut w, path, why)
+    w.skip = true
     false
 }
 
@@ -501,6 +546,7 @@ fn visit(mut w: Walker, path: List[byte], kind: int, depth: int) {
     if w.e.maxdepth >= 0 && depth > w.e.maxdepth {
         return
     }
+    w.skip = false
     if w.e.root >= 0 {
         let r = eval(mut w, w.e.root, path, kind)
     }
@@ -923,6 +969,12 @@ fn enter(mut w: Walker, name: List[byte], depth: int) -> bool {
         post(mut w, ns, depth)
         return false
     }
+    if depth > 0 && ns == "" {
+        // no call opens a name given as bytes yet (wolf-lang#687)
+        diag(mut w, copy w.path, "cannot enter a directory whose name is not UTF-8 yet")
+        post(mut w, ns, depth)
+        return false
+    }
     let fd = open_level(mut w, copy w.path, copy ns, depth)
     if fd < 0 {
         post(mut w, ns, depth)
@@ -1015,6 +1067,12 @@ fn walk_levels(mut w: Walker) {
             // a directory entered below may have let this one go and opened
             // it again under another number
             let here = w.held[top]
+            if ns == "" && (kind == 2 || kind == 3 && w.follow == 2) {
+                // its kind, or under -L what it names, needs a call that takes
+                // the name as text (wolf-lang#687): refused by name, skipped
+                diag(mut w, copy w.path, "a name that is not UTF-8 cannot be examined yet")
+                kind = -9
+            }
             if kind == 2 && ns != "" {
                 kind = kind_at(here, copy ns, false)
             }
