@@ -574,6 +574,39 @@ def self_test():
             and target == b'd\xc3\xa9',
             'OS17 an entries tree names a path or a link target by its bytes, {"hex": ...}, as argv may (%s)'
             % (broken or made))
+        plain = {'name': 'walk-basic', 'prog': 'find', 'argv': ['t'], 'tree': {'gen': 'basic', 'seed': 7, 'at': 't'}}
+        merged = dict(plain, name='denied-merged', merged=True)
+        owners = {'name': 'user-x', 'prog': 'find', 'argv': ['t', '-user', 'root'], 'tree': plain['tree']}
+        deep = {'name': 'deep-x', 'prog': 'find', 'argv': ['t'], 'tree': {'gen': 'chain', 'seed': 1, 'set': ['depth=10000']}}
+        rec = tmp / 'record.jsonl'
+        try:
+            kinds = [classify(c) for c in (plain, owners, deep, dict(plain, name='order-x'),
+                                           dict(plain, name='xdev-dev'), dict(plain, name='xdev-tree'),
+                                           dict(plain, name='bytes-x', hosts=['linux']))]
+            oracle([plain, merged, owners], {'find': progs['plain']}, tmp, tmp / 'rec-out', {}, {}, 'SELF',
+                   record=rec)
+            lines = [json.loads(x) for x in rec.read_text().splitlines()]
+            head, rows_ = lines[0], {x['name']: x for x in lines[1:]}
+            g = rows_['walk-basic']['gnu']
+            again, _ = compare(plain, progs['plain'], progs['plain'], tmp / 'rec-check')
+            want = records(bytes.fromhex(again['gnu'][0]))
+            broken = None
+        except Exception as e:
+            kinds, head, rows_, g, want, broken = [], {}, {}, {}, None, '%s: %s' % (type(e).__name__, e)
+        ok = (broken is None and head.get('record') == 1 and set(head) >= {'recorded', 'prowl', 'image', 'libc'}
+              and sorted(rows_) == ['denied-merged', 'user-x', 'walk-basic']
+              and [k[0] for k in kinds] == ['hosted', 'card-only', 'card-only', 'card-only', 'card-only', 'hosted',
+                                           'hosted']
+              and [k[2] for k in kinds] == [True, False, False, False, False, True, False]
+              and rows_['user-x']['replay'] == 'card-only' and 'account' in rows_['user-x']['why']
+              and g.get('status') == 0 and g['stdout']['records'] == 14
+              and (g['stdout']['records'], g['stdout']['records_sha256']) == want
+              and g['stderr']['text'] == 'find: note\n'
+              and rows_['denied-merged']['gnu']['merged']['status'] == 0
+              and rows_['walk-basic']['case_sha256'] == case_sha(plain))
+        say(ok, 'OS18 --record writes the table: a header naming what made it, then per case its class (hosted, '
+                'card-only and why, macOS or not) and GNU\'s status, stdout and stderr as digests and sorted '
+                'records (%s)' % (broken or (head.get('record'), kinds, sorted(rows_))))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
