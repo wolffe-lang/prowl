@@ -282,7 +282,9 @@ fn diag(mut w: Walker, path: List[byte], why: str) {
     flush(mut w)
     let p = quote.quote(path)
     eprint("find: {p}: {why}")
-    w.status = 1
+    if why != "Permission denied" {
+        w.status = 1
+    }
 }
 
 // The host C library's words for the last failed file system call, as GNU
