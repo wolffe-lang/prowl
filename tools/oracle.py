@@ -294,6 +294,9 @@ if mode == 'touch':
 if mode == 'argv':
     sys.stdout.buffer.write(b'\0'.join(os.fsencode(a) for a in args))
     sys.exit(0)
+if mode == 'cwd':
+    print(os.getcwd())
+    sys.exit(0)
 for d, dirs, files in os.walk(args[0] if args else '.'):
     for n in dirs + files:
         print(os.path.join(d, n))
@@ -315,7 +318,7 @@ def self_test():
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='oracle-self-test-'))
     try:
         progs = {}
-        for mode in ('plain', 'odd', 'touch', 'argv'):
+        for mode in ('plain', 'odd', 'touch', 'argv', 'cwd'):
             p = tmp / ('stand-in-' + mode)
             p.write_text(STAND_IN % mode)
             p.chmod(0o755)
@@ -390,6 +393,30 @@ def self_test():
         say(got_line == 'GNU C Library (stand-in 9.1) stable release version 9.' and "'ldd'" not in inspect.getsource(pinned)
             and 'libc_line(' in inspect.getsource(pinned),
             'OS11 the C library\'s identity is the first line the library itself prints, not ldd\'s (%s)' % got_line)
+        fake = tmp / 'fake-tmpfs'
+        fake.mkdir()
+        c4 = {'name': 'order-tmpfs-x', 'prog': 'find', 'argv': ['.'], 'fs': 'tmpfs', 'tree': {'gen': 'basic', 'seed': 7}}
+        os.environ['PROWL_TMPFS'] = str(fake)
+        try:
+            got, broken = compare(c4, progs['cwd'], progs['cwd'], tmp / 's7')
+            where = bytes.fromhex(got['gnu'][0]).decode().strip() if got.get('gnu') else ''
+        except Exception as e:
+            broken, where = '%s: %s' % (type(e).__name__, e), ''
+        finally:
+            os.environ.pop('PROWL_TMPFS', None)
+        left = sorted(str(x.relative_to(fake)) for x in fake.rglob('*'))
+        say(broken is None and where.startswith(os.path.realpath(fake)) and not left,
+            'OS12 a case with "fs": "tmpfs" runs both programs in a tree built under $PROWL_TMPFS, removed after (%s%s)'
+            % (where or broken, '; left ' + ', '.join(left[:3]) if left else ''))
+        pick = globals().get('runnable')
+        try:
+            run, skipped = pick([c4, case], 'linux', {}) if pick else (None, None)
+            run2, skipped2 = pick([c4, case], 'linux', {'PROWL_TMPFS': str(fake)}) if pick else (None, None)
+        except Exception as e:
+            run = skipped = run2 = skipped2 = '%s: %s' % (type(e).__name__, e)
+        say(run == [case] and skipped == [('order-tmpfs-x', 'needs PROWL_TMPFS, a tmpfs mount')]
+            and run2 == [c4, case] and skipped2 == [],
+            'OS13 without $PROWL_TMPFS a tmpfs case is skipped by name and counted, never compared (%s)' % (skipped,))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
