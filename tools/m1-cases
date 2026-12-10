@@ -4,7 +4,7 @@
     tools/m1-cases [--out DIR]               write the slices (default tests/cases/gen-*.jsonl)
     tools/m1-cases --check [--cases DIR]     exit 1 naming each committed slice that a fresh generation changes
 
-Own code. Six slices (the contract's section 6b), each a file of harness cases (tools/oracle.py's shape), every
+Own code. Seven slices (the contract's section 6b), each a file of harness cases (tools/oracle.py's shape), every
 choice drawn from splitmix64 (tools/mktree's) or written out here, never from Python's `random`:
   walk  12 starting-point forms x 4 trees x (plain, -depth)                           96
   glob  every -name pattern of one to three symbols over `a b . * ? [ ] ! ^ - \\`
@@ -13,6 +13,9 @@ choice drawn from splitmix64 (tools/mktree's) or written out here, never from Py
   expr  500 seeded expressions over 10 atoms, at most 3 levels, x 2 trees          1,000
   exec  20 -exec forms x 3 trees                                                       60
   pred  45 test forms x 6 trees x (-P, -H, -L)                                         810
+  class the twelve POSIX bracket classes (plain, `!` and `^` negated, beside a range on either side, negated
+        beside a range), two classes in one bracket, unknown and malformed classes, `[[.a.]]` and `[[=a=]]`,
+        -iname and -path, on the class-names tree; named glob-cls-*, so the glob family carries them       89
 Every case builds its tree at `t` (tools/mktree, seed 7) and runs in it. Exit 0, or 1 on a --check difference, 2
 on a refusal.
 """
@@ -36,6 +39,7 @@ TREES = {
     'odd': {'gen': 'odd-names', 'seed': SEED},
     'modes': {'gen': 'modes', 'seed': SEED},
     'large': {'gen': 'large', 'seed': SEED, 'set': ['dirs=12', 'files=60', 'links=4']},
+    'classes': {'gen': 'class-names', 'seed': SEED},
 }
 SYMBOLS = ['a', 'b', '.', '*', '?', '[', ']', '!', '^', '-', '\\']
 WALK_FORMS = [[], ['.'], ['./'], ['.//'], ['sub'], ['sub/'], ['./sub'], ['missing'], [''], ['a'], ['link'],
@@ -83,7 +87,17 @@ PRED_FORMS = [
     ['-executable'], ['-readable'], ['-writable'], ['-xdev'], ['-mount'], ['-true'], ['-false'], ['-prune'],
     ['-type', 'd', '-prune', '-o', '-print'], ['-name', 'sub', '-prune', '-o', '-type', 'f', '-print'], ['-print0'],
 ]
-SLICES = ['walk', 'glob', 'perm', 'expr', 'exec', 'pred']
+SLICES = ['walk', 'glob', 'perm', 'expr', 'exec', 'pred', 'class']
+CLASSES = ['alnum', 'alpha', 'blank', 'cntrl', 'digit', 'graph', 'lower', 'print', 'punct', 'space', 'upper',
+           'xdigit']
+CLASS_EDGES = [
+    ['-name', '[[:digit:][:upper:]]'], ['-name', '[[:space:][:punct:]]'],
+    ['-name', '[[:foo:]]'], ['-name', '[[:DIGIT:]]'], ['-name', '[![:foo:]]'], ['-name', '[[:digit:]'],
+    ['-name', '[[:digit]]'], ['-name', '[[:]]'], ['-name', '[[:digit:]-z]'], ['-name', '[a-[:digit:]]'],
+    ['-name', '[[.a.]]'], ['-name', '[[=a=]]'],
+    ['-iname', '[[:upper:]]'], ['-iname', '[[:lower:]]'], ['-iname', '[![:upper:]]'],
+    ['-path', './o/[[:punct:]]'], ['-path', './[[:lower:]]/[[:upper:]]'],
+]
 
 
 def refuse(text):
@@ -173,7 +187,16 @@ def pred():
     return out
 
 
-BUILD = {'walk': walk, 'glob': glob, 'perm': perm, 'expr': expr, 'exec': exec_, 'pred': pred}
+def classes():
+    forms = []
+    for c in CLASSES:
+        forms += [['-name', p % c] for p in ('[[:%s:]]', '[![:%s:]]', '[^[:%s:]]', '[[:%s:]a-c]', '[x-z[:%s:]]',
+                                              '[![:%s:]0-4]')]
+    forms += CLASS_EDGES
+    return [case('glob-cls-%03d' % (i + 1), ['.'] + f, 'classes') for i, f in enumerate(forms)]
+
+
+BUILD = {'walk': walk, 'glob': glob, 'perm': perm, 'expr': expr, 'exec': exec_, 'pred': pred, 'class': classes}
 
 
 def write(directory):
