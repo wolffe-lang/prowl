@@ -1,10 +1,10 @@
 # Local PR evidence is cheap unless ci/full-matrix opts in.
 # Shape: wolffe-lang/molt 81fa259f .github/workflows/ci.yml (scent bc3be25a's, itself aspen's); one behavioural
 # oracle. Pull requests are never filtered by path (ci/tiers-test.py's T14): the push that makes a branch shows
-# no changed files, so this workflow first runs at the first pull request. Until the oracle image is proven (its
-# findutils digests named in prowl-oracle.toml), the linux job builds and tests on the runner, whose clang
-# (unpinned) is named and held to the release tier's floor; then it runs in the image and compares with GNU
-# findutils.
+# no changed files, so this workflow first runs at the first pull request. The oracle image is pinned
+# (prowl-oracle.toml names its findutils digests and C library), but no job builds it yet: the linux job builds and
+# tests on the runner, whose clang (unpinned) is named and held to the release tier's floor, until a later change
+# moves it into the image to compare with GNU findutils.
 name: ci
 on:
   pull_request:
