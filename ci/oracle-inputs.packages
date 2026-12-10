@@ -1,0 +1,1969 @@
+Package: binutils
+Priority: optional
+Section: devel
+Installed-Size: 162
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Suggests: binutils-doc (>= 2.42-4ubuntu2.11), gprofng-gui
+Provides: binutils-gold, elf-binutils
+Depends: binutils-common (= 2.42-4ubuntu2.11), libbinutils (= 2.42-4ubuntu2.11), binutils-x86-64-linux-gnu (= 2.42-4ubuntu2.11)
+Conflicts: binutils-mingw-w64-i686 (<< 2.23.52.20130612-1+3), binutils-mingw-w64-x86-64 (<< 2.23.52.20130612-1+3), binutils-multiarch (<< 2.27-8), modutils (<< 2.4.19-1)
+Filename: pool/main/b/binutils/binutils_2.42-4ubuntu2.11_amd64.deb
+Size: 17954
+MD5sum: 9020017f9c7bf50aeecc09f374f6bac8
+SHA1: d9e9ad6fbdf5d1a952d91843b5dd5f7dfbbbb0ea
+SHA256: 79ca084c77df63e9b4508ca3d92764231115540c0ca4e288a30f0f203807ead3
+SHA512: 5d5376fee3dfb14d7c360e96d988cc141f8c291177f90066d22a8858c709e9e7dba3e3805fab1289f764bb4cf5e6403577b72785951302fc8d9d9331573ac31d
+Homepage: https://www.gnu.org/software/binutils/
+Description: GNU assembler, linker and binary utilities
+Description-md5: fde49b4cfeaad346a6e094f973da28d7
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: binutils-common
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 564
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Replaces: binutils (<< 2.38.50.20220527-2), binutils-multiarch (<< 2.38.50.20220527-2)
+Breaks: binutils (<< 2.38.50.20220527-2), binutils-multiarch (<< 2.38.50.20220527-2)
+Filename: pool/main/b/binutils/binutils-common_2.42-4ubuntu2.11_amd64.deb
+Size: 241056
+MD5sum: 957b2a4f1a0c27cd5a37863c5609a78e
+SHA1: 0b9d4653614f01195c3425b363860072a8e348da
+SHA256: 8f1c43b47462f3afcf2d68fe444ecbe301272aac76139442204f5afd2ca48f54
+SHA512: 9d971f038a7c33cf75b7fbf428dba6034311702d36d654c8042e16d305facc30b001d86d962abcd3eaa32f27adb7d1259278d61bdc598b0450a89612eb35cd4c
+Homepage: https://www.gnu.org/software/binutils/
+Description: Common files for the GNU assembler, linker and binary utilities
+Description-md5: 4ccec6ceb2c180320ed503f61b81ec4b
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: binutils-x86-64-linux-gnu
+Source: binutils
+Priority: extra
+Section: devel
+Installed-Size: 11549
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Replaces: binutils (<< 2.29-6), binutils-dev (<< 2.38.50.20220609-2)
+Suggests: binutils-doc (= 2.42-4ubuntu2.11)
+Depends: binutils-common (= 2.42-4ubuntu2.11), libbinutils (= 2.42-4ubuntu2.11), libc6 (>= 2.38), libctf-nobfd0 (>= 2.36), libctf0 (>= 2.36), libgcc-s1 (>= 4.2), libgprofng0 (>= 2.41), libjansson4 (>= 2.14), libsframe1 (>= 2.41), libstdc++6 (>= 13.1), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+Breaks: binutils (<< 2.29-6), binutils-dev (<< 2.38.50.20220609-2)
+Filename: pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.11_amd64.deb
+Size: 2462858
+MD5sum: 6e879746cc812d8be1fa8800779865ae
+SHA1: 6f406a8535c32acc1fb96f25a00744364fabefbf
+SHA256: 693b6f0278e4627105579535c3ecb6d2594d7b89c25cd2946d499c575a319acb
+SHA512: 98939a11495bc0afbbd4955f6c48449ef0efd0a2c85bbc22d8dad73e6552b41c799ab7d621b9836354956fecbf75b17ccec213dcc030e208a5ac2ec2c1a2f7f4
+Homepage: https://www.gnu.org/software/binutils/
+Description: GNU binary utilities, for x86-64-linux-gnu target
+Description-md5: 7656652c296f89ae4e4e73a71d3c84f9
+Multi-Arch: allowed
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: clang
+Architecture: amd64
+Version: 1:18.0-59~exp2
+Priority: optional
+Section: universe/devel
+Source: llvm-defaults (0.59~exp2)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 20
+Depends: clang-18 (>= 18~)
+Breaks: clang-3.2, clang-3.3, clang-3.4 (<< 1:3.4.2-7~exp1), clang-3.5 (<< 1:3.5~+rc1-3~exp1)
+Replaces: clang (<< 3.2-1~exp2), clang-3.2, clang-3.3, clang-3.4 (<< 1:3.4.2-7~exp1), clang-3.5 (<< 1:3.5~+rc1-3~exp1)
+Filename: pool/universe/l/llvm-defaults/clang_18.0-59~exp2_amd64.deb
+Size: 5846
+MD5sum: f0fd9ed1f67d09212a373f9a628f3814
+SHA1: 97e10b0be55063666a6cb30bfbeaa45d84400dfd
+SHA256: 54de2f039144ab5f3f8324bdec766023cc27c1e22b66998c841e863234764119
+SHA512: 4f3e8b15084085038d4dab91bd8e67de25cd171f1eb76e85e2647fea4e7f2653f5cab9411a7276cacf13f14caa97fccec6ecf073f2e3c385b64d609068a68f73
+Description: C, C++ and Objective-C compiler (LLVM based), clang binary
+Description-md5: e5fe16b3a59bdef5e6636c681fbc6bc8
+
+Package: clang-18
+Source: llvm-toolchain-18
+Priority: optional
+Section: universe/devel
+Installed-Size: 375
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Recommends: llvm-18-dev, python3
+Suggests: clang-18-doc, wasi-libc
+Provides: c++-compiler, c-compiler, objc-compiler
+Depends: libc6 (>= 2.34), libclang-cpp18 (>= 1:18.1.3), libllvm18 (= 1:18.1.3-1ubuntu1), libstdc++6 (>= 11), libstdc++-13-dev, libgcc-13-dev, libobjc-13-dev, libclang-common-18-dev (= 1:18.1.3-1ubuntu1), llvm-18-linker-tools (= 1:18.1.3-1ubuntu1), libclang1-18 (= 1:18.1.3-1ubuntu1), libc6-dev, binutils
+Filename: pool/universe/l/llvm-toolchain-18/clang-18_18.1.3-1ubuntu1_amd64.deb
+Size: 80040
+MD5sum: a157598076847f17f0ffb7b87e501aec
+SHA1: c52ae7e4f209943654b54d5cdcb6ac7f19da43be
+SHA256: 628b16701014ef7ad648380b20ea74b90dd543857f933b3e34d2fc042783de25
+SHA512: 83d641058e81e741c47ca134b991bf823443aba54942424e05addb005ba67b28e0d20b8a0bb8544251fb764616ed9ddc1708b720bdfda8bf6ed84166452fdc16
+Homepage: https://www.llvm.org/
+Description: C, C++ and Objective-C compiler
+Description-md5: c364160e44345420df0f2e97b3082b69
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: cpp
+Architecture: amd64
+Version: 4:13.2.0-7ubuntu1
+Multi-Arch: allowed
+Priority: optional
+Build-Essential: yes
+Section: interpreters
+Source: gcc-defaults (1.214ubuntu1)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 37
+Depends: cpp-13 (>= 13.2.0-11~), cpp-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1)
+Suggests: cpp-doc
+Conflicts: cpp-doc (<< 1:2.95.3), gcc (<< 4:13.2.0-3)
+Filename: pool/main/g/gcc-defaults/cpp_13.2.0-7ubuntu1_amd64.deb
+Size: 22442
+MD5sum: f72d46f22f852cf329a19a3b6c0ef7f9
+SHA1: c1e8e3ac068ceca2c3c7806d79784af51a088ace
+SHA256: b51f8094760f7b41afdcb1fe1b5a57fc64b75a090859918af17450a10f8c7d31
+SHA512: 5fcc8f58e4e49b2d280f75671203293d6a6eec996964e01bee9f1ae128adf96ec6b9646146b3e00d478bbcbe5ea43d793aad76c14070bc4d0bf285c89596b3af
+Description: GNU C preprocessor (cpp)
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Description-md5: aa450f6a454bdd6b0d8d9862a9240255
+
+Package: cpp-13
+Source: gcc-13
+Priority: optional
+Section: interpreters
+Installed-Size: 11
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Suggests: gcc-13-locales (>= 13)
+Depends: gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), cpp-13-x86-64-linux-gnu (= 13.3.0-6ubuntu2~24.04.1)
+Breaks: hardening-wrapper (<< 2.8+nmu3), libmagics++-dev (<< 2.28.0-4)
+Filename: pool/main/g/gcc-13/cpp-13_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 1042
+MD5sum: 3197b91f8a37ff9bbae2ff279bab6e19
+SHA1: 0702fb7f236497a52a054995a1b5260fc2cb3ec8
+SHA256: c7535331fbb183c802c3bf4b6b210872dcc12d0421b3212b3c4b940f2c59ed3a
+SHA512: 489db0b91891a44d328f55fc7ddae5c8b237c1a31c2ddfa03bd74b42c40872f89b2a5bcc54432ab23933d39e69d4b715b8c5b84453de44b26f45a41d7e6b5031
+Homepage: http://gcc.gnu.org/
+Description: GNU C preprocessor
+Description-md5: 93a75b5e1f4b43c36eba0239b6fab6a3
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: cpp-13-x86-64-linux-gnu
+Source: gcc-13
+Priority: optional
+Section: devel
+Installed-Size: 30807
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Replaces: cpp-13 (<< 13.2.0-11)
+Suggests: gcc-13-locales (>= 13), cpp-13-doc (>= 13)
+Depends: gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libc6 (>= 2.38), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+Breaks: cpp-13 (<< 13.2.0-11), hardening-wrapper (<< 2.8+nmu3), libmagics++-dev (<< 2.28.0-4)
+Filename: pool/main/g/gcc-13/cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 10714542
+MD5sum: e8f6938b588e32e4b04ef3d40e33846c
+SHA1: 43d96a39ce51bfcd72fecf4df06d38eca734534a
+SHA256: 2ca48bf0c2d6465bc39322899715a85d934b4d7442dd5586a7bebbe3ce0f806b
+SHA512: 2ce4169974312e12e14679b6cff5612f3982e66726081c78c5df66bc4ef3f96a3138714fc13de3bded7c7cc25e416db9ece899d3e71c2d2f75196f87b047eb96
+Homepage: http://gcc.gnu.org/
+Description: GNU C preprocessor for x86_64-linux-gnu
+Description-md5: 43b850052510e8ce407b526ada2b0877
+Multi-Arch: foreign
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: cpp-x86-64-linux-gnu
+Architecture: amd64
+Version: 4:13.2.0-7ubuntu1
+Multi-Arch: foreign
+Priority: optional
+Build-Essential: yes
+Section: interpreters
+Source: gcc-defaults (1.214ubuntu1)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 20
+Depends: cpp-13-x86-64-linux-gnu (>= 13.2.0-11~)
+Suggests: cpp-doc
+Breaks: cpp (<< 4:13.2.0-3)
+Replaces: cpp (<< 4:13.2.0-3)
+Filename: pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb
+Size: 5326
+MD5sum: 04efa16a0bede556fc57e47b177013e6
+SHA1: 8b591cc1fdcf702ca87157f5722f2dc268082228
+SHA256: 85059b30960de3582e8612740614da3dfe47241d0368a28dea686188cf7648dd
+SHA512: e90481cbc4a6e8172a40720705742752023853358a3b6f1e4b64c478374bbf0ceb1b6bcf1e1d887940666d4a04f1f440522c5376989ea7ba6955bb5624dcb5f4
+Description: GNU C preprocessor (cpp) for the amd64 architecture
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Description-md5: 3fbc5e8c78ef39c4933d03ea07322966
+
+Package: gcc
+Architecture: amd64
+Version: 4:13.2.0-7ubuntu1
+Priority: optional
+Build-Essential: yes
+Section: devel
+Source: gcc-defaults (1.214ubuntu1)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 37
+Provides: c-compiler
+Depends: cpp (= 4:13.2.0-7ubuntu1), cpp-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1), gcc-13 (>= 13.2.0-11~), gcc-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1)
+Recommends: libc6-dev | libc-dev
+Suggests: gcc-multilib, make, manpages-dev, autoconf, automake, libtool, flex, bison, gdb, gcc-doc
+Conflicts: gcc-doc (<< 1:2.95.3)
+Filename: pool/main/g/gcc-defaults/gcc_13.2.0-7ubuntu1_amd64.deb
+Size: 5018
+MD5sum: 7799273d32d97051db0f5e19922b1ca1
+SHA1: b6150fa125f72cb4def0019856f47547f6729477
+SHA256: 0e0bb8b25153ed1c44ab92bc219eed469fcb5820c5c0bc6454b2fd366a33d3ee
+SHA512: c9c4d8ae24c8f4874fa683cd4d8ce838f535fa93f0fe3c62a4a5756c7f67cda3aa54b2f06fc93f0e16043dbaa492991d4021c399b416484d23fea5adb2331fa8
+Description: GNU C compiler
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Description-md5: c7efd71c7c651a9ac8b2adf36b137790
+
+Package: gcc-13
+Priority: optional
+Section: devel
+Installed-Size: 553
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Recommends: libc6-dev (>= 2.13-0ubuntu6)
+Replaces: cpp-13 (<< 7.1.1-8)
+Suggests: gcc-13-multilib, gcc-13-doc (>= 13), gcc-13-locales (>= 13)
+Provides: c-compiler
+Depends: gcc-13-x86-64-linux-gnu (= 13.3.0-6ubuntu2~24.04.1), gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), cpp-13 (= 13.3.0-6ubuntu2~24.04.1), binutils (>= 2.39)
+Filename: pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 494262
+MD5sum: b754981217b2ad7c21b56f7b87492d67
+SHA1: 85bf357840794ef2a4a7cbdf95965e087752ad0a
+SHA256: 7438ff160b020a74970672189ecae25d0ca650de6d7f543f12a3134192cffbd9
+SHA512: ce264448895cc27ef3667898d87f1d9605e17fcd667315bd5b3381b9e484a2bc1cb4a6f9d90df195404528e29eb9ac345ed74629c3dd36a77df93aaccdf3f743
+Homepage: http://gcc.gnu.org/
+Description: GNU C compiler
+Description-md5: 394374e688b1afb3af5f419895d29698
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: gcc-13-base
+Source: gcc-13
+Priority: optional
+Section: libs
+Installed-Size: 113
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Breaks: gnat (<< 7)
+Filename: pool/main/g/gcc-13/gcc-13-base_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 51616
+MD5sum: f2e3cd036355db5350d4336e3f928090
+SHA1: 09e2e0730d3ce2428b1bf6c1a613d2dd6ec1ec5b
+SHA256: e859aca26585bb91113a451f1e66bc0e5283cb08797d679aacc1d936ae6dff8e
+SHA512: bc9e5a4a3271f0263694c6ec00c03140ddca3a241b07a6adc8396910ebcbdfcd8f21077b3feda650f103604cc5b647f4c00a8d2f57f0fb2ec2429d479740d481
+Homepage: http://gcc.gnu.org/
+Description: GCC, the GNU Compiler Collection (base package)
+Description-md5: b6e93638a6d08ea7a18929d7cf078e5d
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: gcc-13-x86-64-linux-gnu
+Source: gcc-13
+Priority: optional
+Section: devel
+Installed-Size: 61333
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Recommends: libc6-dev (>= 2.13-0ubuntu6)
+Replaces: cpp-13-x86-64-linux-gnu (<< 7.1.1-8), gcc-13 (<< 13.2.0-11)
+Suggests: gcc-13-doc (>= 13), gcc-13-locales (>= 13)
+Provides: c-compiler-x86-64-linux-gnu
+Depends: cpp-13-x86-64-linux-gnu (= 13.3.0-6ubuntu2~24.04.1), gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libcc1-0 (>= 13.3.0-6ubuntu2~24.04.1), binutils-x86-64-linux-gnu (>= 2.39), libgcc-13-dev (= 13.3.0-6ubuntu2~24.04.1), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libgmp10 (>= 2:6.3.0+dfsg), libisl23 (>= 0.15), libmpc3 (>= 1.1.0), libmpfr6 (>= 3.1.3), libstdc++6 (>= 5), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+Breaks: gcc-13 (<< 13.2.0-11)
+Filename: pool/main/g/gcc-13/gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 21084546
+MD5sum: cb0b10a8a80f00facc1f782f3666ded7
+SHA1: 73b49bdc4be6d4dad1c144525e68952d64fa2c76
+SHA256: a134b0319a82d14581b3a14820d2832af4ec9778ed8b9b4ddaeecfb0555ec325
+SHA512: e72d262074ae930e0f4c4a0865fca05129266ceee3a1703132014f895083db1d5754d001e3eecdc51f856ae99015021eea0bac3aea8d18f4de0a699ca67f814e
+Homepage: http://gcc.gnu.org/
+Description: GNU C compiler for the x86_64-linux-gnu architecture
+Description-md5: 7bf4c826102db622ef3a4d867a96ef4e
+Multi-Arch: foreign
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: gcc-14-base
+Source: gcc-14
+Priority: required
+Section: libs
+Installed-Size: 113
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Breaks: gnat (<< 7)
+Filename: pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 51014
+MD5sum: f6c586006a8a1ddd2b219d2631c2406e
+SHA1: 5a76840dc5b4ef7dd2e8af013dfea060ecee4bd7
+SHA256: b95c172411a7fdae70307cf33a9f5320ba5e056b556454543dd5b679d5ce1c4f
+SHA512: 60a1637f30e1457bfc4d9dd74799237b3812addc27497739ddef3903bae0beb48e1bcfaeee6731b6f5f535e98ce2f98a0fed28988af1e0df30ce0b570883831d
+Homepage: http://gcc.gnu.org/
+Description: GCC, the GNU Compiler Collection (base package)
+Description-md5: b6e93638a6d08ea7a18929d7cf078e5d
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: gcc-x86-64-linux-gnu
+Architecture: amd64
+Version: 4:13.2.0-7ubuntu1
+Multi-Arch: foreign
+Priority: optional
+Build-Essential: yes
+Section: devel
+Source: gcc-defaults (1.214ubuntu1)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 25
+Depends: cpp-x86-64-linux-gnu (= 4:13.2.0-7ubuntu1), gcc-13-x86-64-linux-gnu (>= 13.2.0-11~)
+Recommends: libc6-dev, libc-dev
+Suggests: make, manpages-dev, autoconf, automake, libtool, flex, bison, gdb-x86-64-linux-gnu, gcc-doc
+Breaks: gcc (<< 4:13.2.0-3)
+Replaces: gcc (<< 4:13.2.0-3)
+Filename: pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb
+Size: 1212
+MD5sum: af59c96cc615e43d008e83a3c08f7680
+SHA1: 81c541135db1754e53997a93bb0164bfb0c56e95
+SHA256: 72e79089a10e381360bfc6f03c5e5d8c2ff177d6dbac2cd7ffb3cc1383f57591
+SHA512: 381168fe720810d1fcd7209cd1e5af232cceb7c878b0b9c651741e0f1ab9f13276acb84a4852372ba1e35eea435b154ea6bbe321bd4cc2d8bd9fb6a7579df7ba
+Description: GNU C compiler for the amd64 architecture
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Description-md5: 74fd7698add747ec9f3ca61030b62c40
+
+Package: libasan8
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 10791
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34), libgcc-s1 (>= 3.3)
+Filename: pool/main/g/gcc-14/libasan8_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 3026656
+MD5sum: 3f81896a715fb2ecf279185f74332ca4
+SHA1: 4b1406d9eabdf97c6b6bd14d13ac4f28be1a2465
+SHA256: 8321aac6230fa1da320e76eb6288b7436164624aec449ed3933ea6c4cc86daac
+SHA512: 260a84294cdeda93e288b3871ad8483360cf06ff557127e2bb81c947063f6fb3ec9df6e8188988694defe2f1aa0ed8a063d6785af4d80f0c9b56e0e09d9d142d
+Homepage: http://gcc.gnu.org/
+Description: AddressSanitizer -- a fast memory error detector
+Description-md5: 04e20d522e263c6563c2ea719c87026f
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libatomic1
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 49
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.14)
+Filename: pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 10466
+MD5sum: 332c39f450747b592acfe0d95dd1c90b
+SHA1: 61c934d33acacc94e4e67c058dfb90d436e1c1da
+SHA256: fe49cbbc7be753528380c724a8eef5f1e31dffa9221f692c5069048d81c7449d
+SHA512: 4631a023da29026cfd116ca479bbdb69eb3ca402e26912804201f3e53110e6f585012682637ed7372a7e5cebe71efdb401cb3966fff9d278ff202b1a3f5f6f41
+Homepage: http://gcc.gnu.org/
+Description: support library providing __atomic built-in functions
+Description-md5: 16938852526fc26bdbcb46c18435ed08
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, xubuntu-minimal, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: libbinutils
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 2350
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Replaces: binutils (<< 2.29-6)
+Depends: libc6 (>= 2.38), libsframe1, libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.0), binutils-common (= 2.42-4ubuntu2.11)
+Breaks: binutils (<< 2.29-6)
+Filename: pool/main/b/binutils/libbinutils_2.42-4ubuntu2.11_amd64.deb
+Size: 577684
+MD5sum: e93d480a211cebe392d32fe3287a24a7
+SHA1: 16b07ceb034a8cf7682f10842c4e57aa4df2b916
+SHA256: db89b9cbe748872d98619c7b24adcf5c4ec2ea71f10e4695c2d0ffef7c52412b
+SHA512: 1e1d3f16553bf9eb1aa84975ae24e86b7092a05a01d6050ee8ad41cf74b14af6778c03afcf3d0e68b053690182b012766edc1e7801af8256ef253228df15aa13
+Homepage: https://www.gnu.org/software/binutils/
+Description: GNU binary utilities (private shared library)
+Description-md5: 4b87c5b499514b3b039e5d7ef54f2682
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: libbsd0
+Source: libbsd
+Priority: important
+Section: libs
+Installed-Size: 127
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 0.12.1-1build1.1
+Depends: libc6 (>= 2.38), libmd0 (>= 1.0.3-2)
+Filename: pool/main/libb/libbsd/libbsd0_0.12.1-1build1.1_amd64.deb
+Size: 41238
+MD5sum: 332db9eab52f04b1244f7692327b360a
+SHA1: 4422fe1a46ac2d2efa399dfc660a13038651b043
+SHA256: f3857b0863ac5cfd4263e9bf6cfb1d4be88d5321e4070d5bc2b62b0949e6c86f
+SHA512: 63c5b33e58fab1fc059dc40b559585ae83365459966f9736b3fb09bbfebb63a63fc302fb12a74530f3fa3fff801b6906873259d876b1bca61b3ab9d4c5b9bc0e
+Homepage: https://libbsd.freedesktop.org/
+Description: utility functions from BSD systems - shared library
+Description-md5: 85853962ecf54d2af43ee57974a0c0ed
+Multi-Arch: same
+Original-Maintainer: Guillem Jover <guillem@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libc-dev-bin
+Source: glibc
+Priority: optional
+Section: libdevel
+Installed-Size: 108
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.39-0ubuntu8.13
+Recommends: manpages, manpages-dev, libc-devtools (>> 2.39)
+Depends: libc6 (>> 2.39), libc6 (<< 2.40)
+Filename: pool/main/g/glibc/libc-dev-bin_2.39-0ubuntu8.13_amd64.deb
+Size: 20426
+MD5sum: a9d322f30d9b094015d8637ee84446f8
+SHA1: f504ff3c4130583174a093ed3de9fdcc0b9c8eee
+SHA256: f7b3bfd606da7458d889cb98b87741bf24e436b379c666c221ea01ddb7abdc76
+SHA512: 95413b39db7e9d44a1e571e39df76f4e8580426f37a29b8ac9a352d13553ce60fd50f805580f91686be86f31767ef92c4c4769ca7964dfe1e2a147c4b26dd4f4
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description: GNU C Library: Development binaries
+Description-md5: 5ec8f1e8db3ebb4f2045e12553dad7c3
+Multi-Arch: foreign
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, lubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libc6
+Source: glibc
+Priority: required
+Section: libs
+Installed-Size: 13429
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.39-0ubuntu8.13
+Recommends: libidn2-0 (>= 2.0.5~)
+Replaces: libc6-amd64
+Suggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus
+Depends: libgcc-s1
+Breaks: chrony (<< 4.2-3~), cyrus-imapd (<< 3.6.1-2ubuntu1), fakechroot (<< 2.19-3.5), firefox (<< 91~), firefox-esr (<< 91~), gnumach-image-1.8-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-486-dbg (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486 (<< 2:1.8+git20210923~), gnumach-image-1.8-xen-486-dbg (<< 2:1.8+git20210923~), hurd (<< 1:0.9.git20220301-2), locales (<< 2.39), locales-all (<< 2.39), nscd (<< 2.39), python3-iptables (<< 1.0.0-2), scipy (<< 1.10.1-10build1), tinydns (<< 1:1.05-14), valgrind (<< 1:3.19.0-1~)
+Filename: pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb
+Size: 3265412
+MD5sum: 0e8bb8e288ec5a9ca816fb43d795a7f0
+SHA1: 91e35844a8a5a1d9b53f0ee293d77c6ae2ace0b1
+SHA256: e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f
+SHA512: fb57120b7b518282fa0f87a93a3da82c094e1d1b152c0419138c763efda2107a28180bb1778c0b5528acbca36e2b846f68b8946416f8b1ff159593f5c71bd3e2
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description: GNU C Library: Shared libraries
+Description-md5: fc3001b0b90a1c8e6690b283a619d57f
+Multi-Arch: same
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libc6-dev
+Source: glibc
+Priority: optional
+Section: libdevel
+Installed-Size: 13112
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.39-0ubuntu8.13
+Replaces: libc6 (<< 2.38-1ubuntu1)
+Suggests: glibc-doc, manpages-dev
+Provides: libc-dev (= 2.39-0ubuntu8.13)
+Depends: libc6 (= 2.39-0ubuntu8.13), libc-dev-bin (= 2.39-0ubuntu8.13), linux-libc-dev, libcrypt-dev, rpcsvc-proto
+Conflicts: libc0.3-dev, libc6.1-dev
+Breaks: binutils (<< 2.38), catch (<< 1.12.2-0.1), heimdal-multidev (<= 7.7.0+dfsg-4), igblast (<= 1.19.0-1), libassimp-dev (<= 5.2.4~ds0-1), libasyncns-dev (<= 0.8-6build2), libatm1-dev (<= 1:2.5.1-4), libaws20-dev (<= 20.2-2+b1), libboinc-app-dev (<= 7.20.2+dfsg-1), libbson-dev (<= 1.22.0-1), libc6-dev-amd64-cross (<< 2.39~), libcups2-dev (<= 2.4.2-1), libdeal.ii-dev (<= 9.4.0-1), libdkim-dev (<= 1:1.0.21-4build3), libdolfin-dev-common (<= 2019.2.0~git20220407.d29e24d-5), libeckit-dev (<= 1.20.0-1), libfclib-dev (<= 3.1.0+dfsg-2), libfltk1.3-dev (<= 1.3.8-4+b1), libghc-resolv-dev (<= 0.1.2.0-3), libghc-resolv-prof (<= 0.1.2.0-3), libglib2.0-dev (<= 2.72.3-1), libgloox-dev (<= 1.0.24-2+b1), libhesiod-dev (<= 3.2.1-3.1+b1), libinfinity-0.7-dev (<= 0.7.2-1build1), libinsighttoolkit4-dev (<= 4.13.3withdata-dfsg2-3+b1), libinsighttoolkit5-dev (<= 5.2.1-5+b1), libismrmrd-dev (<= 1.8.0-2), libldap-dev (<= 2.5.12+dfsg-2), liblog4cplus-dev (<= 2.0.7-1), libloudmouth1-dev (<= 1.5.4-1), libmgl-dev (<= 8.0.1-2), libmimalloc2.0 (<= 2.0.6+ds-1), libminc-dev (<= 2.4.03-5), libmongoc-dev (<= 1.22.1-1), libmrpt-ros1bridge-dev (<= 1:2.4.9+ds-4+b2), libmysqlclient-dev (<= 8.0.29-1), libnetcdf-dev (<= 1:4.9.0-3), libnetcdf-mpi-dev (<= 1:4.9.0-1), libnetcdf-pnetcdf-dev (<= 1:4.9.0-1), libnfsidmap-dev (<= 1:2.6.1-2), libns3-dev (<= 3.36.1+dfsg-4), libola-dev (<= 0.10.8.nojsmin-2), libopenafs-dev (<= 1.8.8.1-3), libopendkim-dev (<= 2.11.0~beta2-7), libopendmarc-dev (<= 1.4.2-1), libopenms-dev (<= 2.6.0+cleaned1-3build4), libopenzwave1.6-dev (<= 1.6.1914+ds-1), libpg-query-dev (<= 13-2.1.2-2), librbl-dev (<= 2.11.0~beta2-7), libre-dev (<= 1.1.0-1build1), libshishi-dev (<= 1.0.2-11), libslurm-dev (<= 21.08.8.2-1), libsocksd0-dev (<= 1.4.2+dfsg-7build7), libspf2-dev (<= 1.2.10-7.1+b1), libstrophe-dev (<= 0.12.1-2), libtaningia-dev (<= 0.2.2-2), libtrilinos-amesos-dev (<= 13.2.0-3), libtrilinos-amesos2-dev (<= 13.2.0-3), libtrilinos-anasazi-dev (<= 13.2.0-3), libtrilinos-aztecoo-dev (<= 13.2.0-3), libtrilinos-belos-dev (<= 13.2.0-3), libtrilinos-epetra-dev (<= 13.2.0-3), libtrilinos-epetraext-dev (<= 13.2.0-3), libtrilinos-galeri-dev (<= 13.2.0-3), libtrilinos-ifpack-dev (<= 13.2.0-3), libtrilinos-ifpack2-dev (<= 13.2.0-3), libtrilinos-intrepid-dev (<= 13.2.0-3), libtrilinos-intrepid2-dev (<= 13.2.0-3), libtrilinos-isorropia-dev (<= 13.2.0-3), libtrilinos-kokkos-dev (<= 13.2.0-3), libtrilinos-kokkos-kernels-dev (<= 13.2.0-3), libtrilinos-komplex-dev (<= 13.2.0-3), libtrilinos-ml-dev (<= 13.2.0-3), libtrilinos-moertel-dev (<= 13.2.0-3), libtrilinos-muelu-dev (<= 13.2.0-3), libtrilinos-nox-dev (<= 13.2.0-3), libtrilinos-phalanx-dev (<= 13.2.0-3), libtrilinos-pike-dev (<= 13.2.0-3), libtrilinos-piro-dev (<= 13.2.0-3), libtrilinos-pliris-dev (<= 13.2.0-3), libtrilinos-rol-dev (<= 13.2.0-3), libtrilinos-rtop-dev (<= 13.2.0-3), libtrilinos-rythmos-dev (<= 13.2.0-3), libtrilinos-sacado-dev (<= 13.2.0-3), libtrilinos-shylu-dev (<= 13.2.0-3), libtrilinos-stokhos-dev (<= 13.2.0-3), libtrilinos-stratimikos-dev (<= 13.2.0-3), libtrilinos-teko-dev (<= 13.2.0-3), libtrilinos-teuchos-dev (<= 13.2.0-3), libtrilinos-thyra-dev (<= 13.2.0-3), libtrilinos-tpetra-dev (<= 13.2.0-3), libtrilinos-trilinoscouplings-dev (<= 13.2.0-3), libtrilinos-triutils-dev (<= 13.2.0-3), libtrilinos-xpetra-dev (<= 13.2.0-3), libtrilinos-zoltan2-dev (<= 13.2.0-3), libvbr-dev (<= 2.11.0~beta2-7), libvisp-dev (<= 3.5.0-2+b1), libvotca-dev (<= 2022-3), libvtk6-dev (<= 6.3.0+dfsg2-8.1+b1), libvtk7-dev (<= 7.1.1+dfsg2-10.2), open-vm-tools-dev (<= 2:12.0.5-2), pidgin-librvp (<= 0.9.7cvs-3), proftpd-dev (<= 1.3.7d+dfsg-2), slurm-wlm-basic-plugins-dev (<= 21.08.8.2-1)
+Filename: pool/main/g/glibc/libc6-dev_2.39-0ubuntu8.13_amd64.deb
+Size: 2123998
+MD5sum: 7195890025538528e091ed905d89b45c
+SHA1: 77f3028b71551d11fdfc7e1c3f4ba33cabc85e5d
+SHA256: 130349d4f3ac508d349fcd822aa7b27516c27d21996e6fd1c448bc36741c2a49
+SHA512: dfba6aafdfc40d8e4e8da72f76c08060c8e2f882019b4f0c2141f0d9e9392b1af5bd02e37416e2bd07b3047a3bc09a37e6f94eed0b54c92b692d1ed3b21e7939
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description: GNU C Library: Development Libraries and Header Files
+Description-md5: 1bbdc717d9acdb44db940928d570e749
+Multi-Arch: same
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, lubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libcc1-0
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 148
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.15), libgcc-s1 (>= 3.0), libstdc++6 (>= 5.2)
+Filename: pool/main/g/gcc-14/libcc1-0_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 48002
+MD5sum: f733edec7a486f97790c28667ad30892
+SHA1: 9208d2b6a3b9236ec7bd6e89953c10ec65733db4
+SHA256: 454456436ca767817a860557263d7cc2489f0a410f03efff4c0bb236d579ec09
+SHA512: f0b80dc28ebcdbf5bd344c555f12465baa28d83385feca5f4e3547560fb1900e07040d17db675cd53dc57b1671a9905608c03ad998063e7c854c56979fbca22c
+Homepage: http://gcc.gnu.org/
+Description: GCC cc1 plugin for GDB
+Description-md5: d8a62f43eef344a718f9c7152d75d70c
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libclang-common-18-dev
+Source: llvm-toolchain-18
+Priority: optional
+Section: universe/libdevel
+Installed-Size: 13246
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Recommends: libclang-rt-18-dev
+Filename: pool/universe/l/llvm-toolchain-18/libclang-common-18-dev_18.1.3-1ubuntu1_amd64.deb
+Size: 735998
+MD5sum: c6c3c2bc51e225e94e59ec816e463d2a
+SHA1: 16e9b35b40733215d3c00192fe4d9570f6609a57
+SHA256: d41631bb752815a8196261d1030c096591c59678c8adfbf2e6a740a691b49e80
+SHA512: fe69e1072bdde29e08963fe2ff3f6662cc7cfa38da6499de77920594b394e92901f5eb4a08cf2dfb5f3a4b827588c1eb682b47ec6ecce270ec0f6c034cacbc36
+Homepage: https://www.llvm.org/
+Description: Clang library - Common development package
+Description-md5: c70051d53e23270c29353f55183e81aa
+Multi-Arch: same
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: libclang-cpp18
+Source: llvm-toolchain-18
+Priority: optional
+Section: libs
+Installed-Size: 63335
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Depends: libc6 (>= 2.38), libllvm18 (= 1:18.1.3-1ubuntu1), libstdc++6 (>= 12)
+Filename: pool/main/l/llvm-toolchain-18/libclang-cpp18_18.1.3-1ubuntu1_amd64.deb
+Size: 13492572
+MD5sum: 0831d10a65e327a0675469def4b73350
+SHA1: 2b6fa700d1acd99f215f89b989fef39c2a5be5ba
+SHA256: e91eda104813ee0468d145d010a4a4e142401f3f17f9a65596c66d416298d018
+SHA512: 4994619b9d806540d0625e7c3184a85ea1f4fcc4eb311fd54dee7cfe4fa1eadfc5d72491cbf87bbbb32c8cc020a3c7aede96d658fa749e0f7dcd9e47c674803c
+Homepage: https://www.llvm.org/
+Description: C++ interface to the Clang library
+Description-md5: 8acc7c5b41666c14f1ef5e79310225e6
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: libclang1-18
+Source: llvm-toolchain-18
+Priority: optional
+Section: libs
+Installed-Size: 33827
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Depends: libc6 (>= 2.38), libllvm18, libstdc++6 (>= 11)
+Filename: pool/main/l/llvm-toolchain-18/libclang1-18_18.1.3-1ubuntu1_amd64.deb
+Size: 7803214
+MD5sum: 8bf243b0f202a404888f67c45ee5d11a
+SHA1: ab389a41b298656d76352a15bc066abf897ab370
+SHA256: 1ed67106d743ab4f12db2726c5fc11c436c5e1fba613e9f1006bf3fa05cc69bd
+SHA512: 44e6ff1a1bac30757e6388d58811e10471698c83e76834bc68f75dd1c421c03769816e1f364a3f3b77d8402da7dff1f014cbd52d3954997d07284d4003f4f356
+Homepage: https://www.llvm.org/
+Description: C interface to the Clang library
+Description-md5: 6fbabc5fd121a4ff6b254de59627b6de
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: libcrypt-dev
+Architecture: amd64
+Version: 1:4.4.36-4build1
+Multi-Arch: same
+Priority: optional
+Build-Essential: yes
+Section: libdevel
+Source: libxcrypt
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Marco d'Itri <md@linux.it>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 344
+Provides: libcrypt1-dev
+Depends: libcrypt1 (= 1:4.4.36-4build1)
+Conflicts: libcrypt1-dev, libcrypt2-dev
+Breaks: libc6-dev (<< 2.29-4), manpages-dev (<< 5.01-1)
+Replaces: libc6-dev (<< 2.29-4), libcrypt1-dev, libcrypt2-dev, manpages-dev (<< 5.01-1)
+Filename: pool/main/libx/libxcrypt/libcrypt-dev_4.4.36-4build1_amd64.deb
+Size: 111780
+MD5sum: 34a3a80d3f366c43370c66d7a709be65
+SHA1: 279fcf82c817343033a4b3cb64e052f816856b04
+SHA256: 2edff420ef80b4a3f3751e65c33423ef30e563122a58b759e4854ea8d84ba1b1
+SHA512: 197fe64f9992f24a0d247e8adc34cdc445e387c3508eb75c1f0da6aaa9f7aad5772d5dd98b8e8bf6ecb6200b33e8553de912b532cf34ed6eafb99fccdbeb2dc0
+Description: libcrypt development files
+Task: xubuntu-desktop, lubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Description-md5: 57b963c0e5a2d004866e4d1cb1b09b78
+
+Package: libctf-nobfd0
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 309
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Replaces: libbinutils (<< 2.33.50.20191128-1~)
+Depends: libc6 (>= 2.14), zlib1g (>= 1:1.2.0)
+Breaks: libbinutils (<< 2.33.50.20191128-1~)
+Filename: pool/main/b/binutils/libctf-nobfd0_2.42-4ubuntu2.11_amd64.deb
+Size: 98760
+MD5sum: 85199e29afa565da34adaf93e059fcd2
+SHA1: 7b8aa1025f0fc0171db29ffc6bbacf5d21565f1b
+SHA256: 989d5582b6aa676c0294e57f5ce2eb5fec5b015af9c487596ba67227deda49ac
+SHA512: 9fccc51f97e1a6fcf7a46878ab4cdf9f7b8b519aac3dad8f7149b031269933832a1b2d2409d999af0664d2d0dfe90daac92adf273383a5da5df9f67b0cb723d3
+Homepage: https://www.gnu.org/software/binutils/
+Description: Compact C Type Format library (runtime, no BFD dependency)
+Description-md5: d6c110768780803ec3b63b3cfd3fefa3
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: libctf0
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 232
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Depends: libbinutils (= 2.42-4ubuntu2.11), libc6 (>= 2.33), zlib1g (>= 1:1.2.0)
+Filename: pool/main/b/binutils/libctf0_2.42-4ubuntu2.11_amd64.deb
+Size: 94490
+MD5sum: 5cc5a269c0e8352a24f29883fc0e95cb
+SHA1: ab23ba91dbebb8dacf52f6eb796028e6c3d2c79e
+SHA256: d2b4a3a616f6e2ab84746c3d4cae97a01155121337a830807594f515fccffc70
+SHA512: f4c4914af46adb809b4342311a74a398eb79be7aac03cdc718d768ac7c5a56d73591d792c45f685e726031b3b5503224691c43fc6b7ec4e145553bf8b5a9e8cf
+Homepage: https://www.gnu.org/software/binutils/
+Description: Compact C Type Format library (runtime, BFD dependency)
+Description-md5: 72ceed17da4170356ec78923ed0461d3
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: libedit2
+Architecture: amd64
+Version: 3.1-20230828-1build1
+Multi-Arch: same
+Priority: standard
+Section: libs
+Source: libedit
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 258
+Depends: libbsd0 (>= 0.1.3), libc6 (>= 2.38), libtinfo6 (>= 6)
+Replaces: libedit-dev (<< 3.1-20180525-2~)
+Filename: pool/main/libe/libedit/libedit2_3.1-20230828-1build1_amd64.deb
+Size: 97586
+MD5sum: 0e986df377d8bbba12369a7c824f816a
+SHA1: ec7886bdbc2cf28e5ea3f42f2c6d4eabfc05ef0b
+SHA256: 3afbc8ddf835049dd4d88275b9d13680e4c4cdd59e191cbd63424152cc08e00e
+SHA512: d51ecf16c34fdbaa3009b19fab69783d7915de8ecd2c84ada6ebf5f16e6080e70e40d0156dbe761def7c0f7e0f3e00b2a490120f9cf4d892e95354b787f37278
+Homepage: https://www.thrysoee.dk/editline/
+Description: BSD editline and history libraries
+Task: cloud-minimal, standard, server-minimal, ubuntu-wsl
+Description-md5: 16f9b7e3d0830d8027f7f78c9be66a88
+
+Package: libexpat1
+Source: expat
+Priority: important
+Section: libs
+Installed-Size: 426
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.6.1-2ubuntu0.9
+Depends: libc6 (>= 2.38)
+Filename: pool/main/e/expat/libexpat1_2.6.1-2ubuntu0.9_amd64.deb
+Size: 103734
+MD5sum: 335302dd52c37ff20670dc80ac5ec232
+SHA1: 1e892dd882b0269b2276fbf8389018564e4b93f4
+SHA256: a0e034d5f62655f7176c888da29ce30578513d8fdfebccad7d0bc3decae224c2
+SHA512: 97380c829e733d18dba30c35495ce190cc1035bcbbb4a1f059d9927819a0fa169a64bad4678948bbb94334f51a877dbf5eb690c92f1b6c3e621e7a902ce58ac6
+Homepage: https://libexpat.github.io/
+Description: XML parsing C library - runtime library
+Description-md5: 969a775adb36dbfb73b9d7ef67f13bd6
+Multi-Arch: same
+Original-Maintainer: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libgc1
+Architecture: amd64
+Version: 1:8.2.6-1build1
+Multi-Arch: same
+Priority: optional
+Section: libs
+Source: libgc
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Christoph Egger <christoph@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 395
+Depends: libc6 (>= 2.38), libstdc++6 (>= 4.1.1)
+Conflicts: libgc1c2
+Replaces: libgc1c2
+Filename: pool/main/libg/libgc/libgc1_8.2.6-1build1_amd64.deb
+Size: 90274
+MD5sum: ebd74fc3baf024ce46c18474a4aee7a0
+SHA1: 844bea722f930e497d01cca6a31b8d9251ab7934
+SHA256: 67d4d83f1c7f3bc240d44f4d9133e08d0da3e5069e50e6dd15ea998af7bccd06
+SHA512: 905f88965160f254db735fb227c02a33f8fd9f9188ad75c0cdd4e0c38c8498657e5b0c1bbbaa4d1af71d462579b87737bfd3b98f3e05f27c3fca18a5b52c7bd1
+Homepage: https://www.hboehm.info/gc/
+Description: conservative garbage collector for C and C++
+Task: kubuntu-desktop, kubuntu-full, lubuntu-desktop, ubuntustudio-desktop, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop, ubuntucinnamon-desktop, ubuntucinnamon-desktop-raspi
+Description-md5: fb0bc4e8a25a8d1d4508437085e3f5c8
+
+Package: libgcc-13-dev
+Source: gcc-13
+Priority: optional
+Section: libdevel
+Installed-Size: 16082
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Recommends: libc6-dev (>= 2.13-0ubuntu6)
+Replaces: libtsan2 (<< 12-20211113-2~)
+Depends: gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libgcc-s1 (>= 13.3.0-6ubuntu2~24.04.1), libgomp1 (>= 13.3.0-6ubuntu2~24.04.1), libitm1 (>= 13.3.0-6ubuntu2~24.04.1), libatomic1 (>= 13.3.0-6ubuntu2~24.04.1), libasan8 (>= 13.3.0-6ubuntu2~24.04.1), liblsan0 (>= 13.3.0-6ubuntu2~24.04.1), libtsan2 (>= 13.3.0-6ubuntu2~24.04.1), libubsan1 (>= 13.3.0-6ubuntu2~24.04.1), libhwasan0 (>= 13.3.0-6ubuntu2~24.04.1), libquadmath0 (>= 13.3.0-6ubuntu2~24.04.1)
+Breaks: libtsan2 (<< 12-20211113-2~)
+Filename: pool/main/g/gcc-13/libgcc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 2680642
+MD5sum: d0d5dafa251a34629008620e5b26a5d5
+SHA1: da5172b908e6e4ea4021d734c5e5121e55b11eea
+SHA256: cd689db2691edaa10f37329307292796bb599e722e0505c79e14caaa1fe9a93a
+SHA512: 27256abac91a387384ff261751c8142b74b1961827ddb8b5c365ec7b5f218671f83cb7c545388233044d17cbfe9747c111ee667699a7813b94dcd8cc8b634570
+Homepage: http://gcc.gnu.org/
+Description: GCC support library (development files)
+Description-md5: 4ab7cb439b47e1d0796fbaf8447229ac
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libgcc-s1
+Source: gcc-14
+Priority: required
+Section: libs
+Installed-Size: 197
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Replaces: libgcc1 (<< 1:10)
+Provides: libgcc1 (= 1:14.2.0-4ubuntu2~24.04.1)
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.35)
+Filename: pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 78392
+MD5sum: 411f8e32d3e5f2bafbc96efd150a9aaa
+SHA1: 58773824d3e0cee8ba2929cc0cd9641ed4c5794a
+SHA256: aa7fadbe33b78bcf99885318040601c550c208929565b179891d9a3cc2aa68cd
+SHA512: 82ba26af003fb5a26854802452071d03a3d78d8f01d078338ced89eaff963fc8e8e3696a85ea1021aa4546580631441264914c2f2d3bbd7e6bf5a9e8e0f87435
+Homepage: http://gcc.gnu.org/
+Description: GCC support library
+Description-md5: bbd60d723e97d8e06c04228ee4c76f10
+Protected: yes
+Multi-Arch: same
+Important: yes
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libgomp1
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 373
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.38)
+Breaks: gcc-4.3 (<< 4.3.6-1), gcc-4.4 (<< 4.4.6-4), gcc-4.5 (<< 4.5.3-2)
+Filename: pool/main/g/gcc-14/libgomp1_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 148062
+MD5sum: 501877a0324b15b36e8b337e3d1fb4a7
+SHA1: 673c756c1d2725870a738c1343bfe787c5f494d7
+SHA256: e8a95ec58125b4933597f30ff56c2ae10edf90f287262e366d4b6edea3019144
+SHA512: 627f8a097caa4e1a7bd789e300303bb08ae85f2d2d4f92fb5b36b0e4f6f5127232c46f47658a20ba393e7d73bb83e7cd426e8eca772d964ef1269a2a1e024d8c
+Homepage: http://gcc.gnu.org/
+Description: GCC OpenMP (GOMP) support library
+Description-md5: 9651123458dd1bf3c162dfb6a6292ff4
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: libgprofng0
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 3833
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Depends: libbinutils (= 2.42-4ubuntu2.11), libc6 (>= 2.38), libgcc-s1 (>= 3.3.1), libstdc++6 (>= 13.1), zlib1g (>= 1:1.1.4)
+Filename: pool/main/b/binutils/libgprofng0_2.42-4ubuntu2.11_amd64.deb
+Size: 849162
+MD5sum: ff531d659d59af43d605f8c40dce3396
+SHA1: aa08ae91cd3be9bb2f0dbebbf739757c4fcb737a
+SHA256: 2c11ce1f8344de57a86e8a351fa74984d53b426486bb14b93420d5aa8ac0e4b0
+SHA512: 0b8b6fc5418cad5697e710b1d74cee3130124e166b0a7068ce99b401e1e397a7fe8a560da136ccd389321921bc7e062acf2368b37e666c08b598bd25f79d31e0
+Homepage: https://www.gnu.org/software/binutils/
+Description: GNU Next Generation profiler (runtime library)
+Description-md5: fe4dea5551d6d9bd3fdb3c586f079cc0
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: libhwasan0
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 4897
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34), libgcc-s1 (>= 3.3)
+Filename: pool/main/g/gcc-14/libhwasan0_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 1640706
+MD5sum: 58604e194da0ebe9a1032fda8d731647
+SHA1: 189ed00fb0739fec2567f2d9dd15c5774b2e0178
+SHA256: 2195318cfe68fe16b601913ef7b33c9a900372f57861643fdc9ae6fef84534cd
+SHA512: d3846ed3671d79373a7fa455fba7ee5ea2c6615d3cdb59592f1ce0c1a893183663c3209efed4ce3f9024740ef7b2d6359207f548589e472360659639e21a96ef
+Homepage: http://gcc.gnu.org/
+Description: AddressSanitizer -- a fast memory error detector
+Description-md5: 3e86044294569fc681ceeaf4424622e4
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libicu74
+Source: icu
+Priority: important
+Section: libs
+Installed-Size: 35920
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 74.2-1ubuntu3.3
+Replaces: libiculx63 (<< 63.1-5)
+Depends: libc6 (>= 2.38), libgcc-s1 (>= 3.3.1), libstdc++6 (>= 13.1)
+Breaks: libiculx63 (<< 63.1-5), openttd (<< 1.8.0-2~)
+Filename: pool/main/i/icu/libicu74_74.2-1ubuntu3.3_amd64.deb
+Size: 10860936
+MD5sum: 4dc673461a059877dc876df41fc3ace8
+SHA1: ce046e194248c01afa6bdad7bf8f22c1f5d3196c
+SHA256: 8f7ffb2b03dbad52edd6244b80ea17a08c6ac72852a0755c799cfa0ad29548d0
+SHA512: 2b8c9d11c3ca86a013c4be2ca19c1c1549d1ba51dd2781542342afd790956c33f165f4685463329a391d3f8d8abbbcac93015228a5a7bbae1a50dc31759de126
+Homepage: https://icu.unicode.org/
+Description: International Components for Unicode
+Description-md5: ea5cc55770d8f276c67880d90115d206
+Multi-Arch: same
+Original-Maintainer: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal, server-minimal
+
+Package: libisl23
+Source: isl
+Priority: optional
+Section: libs
+Installed-Size: 2032
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 0.26-3build1.1
+Replaces: libisl-dbg (<< 0.19)
+Depends: libc6 (>= 2.14), libgmp10 (>= 2:6.3.0+dfsg)
+Breaks: libisl-dbg (<< 0.19)
+Filename: pool/main/i/isl/libisl23_0.26-3build1.1_amd64.deb
+Size: 679812
+MD5sum: 93f4a3df0c6f95935bb4f9a548000000
+SHA1: 8705d3041c6b4fab1ef9c89cde0e00c8cc778177
+SHA256: 4e040926e50fb961fae9bf95660189d468336a4a17bc321872c434fc8f777e7f
+SHA512: 68329e34bf009a1d307d9a87c6446883462ec0c31124994d75dc9a07052e40c8663bbcc4147bc44808ccf3824b8dae589964cd32fe207943c54ea3bdd10fcef4
+Homepage: http://isl.gforge.inria.fr/
+Description: manipulating sets and relations of integer points bounded by linear constraints
+Description-md5: b718cf54a9174f62d55d1d78f6212d22
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: libitm1
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 115
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34)
+Filename: pool/main/g/gcc-14/libitm1_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 29702
+MD5sum: cb4ab9340fd123e23fce968fdffb9a93
+SHA1: 6ef8ad341774487f18c7fa46bdbf0c520d5fb8bc
+SHA256: 1fca498129dd3510294809d77ee754f72a9de281111200e9b7b9a5adf37faa9f
+SHA512: c468a2c3a3a1ba8c3f45cbab21192c28c5cccd50a9a03c5e74ca591813b0759dd49c7560728251d909d189bbc4e9f68ae9fc60167d7b0960dfe92d4edafff73b
+Homepage: http://gcc.gnu.org/
+Description: GNU Transactional Memory Library
+Description-md5: 353dc4001cbe783e9f0a27c29f5dc3b5
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libjansson4
+Architecture: amd64
+Version: 2.14-2build2
+Multi-Arch: same
+Priority: standard
+Build-Essential: yes
+Section: libs
+Source: jansson
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Alessandro Ghedini <ghedo@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 95
+Depends: libc6 (>= 2.38)
+Filename: pool/main/j/jansson/libjansson4_2.14-2build2_amd64.deb
+Size: 32830
+MD5sum: 57d3da162f84637a80e17b82207c4738
+SHA1: 5d769577573ab341f9bae08abe9c481afab31f48
+SHA256: 0cf79113f5d193ce9af2be2ff4b2c3b30dd4e55a0b6c47f7d28f6c849ff3aa60
+SHA512: 0a26b2d72484ff136146f37d5e8d5297127fb89d2d90c1072fe8a1628505077f32c27187d53cfcbc47614dad0e7c1d3e739474a6e268776ae868cfe8c69a35f1
+Homepage: http://www.digip.org/jansson/
+Description: C library for encoding, decoding and manipulating JSON data
+Task: standard, ubuntu-wsl
+Description-md5: 6fbadadaacb1a0fbc591227b867abcdf
+
+Package: libllvm18
+Source: llvm-toolchain-18
+Priority: optional
+Section: libs
+Installed-Size: 120389
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Depends: libc6 (>= 2.38), libedit2 (>= 2.11-20080614-0), libffi8 (>= 3.4), libgcc-s1 (>= 3.3), libstdc++6 (>= 12), libtinfo6 (>= 6), libxml2 (>= 2.7.4), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.0)
+Filename: pool/main/l/llvm-toolchain-18/libllvm18_18.1.3-1ubuntu1_amd64.deb
+Size: 27518500
+MD5sum: ec11c39e6b6dcb1f58ac76c165322753
+SHA1: d30f124059acb7fb96c7f2e4900429baa128a9a9
+SHA256: af6197096ce3b89aab86de59f01c1b5feb008b2ae1514a03906c0664edb8b0b1
+SHA512: c6ebee709a4c4723376d1094d6360a38a003b0b428eede0178a9601b77974b5215e31ac32535114d9e3753bd2c54b3741ae2515780dcfa8bacab362a6b03b616
+Homepage: https://www.llvm.org/
+Description: Modular compiler and toolchain technologies, runtime library
+Description-md5: a8854f4edf76a8c14ce34dc209bd1d11
+Multi-Arch: same
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: liblsan0
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 3828
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34), libgcc-s1 (>= 3.3)
+Filename: pool/main/g/gcc-14/liblsan0_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 1321652
+MD5sum: 7f128c28680024d92c258796970e7854
+SHA1: 78f5eac352958c426cb4d4e6f5075ced3a216179
+SHA256: dc0c2a1a053e833ba4d71e1ec2ba4244fe301761ad4a91d6725f927a52d86a14
+SHA512: 06e65bad262bae93a8de83959410d7c4eea6eaac22b6de1149ac10266c9156706a3d73c1796b8d888a06777a5ddafd5ecdc997f3b21040013974e67f24d65904
+Homepage: http://gcc.gnu.org/
+Description: LeakSanitizer -- a memory leak detector (runtime)
+Description-md5: fd77936d8cda7d6af8bc33d6f395c678
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libmpc3
+Source: mpclib3
+Priority: extra
+Section: libs
+Installed-Size: 149
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1.3.1-1build1.1
+Depends: libc6 (>= 2.4), libgmp10 (>= 2:6.3.0+dfsg), libmpfr6 (>= 4.0.0)
+Filename: pool/main/m/mpclib3/libmpc3_1.3.1-1build1.1_amd64.deb
+Size: 54636
+MD5sum: 36ce14e1f799c7a465b92d59b4869b1d
+SHA1: 89c22b365d69c425e7a63e0f8d9f52c5c24ee36e
+SHA256: cebe6098bb3d66fdacac9dc6fe406a651216d9c00f27c3f9c159d15d96cdf864
+SHA512: 3caaa7bd62d7503f10604827b2804c2c50346b27a491782bb59692089b45ea55f17168a50dd972cab5654c746a14aa579eee3c61eaaa22abdd2f6557c26e9966
+Homepage: http://www.multiprecision.org/mpc/
+Description: multiple precision complex floating-point library
+Description-md5: ce4238ae925ae6ad84bc52508aa5e8ae
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: libmpfr6
+Source: mpfr4
+Priority: optional
+Section: libs
+Installed-Size: 1186
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 4.2.1-1build1.1
+Depends: libc6 (>= 2.14), libgmp10 (>= 2:6.3.0+dfsg)
+Breaks: libgmp3 (<< 4.1.4-3), libmpc3 (<< 1.1.0-1~)
+Filename: pool/main/m/mpfr4/libmpfr6_4.2.1-1build1.1_amd64.deb
+Size: 353020
+MD5sum: 43fe5032ec075673dd3f57b9c5ce78bd
+SHA1: 6c36310deeee892ea2338c0455e664861f5ea6f0
+SHA256: aebc1c8b69a1f98bb43dfc268daecd181116dbf40b13ee4e822eb4bdd52b493a
+SHA512: dd8cbf548f91e7e84dae89ed4117eb4c4b17ba9236ec348f1a02ddcfc74662a4f1d84ae964c242126be78f5d4406f3d38bf8041549ecbb5363e95d2c52e60d52
+Homepage: https://www.mpfr.org/
+Description: multiple precision floating-point computation
+Description-md5: 97d2af3ed9ac83dc3fdaf77a6b27a294
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-desktop-minimal, ubuntu-desktop, cloud-image, cloud-image, server-minimal, ubuntu-wsl, server, ubuntu-server-raspi, ubuntu-desktop-raspi, kubuntu-desktop, xubuntu-minimal, xubuntu-desktop, lubuntu-desktop, ubuntustudio-desktop-core, ubuntustudio-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop-raspi
+Build-Essential: yes
+
+Package: libobjc-13-dev
+Source: gcc-13
+Priority: optional
+Section: universe/libdevel
+Installed-Size: 1435
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Depends: gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libgcc-13-dev (= 13.3.0-6ubuntu2~24.04.1), libobjc4 (>= 13.3.0-6ubuntu2~24.04.1)
+Filename: pool/universe/g/gcc-13/libobjc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 193650
+MD5sum: 18573368c36baa296b206476df5f8cea
+SHA1: 48436ed479868eb3348274405dc50d73eb5af3c9
+SHA256: 6757dc7e223f69c6c41f9aba133f0b54fe4babc8f38a9e1a51d9b03a9a28e8a6
+SHA512: 895db259987c3d1b5ab559971d0c9aac83690d744b766ababadc1a2e2bd2c0ad0a66bc0f32a9783eeea326770a4d12d1796fe91f80dd6f4c8b95649ee56e81dd
+Homepage: http://gcc.gnu.org/
+Description: Runtime library for GNU Objective-C applications (development files)
+Description-md5: 7ff3333ac4ef3f78ec469fae5e05bf5d
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: libobjc4
+Source: gcc-14
+Priority: optional
+Section: universe/libs
+Installed-Size: 210
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.38), libgc1 (>= 1:7.2d), libgcc-s1 (>= 3.0)
+Filename: pool/universe/g/gcc-14/libobjc4_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 47052
+MD5sum: 486295f07c96183d029237f99a82af9d
+SHA1: 42e0a1fa74737a1e82f402fb94f9448e0a7f4fab
+SHA256: 0c24f15d962c751bcca42450c418c33337b65f5f56c1bf46f69d9bf8d3a31cbe
+SHA512: b50f95ed830a3d08361708c6d93ee17b2908683df38acb60a18844ce6a856f4e4b35e307ab20b40a9a27a6623b0f5475c94de728ae357474bbcee85f66b6dfd2
+Homepage: http://gcc.gnu.org/
+Description: Runtime library for GNU Objective-C applications
+Description-md5: 30a0a695b3f5d643272b0bb547f0578c
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: kubuntu-desktop, kubuntu-full, ubuntustudio-desktop
+
+Package: libpython3-stdlib
+Source: python3-defaults
+Priority: important
+Section: python
+Installed-Size: 27
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-0ubuntu2.1
+Depends: libpython3.12-stdlib (>= 3.12.3-0~)
+Filename: pool/main/p/python3-defaults/libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb
+Size: 10080
+MD5sum: fbbb48b6f6ac5abc1f9b351a72f471cc
+SHA1: 30ed8e91c13a5a20c9930b3bdb7644e750dd7fcb
+SHA256: 57ebb378c59d2f9ef479bee0abc933c560878cc10e2c3af8e05d6fdb2ed63da4
+SHA512: edd36d5b1f9a4dbd5a97847c10c6128b80cc24be104b27f68ae48d8de3a8e54184cc63bdf776171eb5d25efc01b9c30398c9aed6add6de772189be7fc943aa4c
+Homepage: https://www.python.org/
+Description: interactive high-level object-oriented language (default python3 version)
+Description-md5: f418a74896f3c3c6f49468803592a691
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libpython3.12-minimal
+Source: python3.12
+Priority: important
+Section: python
+Installed-Size: 5186
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-1ubuntu0.18
+Recommends: libpython3.12-stdlib
+Depends: libc6 (>= 2.14), libssl3t64 (>= 3.0.0)
+Conflicts: binfmt-support (<< 1.1.2)
+Filename: pool/main/p/python3.12/libpython3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb
+Size: 840094
+MD5sum: 277b1ede80e254997ab9b7c35b3b4f20
+SHA1: 52a7597b48cfa50622c3c830cd2b8f8a763d5c7b
+SHA256: d79b8b27a0c92f47658ee72dd5c120063dba237c7d2e54c3748496ec867b17db
+SHA512: f3a8d50caf54c1cd8a53d07dc75fb2339f7828999099880cb03d46686874aa47d229844b6311936b38bf84805d830808810b4aceed08d56984eb415e4eee63df
+Description: Minimal subset of the Python language (version 3.12)
+Description-md5: 2614ac5854b4fd0c793c2aa4cba675f2
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libpython3.12-stdlib
+Source: python3.12
+Priority: important
+Section: python
+Installed-Size: 9035
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-1ubuntu0.18
+Replaces: libpython3.12-testsuite (<< 3.12.0-3~), python3-gdbm (<< 3.9.9-1~)
+Depends: libpython3.12-minimal (= 3.12.3-1ubuntu0.18), media-types | mime-support, netbase, tzdata, libbz2-1.0, libc6 (>= 2.38), libcrypt1 (>= 1:4.1.0), libdb5.3t64, libffi8 (>= 3.4), liblzma5 (>= 5.1.1alpha+20120614), libncursesw6 (>= 6.1), libreadline8t64 (>= 7.0~beta), libsqlite3-0 (>= 3.36.0), libtinfo6 (>= 6)
+Breaks: libpython3.12-testsuite (<< 3.12.0-3~), python3-gdbm (<< 3.9.9-1~)
+Filename: pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1ubuntu0.18_amd64.deb
+Size: 2070686
+MD5sum: c5289890538f0d921a566defd12ca118
+SHA1: 326999f3e34d7b4938bad17b665bc7148cc84213
+SHA256: 25749b7d11d40a3ee0b0acb8d6def294e9cdf5910a11d10ddb9a0114bfeaa1f9
+SHA512: 3fb4e9a955c3f98e0d0ed5ab676487af685a68c20046ea112033d5c56ffa21a051a3bbd01d9edf24691104faee2cde2d24b04d4ac99c69b7121dec5ebba1c2c9
+Description: Interactive high-level object-oriented language (standard library, version 3.12)
+Description-md5: 5287339189e70a6c3b4b29ecc0cd6fdd
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libquadmath0
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 300
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.38)
+Filename: pool/main/g/gcc-14/libquadmath0_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 153316
+MD5sum: 68aa4bca80faa7d5f345856e895da28b
+SHA1: b26bdee885f29723ea3f978e8eb4df6fbcc1e6f5
+SHA256: dc8f0ca542e09d662f29370c8393c016440dd4bc5c996c5fcc19f632b63ce3b0
+SHA512: f080f73c2821f179aa7be0b5afa20fb5d6630bd9b917ab3d74379f081a97131116ca2d06998e62904b7783e47a7db77f1d917802f465445c8f9869e3a4845b41
+Homepage: http://gcc.gnu.org/
+Description: GCC Quad-Precision Math Library
+Description-md5: fb375c278b15a5774cef34cf9570ecc9
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libreadline8t64
+Architecture: amd64
+Version: 8.2-4build1
+Multi-Arch: same
+Priority: important
+Section: libs
+Source: readline
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 467
+Provides: libreadline8 (= 8.2-4build1)
+Depends: readline-common, libc6 (>= 2.38), libtinfo6 (>= 6)
+Breaks: libreadline8 (<< 8.2-4build1)
+Replaces: libreadline8
+Filename: pool/main/r/readline/libreadline8t64_8.2-4build1_amd64.deb
+Size: 152856
+MD5sum: 96b4fadc70a47a119e7fd218b06986f6
+SHA1: 750fbb07304a7ebf9ecdfc9f742fffae00c6b179
+SHA256: 563977a16df03b611f5239cc1e9a0426e86479fcc616b5c9e200ea32063119e5
+SHA512: d19a1620e9e879f4616e1564ff97c6816a8c9c79201292d2d86c9de0c142607bd08be712d599ee8ce8301f6886a0d28aa93ec5504ae21d9c7f42ba8151581eae
+Homepage: https://tiswww.case.edu/php/chet/readline/rltop.html
+Description: GNU readline and history libraries, run-time libraries
+Task: cloud-minimal, minimal, server-minimal
+Description-md5: 02109af5819248ca867891090079f329
+
+Package: libsframe1
+Source: binutils
+Priority: optional
+Section: devel
+Installed-Size: 129
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.42-4ubuntu2.11
+Depends: libc6 (>= 2.14)
+Filename: pool/main/b/binutils/libsframe1_2.42-4ubuntu2.11_amd64.deb
+Size: 16552
+MD5sum: c2ee6b6a7e83a3e065dcebf45766fa1f
+SHA1: 37fe2b258d4c6e5a313e2ce217a8ea9b9be3ecea
+SHA256: e0bde78ba820853f76a9a7a8748ba8442f35b7d777a6a37c1bf29cbf203fefc0
+SHA512: bde4892a8224c993f283fabab79be18f7f473725040aa7ad9796842943af141ccfaccc79b9e5175a2a8cb96da689684aa4cdfc0cadb4b27c1b79f76592e27ccd
+Homepage: https://www.gnu.org/software/binutils/
+Description: Library to handle the SFrame format (runtime library)
+Description-md5: f1d30eda4ea5698212dcbe88096d5ce1
+Multi-Arch: same
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: ubuntu-wsl, xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Build-Essential: yes
+
+Package: libsqlite3-0
+Source: sqlite3
+Priority: important
+Section: libs
+Installed-Size: 1733
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.45.1-1ubuntu2.12
+Depends: libc6 (>= 2.38)
+Breaks: crowdsec (<< 1.4), python-migrate (<< 0.11.0-4~), python3-migrate (<< 0.11.0-4~)
+Filename: pool/main/s/sqlite3/libsqlite3-0_3.45.1-1ubuntu2.12_amd64.deb
+Size: 703124
+MD5sum: 888d75ec60989aaf6c330f7548b4fe91
+SHA1: 1891ca9547921d8efac9823455b70fa722dede9c
+SHA256: 37f8c86a04ede6f07344b78c1d8f49c5af06ceafd74f92f35e9db9275bef9ea4
+SHA512: 27505bcf9b29018ee7443f5ae05e6185c83c80d65283387f175064c6b9b0946a1628fba1ae60d870828976aad6c05a8323f83b1ef11c7ba9b3c0330d54865488
+Homepage: https://www.sqlite.org/
+Description: SQLite 3 shared library
+Description-md5: 701b171ca60f3c96227ee4783a35419c
+Multi-Arch: same
+Original-Maintainer: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libstdc++-13-dev
+Source: gcc-13
+Priority: optional
+Section: libdevel
+Installed-Size: 21662
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 13.3.0-6ubuntu2~24.04.1
+Suggests: libstdc++-13-doc
+Provides: libstdc++-dev
+Depends: gcc-13-base (= 13.3.0-6ubuntu2~24.04.1), libgcc-13-dev (= 13.3.0-6ubuntu2~24.04.1), libstdc++6 (>= 13.3.0-6ubuntu2~24.04.1), libc6-dev (>= 2.13-0ubuntu6)
+Filename: pool/main/g/gcc-13/libstdc++-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb
+Size: 2419834
+MD5sum: d4c7bf2ddf49cb3f973620bf04f750ca
+SHA1: 1b0450c52b08980eb6118ddb190d2c04fe2eec82
+SHA256: ee5633e863e19c3381ed97842ce35ed32ede96a3d1ae4e94c051d3036fe21347
+SHA512: 28a46a412395da8cd1710e4f313c634c620845d130f88894e3000cd9a09f3b3061b248190ad48920192cac090abe85d73513de562e4ca4c5084de4151674483a
+Homepage: http://gcc.gnu.org/
+Description: GNU Standard C++ Library v3 (development files)
+Description-md5: a197f2aec835e5fc6f8f76039d8a7c4e
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libstdc++6
+Source: gcc-14
+Priority: important
+Section: libs
+Installed-Size: 3110
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Replaces: libstdc++6-14-dbg (<< 4.9.0-3)
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.38), libgcc-s1 (>= 4.3)
+Conflicts: scim (<< 1.4.2-1)
+Breaks: gcc-4.3 (<< 4.3.6-1), gcc-4.4 (<< 4.4.6-4), gcc-4.5 (<< 4.5.3-2)
+Filename: pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 792064
+MD5sum: e75dd005d377d610d20a2c9066ba062f
+SHA1: 497e4329313d7460e09b1cc96f7be4bcada8d358
+SHA256: a51f8de7829211db961a31f02158058ad1a95f92ac6d0a5dff6350e2821c54c0
+SHA512: a62224c9cda81e4a500fb71e40ecfc1a9b910685b75b693012490a3a0f84fc5e1eee56949c12d83565f98df7933a1b30bcaddf5caf28f95da74d940889c595f7
+Homepage: http://gcc.gnu.org/
+Description: GNU Standard C++ Library v3
+Description-md5: 724ab84919e0e220afb960e36463914d
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+Build-Essential: yes
+
+Package: libtsan2
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 8902
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34), libgcc-s1 (>= 3.4)
+Filename: pool/main/g/gcc-14/libtsan2_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 2771910
+MD5sum: 454df599b79fbefd8f88923f13d4b425
+SHA1: ade14385d478cdcb18c8b31db377520cd2a9d276
+SHA256: 8cbcc9b3ae5ef23b449383d47a9035b27596e307d7dce7df9b83d47a7acd1d91
+SHA512: e3f075d20577731c89bbb2cd24feea912ad80c8d15620665eef17f687626d699cfa6087c0607b50034129463efebc1173f3f31f57d845d63c7ce7ecfbe7bc8a0
+Homepage: http://gcc.gnu.org/
+Description: ThreadSanitizer -- a Valgrind-based detector of data races (runtime)
+Description-md5: 750c144e4cc79bcf76c58f43c882ff70
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libubsan1
+Source: gcc-14
+Priority: optional
+Section: libs
+Installed-Size: 3364
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 14.2.0-4ubuntu2~24.04.1
+Depends: gcc-14-base (= 14.2.0-4ubuntu2~24.04.1), libc6 (>= 2.34), libgcc-s1 (>= 3.3), libstdc++6 (>= 4.1.1)
+Filename: pool/main/g/gcc-14/libubsan1_14.2.0-4ubuntu2~24.04.1_amd64.deb
+Size: 1183812
+MD5sum: d51a76dc3b3a32baa9054adc7dac030b
+SHA1: 15036dfbfd5a59fe2c32d83359680ea122c013eb
+SHA256: a16dea3abe2dcac99bcfae27e7e5672fde64573c3c170dcb0cd55631238f9814
+SHA512: 51562f94d02e127d929c96698abb0fbf30e0a502e26858040652d9721349fe8bb21ef2b4032be67537796cc1f46f691c8b23ec85dd77622f039b58b767d280d5
+Homepage: http://gcc.gnu.org/
+Description: UBSan -- undefined behaviour sanitizer (runtime)
+Description-md5: 0d50b6d1808d18442db720f04627b846
+Multi-Arch: same
+Original-Maintainer: Debian GCC Maintainers <debian-gcc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: libunwind8
+Source: libunwind
+Priority: optional
+Section: libs
+Installed-Size: 187
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1.6.2-3build1.1
+Replaces: libgcc1 (<< 1:4.0.0-2)
+Depends: libc6 (>= 2.34), liblzma5 (>= 5.1.1alpha+20110809)
+Conflicts: libunwind1-dev
+Filename: pool/main/libu/libunwind/libunwind8_1.6.2-3build1.1_amd64.deb
+Size: 55254
+MD5sum: 7ecd8e6a3868c47cc3b42c441970c4ea
+SHA1: 7c778b0e5485bda1135972de3681144488e64d7e
+SHA256: 825cb8724bb6b3389587e30c03ab3381f56a2422cafe3b1945f37e055c65e942
+SHA512: 31df8d6e853dd0810cb651902fdecae9b513da340843d64b770daaf76011d1f37d27fa68825f96b634d6d16bf4da6dd4a08768427de42135c89b6d99b523f4c1
+Homepage: http://www.nongnu.org/libunwind
+Description: library to determine the call-chain of a program - runtime
+Description-md5: 7095fd22983044140f5faf099162a263
+Multi-Arch: same
+Original-Maintainer: Adrian Bunk <bunk@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: standard, ubuntu-wsl
+
+Package: libxml2
+Priority: important
+Section: libs
+Installed-Size: 2080
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.9.14+dfsg-1.3ubuntu3.10
+Depends: libc6 (>= 2.38), libicu74 (>= 74.1-1~), liblzma5 (>= 5.1.1alpha+20120614), zlib1g (>= 1:1.2.3.3)
+Conflicts: w3c-dtd-xhtml
+Filename: pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb
+Size: 763592
+MD5sum: 2ccffbc82b35f628ca15299c8ba28d1c
+SHA1: 3f0f4d9ff37d7508e8fe5d05d8b92ac578662146
+SHA256: c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1
+SHA512: 9f84cb782f7a62c8ef53441f03a1c5c16092d39b5f7ef773733a3965d7a58a9391348fef0a1ada641cf0343f6016c0f95ddb394b7162112bd4e178b648c06fcc
+Homepage: http://xmlsoft.org
+Description: GNOME XML library
+Description-md5: 6771e66f557fa0f71e6955303e1d8f8d
+Multi-Arch: same
+Original-Maintainer: Debian XML/SGML Group <debian-xml-sgml-pkgs@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal
+
+Package: linux-libc-dev
+Source: linux
+Priority: optional
+Section: devel
+Installed-Size: 7812
+Maintainer: Ubuntu Kernel Team <kernel-team@lists.ubuntu.com>
+Architecture: amd64
+Version: 6.8.0-155.155
+Replaces: linux-kernel-headers
+Provides: aufs-dev, linux-kernel-headers
+Conflicts: linux-kernel-headers
+Filename: pool/main/l/linux/linux-libc-dev_6.8.0-155.155_amd64.deb
+Size: 1633618
+MD5sum: 59cd27604b3f34a831c9eae85cfc2576
+SHA1: f55f1664220dc2005614d3d36efc5608dbc6f717
+SHA256: e262d0bc15e79084d4d2b4f56bb208716f2cc4d4361309d9a6ea7d6a01f00a40
+SHA512: bff077e0f1cd952fad03a0fb9c0b7e4963bc69f74da07fa5ed8da8c04cb8090700a0a16fa9176de0c3acf07eb8fb3e46ff1df037ba07a88377390674a439254b
+Description: Linux Kernel Headers for development
+Description-md5: d5d143e6dffc891f04a85464446f9451
+Multi-Arch: same
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Build-Essential: yes
+Task: xubuntu-desktop, lubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+
+Package: lld
+Architecture: amd64
+Version: 1:18.0-59~exp2
+Multi-Arch: same
+Priority: optional
+Section: universe/devel
+Source: llvm-defaults (0.59~exp2)
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 20
+Depends: lld-18 (>= 18~)
+Filename: pool/universe/l/llvm-defaults/lld_18.0-59~exp2_amd64.deb
+Size: 5494
+MD5sum: adea45c14dbb4172db05993777a64c00
+SHA1: 1e44bea318300ca61444cd71372ad19894dbec58
+SHA256: 0ee73e3eee1c9ffbbb6c59ba20c4205b1f5ee00c2f1524f1721be75e7a656975
+SHA512: 122b8fe36c9e78101b7c8ed1a6eff2501847a330b8cce0f80e0f1106cc7167a47859d2fab40b3fbe2ccf8ea976fdcf5057c95689ac3b6205e2fb85871305e06b
+Description: LLVM-based linker
+Description-md5: 197bb05f16ef320833311b6f58b32dbb
+
+Package: lld-18
+Source: llvm-toolchain-18
+Priority: optional
+Section: universe/devel
+Installed-Size: 5148
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Depends: libc6 (>= 2.34), libllvm18 (= 1:18.1.3-1ubuntu1), libstdc++6 (>= 12), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.2.2)
+Filename: pool/universe/l/llvm-toolchain-18/lld-18_18.1.3-1ubuntu1_amd64.deb
+Size: 1371582
+MD5sum: 4f464f2f9d5640956b28158ecad98ea8
+SHA1: d9e4a9981dfa7d6430ee41e815cd9575a30c4485
+SHA256: c574594d714bf445f4c2323fa99374c05b79be09a3899edbf9d4b7265c9ccc57
+SHA512: a945792d1c2763eab3cb4029a36dc9936a445f772e69076191b900a4d8f265d8520871c601e152899e4f3e3bce83db5bbb7ca6d53fd36c9d0bc78ce232cc3e59
+Homepage: https://www.llvm.org/
+Description: LLVM-based linker
+Description-md5: 39b52f07f105b329dd7852cce89ebb7d
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: llvm-18-linker-tools
+Source: llvm-toolchain-18
+Priority: optional
+Section: universe/devel
+Installed-Size: 4104
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 1:18.1.3-1ubuntu1
+Depends: libc6 (>= 2.38), libllvm18, libstdc++6 (>= 11)
+Filename: pool/universe/l/llvm-toolchain-18/llvm-18-linker-tools_18.1.3-1ubuntu1_amd64.deb
+Size: 1313500
+MD5sum: ba80d7f4ce75274512bd56bf41d11650
+SHA1: eaff045e5c51d185f63a2b7f5a1cd218399fa87c
+SHA256: 50f0bcfa784e42f8bf0eac31aeb6a20798fb6174cc31efe021f12ae71af91b23
+SHA512: f123ba33c348cd77ec22f0491e9fb3fd2efd68d1cf3d8cadbe5ff83422f829d7211b39d66df8f93a4855c142e60e50f7588bd4ce5b3873ac989a5ef230a6d1ec
+Homepage: https://www.llvm.org/
+Description: Modular compiler and toolchain technologies - Plugins
+Description-md5: 34d6480db2d150315f7bca6065772d03
+Original-Maintainer: LLVM Packaging Team <pkg-llvm-team@lists.alioth.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+
+Package: make
+Architecture: amd64
+Version: 4.3-4.1build2
+Multi-Arch: allowed
+Priority: optional
+Build-Essential: yes
+Section: devel
+Source: make-dfsg
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Manoj Srivastava <srivasta@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 404
+Depends: libc6 (>= 2.38)
+Suggests: make-doc
+Conflicts: make-guile
+Replaces: make-guile
+Filename: pool/main/m/make-dfsg/make_4.3-4.1build2_amd64.deb
+Size: 179752
+MD5sum: c7d04f7402e6979c2f3d3f1ebed316f6
+SHA1: c9ab7c7949c68820cf113cd3718bfff53edbf628
+SHA256: 1fe6a815b56c7b6e9ce4086a363f09444bbd0a0d30e230c453d0b78e44b57a99
+SHA512: 3294c784a9900c494e1a9f49188aa12bf1ccf74dda5cf0930495e880fe83c0c68401aaf2ce1d42fd36b13d4af720f97910fe9b43128d3e4d769269412981a58e
+Homepage: https://www.gnu.org/software/make/
+Description: utility for directing compilation
+Task: xubuntu-desktop, ubuntustudio-photography, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Description-md5: 3ef13fe0be8e85cb535b13ff062ae8eb
+
+Package: media-types
+Architecture: all
+Version: 10.1.0
+Multi-Arch: foreign
+Priority: important
+Section: net
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Mime-Support Packagers <team+debian-mimesupport-packagers@tracker.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 93
+Breaks: mime-support (<< 3.65)
+Replaces: mime-support (<< 3.65)
+Filename: pool/main/m/media-types/media-types_10.1.0_all.deb
+Size: 27474
+MD5sum: 9c1660917781c5458a14b10d64aa8622
+SHA1: 28342dc486fa452ded62ba2e7bd01eff56a66564
+SHA256: 31bfb7eec55ab6d34a50ba995150e1498d4cb897714085d8025e330d3b529747
+SHA512: cb1f119b47ba7a2c76be0c1ba61cf91263021761ae7238fec3ba4da60e69d51cffc9d33275b0fbe3f5fa3b7abae892043b9a309c7cf9447a825db19595d13bde
+Description: List of standard media types and their usual file extension
+Task: cloud-minimal, minimal, server-minimal
+Description-md5: 1f316b51a44bfe33091e9f103c610fa4
+
+Package: netbase
+Architecture: all
+Version: 6.4
+Multi-Arch: foreign
+Priority: important
+Section: admin
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Marco d'Itri <md@linux.it>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 36
+Breaks: ebtables (<< 2.0.11-2)
+Replaces: ebtables (<< 2.0.11-2)
+Filename: pool/main/n/netbase/netbase_6.4_all.deb
+Size: 13112
+MD5sum: b64460c90b84077666aa559965b7bb25
+SHA1: a7fdf708ab351a61644b00271e400bc1012ba350
+SHA256: 8cdbc9c3dca01e660759bf9d840f72e45ac72faf5d19ca1faecacaf6a60c1a87
+SHA512: 11268ff81e6633967dc686913fce2063e999388e6d86a591eb49d497211f2512f91b9a6727c9d2fbceb7c18790c62eb82eea4590388c2531fe826c9051f6fd5f
+Description: Basic TCP/IP networking system
+Task: cloud-minimal, minimal, server-minimal
+Description-md5: 0067051a6900632d08b20b289ccd8331
+
+Package: python3
+Source: python3-defaults
+Priority: important
+Section: python
+Installed-Size: 81
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-0ubuntu2.1
+Replaces: python3-minimal (<< 3.1.2-2)
+Suggests: python3-doc (>= 3.12.3-0ubuntu2.1), python3-tk (>= 3.12.3-0~), python3-venv (>= 3.12.3-0ubuntu2.1)
+Provides: python3-profiler, python3-supported-max (= 3.12), python3-supported-min (= 3.12)
+Depends: python3.12 (>= 3.12.3-0~), libpython3-stdlib (= 3.12.3-0ubuntu2.1)
+Conflicts: python3-distutils
+Pre-Depends: python3-minimal (= 3.12.3-0ubuntu2.1)
+Filename: pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_amd64.deb
+Size: 23004
+MD5sum: 77077b2adf93a4d095ef29932192a9e2
+SHA1: e018d145723b756a30fdd0f6a7c7607fda2ebf69
+SHA256: e691b9cc40841c41bbdc50bd794c876cb1b1801306ea27b06e9a1458180df1e9
+SHA512: 68f5d5db44632c4b711d2ac288dfbebeba95c69722c38c275e4401345d548414edf91a1a3785ded35244820a715f6976ddf300251f63e3238f55c9de10571416
+Homepage: https://www.python.org/
+Description: interactive high-level object-oriented language (default python3 version)
+Description-md5: 0ecdf066f028bd0154785ab35ec2967f
+Multi-Arch: allowed
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: python3-minimal
+Source: python3-defaults
+Priority: important
+Section: python
+Installed-Size: 112
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-0ubuntu2.1
+Depends: dpkg (>= 1.13.20)
+Pre-Depends: python3.12-minimal (>= 3.12.3-0~)
+Filename: pool/main/p/python3-defaults/python3-minimal_3.12.3-0ubuntu2.1_amd64.deb
+Size: 27442
+MD5sum: f59e3e012c9e66fdd136c8c3814ec33c
+SHA1: 096000afb7789f431b33d1595666991d56417800
+SHA256: 9ba5dd55cdcf6121c147dc5cb87403169b5933e3a56da0de57774f2ce819cf06
+SHA512: e64a6b7d1bfc244629fb85288a61c1129a1cfd7bb98aa6a700c357b72e96f80d0d8b6c3c9b06416aa098cdb67b346ef452d696b8c114ef1343233b197b577b30
+Homepage: https://www.python.org/
+Description: minimal subset of the Python language (default python3 version)
+Description-md5: fcc1ba329cfe40ea4d96ea6be9e3242d
+Multi-Arch: allowed
+Cnf-Visible-Pkgname: python3
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: python3.12
+Priority: important
+Section: python
+Installed-Size: 740
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-1ubuntu0.18
+Recommends: ca-certificates
+Suggests: python3.12-venv, python3.12-doc, binutils
+Depends: python3.12-minimal (= 3.12.3-1ubuntu0.18), libpython3.12-stdlib (= 3.12.3-1ubuntu0.18), media-types | mime-support, tzdata
+Breaks: python3-all (<< 3.6.5~rc1-1), python3-dev (<< 3.6.5~rc1-1), python3-venv (<< 3.6.5-2)
+Filename: pool/main/p/python3.12/python3.12_3.12.3-1ubuntu0.18_amd64.deb
+Size: 650734
+MD5sum: 986e248294bcfcc00544055eb7f34ea4
+SHA1: 204c35df5fbed12f0cf8e1b0822f74bbdb2e2c07
+SHA256: c5e74c035c59dfd74179f2a3490b34095728e1f5eac43c09adf50f6e5e3f2d4b
+SHA512: 6313befcf0a65649f0e157fabcde19cfdfb2387a4194bc6723540888efcfba4d1eb7a14c50889f408497ecd5b4a1a8ee4c4801fbbb7056ada7f044e858b1c14d
+Description: Interactive high-level object-oriented language (version 3.12)
+Description-md5: af6e3d533670d7c2547d79718a4e35f4
+Multi-Arch: allowed
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: python3.12-minimal
+Source: python3.12
+Priority: important
+Section: python
+Installed-Size: 7933
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.12.3-1ubuntu0.18
+Recommends: python3.12
+Suggests: binfmt-support
+Depends: libpython3.12-minimal (= 3.12.3-1ubuntu0.18), libexpat1 (>= 2.6.1-2ubuntu0.7), zlib1g (>= 1:1.2.0)
+Conflicts: binfmt-support (<< 1.1.2)
+Pre-Depends: libc6 (>= 2.38)
+Filename: pool/main/p/python3.12/python3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb
+Size: 2337872
+MD5sum: 683497fe5c0bc5eb6dbe448f3826a608
+SHA1: 302659640ee16b740fa1ff5a8422441c1c6c8e92
+SHA256: b39f263f2d9e91a82b118b24d3ff16ddd4d1739b9c885972d52ca01185c21d2d
+SHA512: bbe11e7e454d61f490f5542d6ea3a5a55ab016488f5ac74cde97c4196f112fb971eb50175b7dd38ea195d2990d3e59eba5f510be065e85f132afa3500188fb99
+Description: Minimal subset of the Python language (version 3.12)
+Description-md5: 409352196e00a839966f4424a82663b1
+Multi-Arch: allowed
+Cnf-Visible-Pkgname: python3.12
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: readline-common
+Architecture: all
+Version: 8.2-4build1
+Multi-Arch: foreign
+Priority: important
+Section: utils
+Source: readline
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 77
+Suggests: readline-doc
+Conflicts: libreadline-common, libreadline5 (<< 5.0-11)
+Replaces: libreadline-common, libreadline4 (<< 4.3-16), libreadline5 (<< 5.0-11)
+Filename: pool/main/r/readline/readline-common_8.2-4build1_all.deb
+Size: 56484
+MD5sum: 483698fd12b83d6d9aacfb4de697e5e0
+SHA1: 660443834fdd422d843e4b14ed45f2e34e6dace2
+SHA256: 879bfd7f8a9bc4c0f7cdc777cdd8bc6de5f8c4a2ac80c060322a1b22f13504bb
+SHA512: e4769b6b47308a41b9cb074191cb7c7f6bd46ce6a8fc518ae1924cba2683945f135bc14d21765a169d88cf3da586f541fcff2386299d21336ef76b0fd21f804e
+Homepage: https://tiswww.case.edu/php/chet/readline/rltop.html
+Description: GNU readline and history libraries, common files
+Task: cloud-minimal, minimal, server-minimal
+Description-md5: c8e28b105311ffa41fe6e8f86c041f82
+
+Package: rpcsvc-proto
+Architecture: amd64
+Version: 1.4.2-0ubuntu7
+Multi-Arch: foreign
+Priority: optional
+Build-Essential: yes
+Section: libs
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 245
+Depends: libc6 (>= 2.38)
+Breaks: libc6-dev (<< 2.32), libc6-dev-bin (<< 2.32)
+Replaces: libc6-dev (<< 2.32), libc6-dev-bin (<< 2.32)
+Filename: pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.2-0ubuntu7_amd64.deb
+Size: 67446
+MD5sum: 31d10cb81c6d61c4b97bfbdb926c0641
+SHA1: 5d1c5bc81f2ba1763fb619bb84033eedfbe7bb1e
+SHA256: 7eb710fe148d224c159ddec1ceb0ba53ead52a80a6793dcdae1474acf20d8f71
+SHA512: 5c770750979dd377ee82787bbe1a8b9af5ecf15cc2a9f2ac3864be6991cbad794d48696267661ccece487d548f22cc845259d3a20abf580d0e8bc21b571d96ac
+Homepage: https://github.com/thkukuk/rpcsvc-proto
+Description: RPC protocol compiler and definitions
+Task: xubuntu-desktop, lubuntu-desktop, ubuntustudio-photography, ubuntustudio-publishing, ubuntukylin-desktop, ubuntukylin-desktop, ubuntukylin-desktop-minimal, ubuntu-mate-core, ubuntu-mate-desktop, ubuntu-budgie-desktop-minimal, ubuntu-budgie-desktop, ubuntu-budgie-desktop-raspi, ubuntu-unity-desktop, edubuntu-desktop-gnome-minimal, edubuntu-desktop-gnome, edubuntu-desktop-gnome-raspi, ubuntucinnamon-desktop-minimal, ubuntucinnamon-desktop
+Description-md5: 261aa7dfbb9510cb95d956b3096e2485
+
+Package: strace
+Architecture: amd64
+Version: 6.8-0ubuntu2
+Priority: standard
+Section: utils
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Steve McIntyre <93sam@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 2103
+Depends: libc6 (>= 2.38), libunwind8
+Filename: pool/main/s/strace/strace_6.8-0ubuntu2_amd64.deb
+Size: 584172
+MD5sum: 2d3d59b0847b63de9cbd7b68ee69851e
+SHA1: e871ffd8339b154ed5775fd6bce3f1d356d719e1
+SHA256: d588810ae26b06fee6678dc81e5b54f6efcde8e718e4589adb4d11d254b9820b
+SHA512: 69c689799b6076482b8a1821a93794a883c471b2b08c849d09ba4f5448478e16f0758c95218937e44de92427bb07e493578b7dacf5a7e44e9fdff83a29bda8b9
+Homepage: https://strace.io
+Description: System call tracer
+Task: standard
+Description-md5: a6e8380fce2adad855bb56e32092b29f
+
+Package: time
+Architecture: amd64
+Version: 1.9-0.2build1
+Multi-Arch: foreign
+Priority: standard
+Section: utils
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Bob Proulx <bob@proulx.com>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 126
+Depends: libc6 (>= 2.34)
+Filename: pool/main/t/time/time_1.9-0.2build1_amd64.deb
+Size: 45246
+MD5sum: 135d4de711abbc15c3f3b60ee96065f4
+SHA1: b78a5b715664b8b05beb7f301a3478327a0c7ec1
+SHA256: abe09ee9806b336cc255c013cc726b39cbf9d56ff9dc7c2acff5762ab0f07be8
+SHA512: 3980b5d915765b060e745a6d893be3aa8b31903f2ea7325963d0392f6a24a06c7fe48d965abc48fc73e7daae2dd3c315a8ae7b1946a94464cc069e78a85c76b8
+Homepage: https://www.gnu.org/software/time
+Description: GNU time program for measuring CPU resource usage
+Task: standard, ubuntu-wsl
+Description-md5: 3482b423b592147357279e93ec9d47e4
+
+Package: tzdata
+Priority: important
+Section: libs
+Installed-Size: 1391
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: all
+Version: 2026f-0ubuntu0.24.04.1
+Replaces: tzdata-legacy (= 2023c-8ubuntu1)
+Provides: tzdata-trixie
+Depends: debconf (>= 0.5) | debconf-2.0
+Breaks: tzdata-legacy (= 2023c-8ubuntu1)
+Filename: pool/main/t/tzdata/tzdata_2026f-0ubuntu0.24.04.1_all.deb
+Size: 283204
+MD5sum: 1b4fe1f7b9a48ad84c89c6b6512dc60f
+SHA1: c90ccde91ac566166a72f03c9fd002119e39233c
+SHA256: 9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3
+SHA512: cce3b6b504514ba9531687ced893bd3cdf8c051778867270cba38e54b7172e2d6dc0c122ca0cc108d1928d252b3a5975b074babacd3aeb9a8649402e3320e25c
+Homepage: https://www.iana.org/time-zones
+Description: time zone and daylight-saving time data
+Description-md5: a77a3cc9a67658dd7cfdc6547391b8f8
+Multi-Arch: foreign
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: xz-utils
+Priority: standard
+Section: utils
+Installed-Size: 732
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 5.6.1+really5.4.5-1ubuntu0.4
+Replaces: lzip (<< 1.8~rc2), manpages-de (<< 4.17.0-2~bpo11+1), manpages-fr (<< 4.17.0-2~bpo11+1), xz-lzma
+Provides: lzma
+Depends: libc6 (>= 2.34), liblzma5 (>= 5.4.0)
+Conflicts: lzma (<< 9.22-1), xz-lzma
+Breaks: lzip (<< 1.8~rc2), manpages-de (<< 4.17.0-2~bpo11+1), manpages-fr (<< 4.17.0-2~bpo11+1)
+Filename: pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb
+Size: 267426
+MD5sum: 4a1d8d9cf1eafa53acb076ed9deaacc7
+SHA1: db81d7d166d5edb338f7c249d6eb67a602ecacc9
+SHA256: 18ef3c30308990626cfbda8b6336ef6ef5a412d1991bdad0cdaa226fd2041ffe
+SHA512: 485cd8524a677722ad8d7b0f2664feb211a1986d86c9677d2d02590f69e5f262696b81a3918ff3d3974d33bc2e2cffd12a7c1476e6d458517fffa83743d60b88
+Homepage: https://tukaani.org/xz/
+Description: XZ-format compression utilities
+Description-md5: 1b23053fa5bdbb495b633c510b330096
+Multi-Arch: foreign
+Original-Maintainer: Jonathan Nieder <jrnieder@gmail.com>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, standard, server-minimal, ubuntu-wsl
+Build-Essential: yes

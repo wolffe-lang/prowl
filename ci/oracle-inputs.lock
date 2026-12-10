@@ -1,12 +1,97 @@
 # prowl's oracle image inputs, held by digest. ci/oracle-inputs fetches what this file lists (plus GNU
 # findutils' three files, pinned in prowl-oracle.toml) and ci/oracle.Containerfile installs it, with no network.
 # Lines:
+#   want PACKAGE...                the packages asked for (with --no-install-recommends)
 #   base FILE SIZE SHA256 URL...   the root filesystem tarball, by Canonical's published SHA256SUMS
-#   deb PATH SIZE SHA512           one package of the closure; PATH is its pool path in the Ubuntu archive
 #   source NAME URL                a copy of every input, kept by digest, asked before the upstream sources
-#   snapshot URL                   Ubuntu's snapshot of the archive at a time that holds every version locked
-# The package closure (gcc make libc6-dev binutils python3 xz-utils time strace clang lld, with
-# --no-install-recommends) is resolved once by hand, never in a job: ci/oracle-lock in a container of the base
-# tarball, then `ci/oracle-inputs lock-from`. Changing it is a deliberate commit, like a toolchain bump. Until it
-# is resolved this file lists no package, and ci/oracle-inputs and ci/oracle-image refuse by name.
+#   snapshot URL                   Ubuntu's snapshot of the archive at the time the closure was resolved
+#   anchor SUITE SHA256 DATE       the gpgv-verified InRelease each package's digest was read through
+#   packages SHA256                the digest of ci/oracle-inputs.packages, the closure's stanzas as indexed
+#   deb PATH SIZE SHA512           one package of the closure; PATH is its pool path in the Ubuntu archive
+# The closure is resolved by hand, never in a job, from Ubuntu's signed indexes alone (ci/oracle-lock, which needs
+# no apt and no working archive mirror); changing it is a deliberate commit, like a toolchain bump. Until it is
+# resolved this file lists no package, and ci/oracle-inputs and ci/oracle-image refuse by name.
+want gcc make libc6-dev binutils python3 xz-utils time strace clang lld
 base ubuntu-base-24.04.4-base-amd64.tar.gz 29989394 c1e67ef7b17a6300e136118bd1dc04725009cb376c1aad10abcf8cd453628d58 https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.4/release/ubuntu-base-24.04.4-base-amd64.tar.gz https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.4-base-amd64.tar.gz
+snapshot https://snapshot.ubuntu.com/ubuntu/20261210T014505Z/
+anchor noble cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 Thu, 25 Apr 2024 15:10:33 UTC
+anchor noble-updates 8f496e64dcd18d8a5967cd2247f4dafb9d54588e99f4c9ebc9a6ff7e329b7f5e Wed, 09 Dec 2026 20:49:23 UTC
+anchor noble-security b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19 Wed, 09 Dec 2026 22:03:56 UTC
+packages 6aeac3c2530ce8c2a8fc1fe2ea1b0720d52c5167fcc61a5710a7e513a56bc9ae
+deb pool/main/b/binutils/binutils-common_2.42-4ubuntu2.11_amd64.deb 241056 9d971f038a7c33cf75b7fbf428dba6034311702d36d654c8042e16d305facc30b001d86d962abcd3eaa32f27adb7d1259278d61bdc598b0450a89612eb35cd4c
+deb pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.11_amd64.deb 2462858 98939a11495bc0afbbd4955f6c48449ef0efd0a2c85bbc22d8dad73e6552b41c799ab7d621b9836354956fecbf75b17ccec213dcc030e208a5ac2ec2c1a2f7f4
+deb pool/main/b/binutils/binutils_2.42-4ubuntu2.11_amd64.deb 17954 5d5376fee3dfb14d7c360e96d988cc141f8c291177f90066d22a8858c709e9e7dba3e3805fab1289f764bb4cf5e6403577b72785951302fc8d9d9331573ac31d
+deb pool/main/b/binutils/libbinutils_2.42-4ubuntu2.11_amd64.deb 577684 1e1d3f16553bf9eb1aa84975ae24e86b7092a05a01d6050ee8ad41cf74b14af6778c03afcf3d0e68b053690182b012766edc1e7801af8256ef253228df15aa13
+deb pool/main/b/binutils/libctf-nobfd0_2.42-4ubuntu2.11_amd64.deb 98760 9fccc51f97e1a6fcf7a46878ab4cdf9f7b8b519aac3dad8f7149b031269933832a1b2d2409d999af0664d2d0dfe90daac92adf273383a5da5df9f67b0cb723d3
+deb pool/main/b/binutils/libctf0_2.42-4ubuntu2.11_amd64.deb 94490 f4c4914af46adb809b4342311a74a398eb79be7aac03cdc718d768ac7c5a56d73591d792c45f685e726031b3b5503224691c43fc6b7ec4e145553bf8b5a9e8cf
+deb pool/main/b/binutils/libgprofng0_2.42-4ubuntu2.11_amd64.deb 849162 0b8b6fc5418cad5697e710b1d74cee3130124e166b0a7068ce99b401e1e397a7fe8a560da136ccd389321921bc7e062acf2368b37e666c08b598bd25f79d31e0
+deb pool/main/b/binutils/libsframe1_2.42-4ubuntu2.11_amd64.deb 16552 bde4892a8224c993f283fabab79be18f7f473725040aa7ad9796842943af141ccfaccc79b9e5175a2a8cb96da689684aa4cdfc0cadb4b27c1b79f76592e27ccd
+deb pool/main/e/expat/libexpat1_2.6.1-2ubuntu0.9_amd64.deb 103734 97380c829e733d18dba30c35495ce190cc1035bcbbb4a1f059d9927819a0fa169a64bad4678948bbb94334f51a877dbf5eb690c92f1b6c3e621e7a902ce58ac6
+deb pool/main/g/gcc-13/cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1_amd64.deb 10714542 2ce4169974312e12e14679b6cff5612f3982e66726081c78c5df66bc4ef3f96a3138714fc13de3bded7c7cc25e416db9ece899d3e71c2d2f75196f87b047eb96
+deb pool/main/g/gcc-13/cpp-13_13.3.0-6ubuntu2~24.04.1_amd64.deb 1042 489db0b91891a44d328f55fc7ddae5c8b237c1a31c2ddfa03bd74b42c40872f89b2a5bcc54432ab23933d39e69d4b715b8c5b84453de44b26f45a41d7e6b5031
+deb pool/main/g/gcc-13/gcc-13-base_13.3.0-6ubuntu2~24.04.1_amd64.deb 51616 bc9e5a4a3271f0263694c6ec00c03140ddca3a241b07a6adc8396910ebcbdfcd8f21077b3feda650f103604cc5b647f4c00a8d2f57f0fb2ec2429d479740d481
+deb pool/main/g/gcc-13/gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1_amd64.deb 21084546 e72d262074ae930e0f4c4a0865fca05129266ceee3a1703132014f895083db1d5754d001e3eecdc51f856ae99015021eea0bac3aea8d18f4de0a699ca67f814e
+deb pool/main/g/gcc-13/gcc-13_13.3.0-6ubuntu2~24.04.1_amd64.deb 494262 ce264448895cc27ef3667898d87f1d9605e17fcd667315bd5b3381b9e484a2bc1cb4a6f9d90df195404528e29eb9ac345ed74629c3dd36a77df93aaccdf3f743
+deb pool/main/g/gcc-13/libgcc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb 2680642 27256abac91a387384ff261751c8142b74b1961827ddb8b5c365ec7b5f218671f83cb7c545388233044d17cbfe9747c111ee667699a7813b94dcd8cc8b634570
+deb pool/main/g/gcc-13/libstdc++-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb 2419834 28a46a412395da8cd1710e4f313c634c620845d130f88894e3000cd9a09f3b3061b248190ad48920192cac090abe85d73513de562e4ca4c5084de4151674483a
+deb pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2~24.04.1_amd64.deb 51014 60a1637f30e1457bfc4d9dd74799237b3812addc27497739ddef3903bae0beb48e1bcfaeee6731b6f5f535e98ce2f98a0fed28988af1e0df30ce0b570883831d
+deb pool/main/g/gcc-14/libasan8_14.2.0-4ubuntu2~24.04.1_amd64.deb 3026656 260a84294cdeda93e288b3871ad8483360cf06ff557127e2bb81c947063f6fb3ec9df6e8188988694defe2f1aa0ed8a063d6785af4d80f0c9b56e0e09d9d142d
+deb pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb 10466 4631a023da29026cfd116ca479bbdb69eb3ca402e26912804201f3e53110e6f585012682637ed7372a7e5cebe71efdb401cb3966fff9d278ff202b1a3f5f6f41
+deb pool/main/g/gcc-14/libcc1-0_14.2.0-4ubuntu2~24.04.1_amd64.deb 48002 f0b80dc28ebcdbf5bd344c555f12465baa28d83385feca5f4e3547560fb1900e07040d17db675cd53dc57b1671a9905608c03ad998063e7c854c56979fbca22c
+deb pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb 78392 82ba26af003fb5a26854802452071d03a3d78d8f01d078338ced89eaff963fc8e8e3696a85ea1021aa4546580631441264914c2f2d3bbd7e6bf5a9e8e0f87435
+deb pool/main/g/gcc-14/libgomp1_14.2.0-4ubuntu2~24.04.1_amd64.deb 148062 627f8a097caa4e1a7bd789e300303bb08ae85f2d2d4f92fb5b36b0e4f6f5127232c46f47658a20ba393e7d73bb83e7cd426e8eca772d964ef1269a2a1e024d8c
+deb pool/main/g/gcc-14/libhwasan0_14.2.0-4ubuntu2~24.04.1_amd64.deb 1640706 d3846ed3671d79373a7fa455fba7ee5ea2c6615d3cdb59592f1ce0c1a893183663c3209efed4ce3f9024740ef7b2d6359207f548589e472360659639e21a96ef
+deb pool/main/g/gcc-14/libitm1_14.2.0-4ubuntu2~24.04.1_amd64.deb 29702 c468a2c3a3a1ba8c3f45cbab21192c28c5cccd50a9a03c5e74ca591813b0759dd49c7560728251d909d189bbc4e9f68ae9fc60167d7b0960dfe92d4edafff73b
+deb pool/main/g/gcc-14/liblsan0_14.2.0-4ubuntu2~24.04.1_amd64.deb 1321652 06e65bad262bae93a8de83959410d7c4eea6eaac22b6de1149ac10266c9156706a3d73c1796b8d888a06777a5ddafd5ecdc997f3b21040013974e67f24d65904
+deb pool/main/g/gcc-14/libquadmath0_14.2.0-4ubuntu2~24.04.1_amd64.deb 153316 f080f73c2821f179aa7be0b5afa20fb5d6630bd9b917ab3d74379f081a97131116ca2d06998e62904b7783e47a7db77f1d917802f465445c8f9869e3a4845b41
+deb pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb 792064 a62224c9cda81e4a500fb71e40ecfc1a9b910685b75b693012490a3a0f84fc5e1eee56949c12d83565f98df7933a1b30bcaddf5caf28f95da74d940889c595f7
+deb pool/main/g/gcc-14/libtsan2_14.2.0-4ubuntu2~24.04.1_amd64.deb 2771910 e3f075d20577731c89bbb2cd24feea912ad80c8d15620665eef17f687626d699cfa6087c0607b50034129463efebc1173f3f31f57d845d63c7ce7ecfbe7bc8a0
+deb pool/main/g/gcc-14/libubsan1_14.2.0-4ubuntu2~24.04.1_amd64.deb 1183812 51562f94d02e127d929c96698abb0fbf30e0a502e26858040652d9721349fe8bb21ef2b4032be67537796cc1f46f691c8b23ec85dd77622f039b58b767d280d5
+deb pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb 5326 e90481cbc4a6e8172a40720705742752023853358a3b6f1e4b64c478374bbf0ceb1b6bcf1e1d887940666d4a04f1f440522c5376989ea7ba6955bb5624dcb5f4
+deb pool/main/g/gcc-defaults/cpp_13.2.0-7ubuntu1_amd64.deb 22442 5fcc8f58e4e49b2d280f75671203293d6a6eec996964e01bee9f1ae128adf96ec6b9646146b3e00d478bbcbe5ea43d793aad76c14070bc4d0bf285c89596b3af
+deb pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb 1212 381168fe720810d1fcd7209cd1e5af232cceb7c878b0b9c651741e0f1ab9f13276acb84a4852372ba1e35eea435b154ea6bbe321bd4cc2d8bd9fb6a7579df7ba
+deb pool/main/g/gcc-defaults/gcc_13.2.0-7ubuntu1_amd64.deb 5018 c9c4d8ae24c8f4874fa683cd4d8ce838f535fa93f0fe3c62a4a5756c7f67cda3aa54b2f06fc93f0e16043dbaa492991d4021c399b416484d23fea5adb2331fa8
+deb pool/main/g/glibc/libc-dev-bin_2.39-0ubuntu8.13_amd64.deb 20426 95413b39db7e9d44a1e571e39df76f4e8580426f37a29b8ac9a352d13553ce60fd50f805580f91686be86f31767ef92c4c4769ca7964dfe1e2a147c4b26dd4f4
+deb pool/main/g/glibc/libc6-dev_2.39-0ubuntu8.13_amd64.deb 2123998 dfba6aafdfc40d8e4e8da72f76c08060c8e2f882019b4f0c2141f0d9e9392b1af5bd02e37416e2bd07b3047a3bc09a37e6f94eed0b54c92b692d1ed3b21e7939
+deb pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb 3265412 fb57120b7b518282fa0f87a93a3da82c094e1d1b152c0419138c763efda2107a28180bb1778c0b5528acbca36e2b846f68b8946416f8b1ff159593f5c71bd3e2
+deb pool/main/i/icu/libicu74_74.2-1ubuntu3.3_amd64.deb 10860936 2b8c9d11c3ca86a013c4be2ca19c1c1549d1ba51dd2781542342afd790956c33f165f4685463329a391d3f8d8abbbcac93015228a5a7bbae1a50dc31759de126
+deb pool/main/i/isl/libisl23_0.26-3build1.1_amd64.deb 679812 68329e34bf009a1d307d9a87c6446883462ec0c31124994d75dc9a07052e40c8663bbcc4147bc44808ccf3824b8dae589964cd32fe207943c54ea3bdd10fcef4
+deb pool/main/j/jansson/libjansson4_2.14-2build2_amd64.deb 32830 0a26b2d72484ff136146f37d5e8d5297127fb89d2d90c1072fe8a1628505077f32c27187d53cfcbc47614dad0e7c1d3e739474a6e268776ae868cfe8c69a35f1
+deb pool/main/l/linux/linux-libc-dev_6.8.0-155.155_amd64.deb 1633618 bff077e0f1cd952fad03a0fb9c0b7e4963bc69f74da07fa5ed8da8c04cb8090700a0a16fa9176de0c3acf07eb8fb3e46ff1df037ba07a88377390674a439254b
+deb pool/main/l/llvm-toolchain-18/libclang-cpp18_18.1.3-1ubuntu1_amd64.deb 13492572 4994619b9d806540d0625e7c3184a85ea1f4fcc4eb311fd54dee7cfe4fa1eadfc5d72491cbf87bbbb32c8cc020a3c7aede96d658fa749e0f7dcd9e47c674803c
+deb pool/main/l/llvm-toolchain-18/libclang1-18_18.1.3-1ubuntu1_amd64.deb 7803214 44e6ff1a1bac30757e6388d58811e10471698c83e76834bc68f75dd1c421c03769816e1f364a3f3b77d8402da7dff1f014cbd52d3954997d07284d4003f4f356
+deb pool/main/l/llvm-toolchain-18/libllvm18_18.1.3-1ubuntu1_amd64.deb 27518500 c6ebee709a4c4723376d1094d6360a38a003b0b428eede0178a9601b77974b5215e31ac32535114d9e3753bd2c54b3741ae2515780dcfa8bacab362a6b03b616
+deb pool/main/libb/libbsd/libbsd0_0.12.1-1build1.1_amd64.deb 41238 63c5b33e58fab1fc059dc40b559585ae83365459966f9736b3fb09bbfebb63a63fc302fb12a74530f3fa3fff801b6906873259d876b1bca61b3ab9d4c5b9bc0e
+deb pool/main/libe/libedit/libedit2_3.1-20230828-1build1_amd64.deb 97586 d51ecf16c34fdbaa3009b19fab69783d7915de8ecd2c84ada6ebf5f16e6080e70e40d0156dbe761def7c0f7e0f3e00b2a490120f9cf4d892e95354b787f37278
+deb pool/main/libg/libgc/libgc1_8.2.6-1build1_amd64.deb 90274 905f88965160f254db735fb227c02a33f8fd9f9188ad75c0cdd4e0c38c8498657e5b0c1bbbaa4d1af71d462579b87737bfd3b98f3e05f27c3fca18a5b52c7bd1
+deb pool/main/libu/libunwind/libunwind8_1.6.2-3build1.1_amd64.deb 55254 31df8d6e853dd0810cb651902fdecae9b513da340843d64b770daaf76011d1f37d27fa68825f96b634d6d16bf4da6dd4a08768427de42135c89b6d99b523f4c1
+deb pool/main/libx/libxcrypt/libcrypt-dev_4.4.36-4build1_amd64.deb 111780 197fe64f9992f24a0d247e8adc34cdc445e387c3508eb75c1f0da6aaa9f7aad5772d5dd98b8e8bf6ecb6200b33e8553de912b532cf34ed6eafb99fccdbeb2dc0
+deb pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb 763592 9f84cb782f7a62c8ef53441f03a1c5c16092d39b5f7ef773733a3965d7a58a9391348fef0a1ada641cf0343f6016c0f95ddb394b7162112bd4e178b648c06fcc
+deb pool/main/m/make-dfsg/make_4.3-4.1build2_amd64.deb 179752 3294c784a9900c494e1a9f49188aa12bf1ccf74dda5cf0930495e880fe83c0c68401aaf2ce1d42fd36b13d4af720f97910fe9b43128d3e4d769269412981a58e
+deb pool/main/m/media-types/media-types_10.1.0_all.deb 27474 cb1f119b47ba7a2c76be0c1ba61cf91263021761ae7238fec3ba4da60e69d51cffc9d33275b0fbe3f5fa3b7abae892043b9a309c7cf9447a825db19595d13bde
+deb pool/main/m/mpclib3/libmpc3_1.3.1-1build1.1_amd64.deb 54636 3caaa7bd62d7503f10604827b2804c2c50346b27a491782bb59692089b45ea55f17168a50dd972cab5654c746a14aa579eee3c61eaaa22abdd2f6557c26e9966
+deb pool/main/m/mpfr4/libmpfr6_4.2.1-1build1.1_amd64.deb 353020 dd8cbf548f91e7e84dae89ed4117eb4c4b17ba9236ec348f1a02ddcfc74662a4f1d84ae964c242126be78f5d4406f3d38bf8041549ecbb5363e95d2c52e60d52
+deb pool/main/n/netbase/netbase_6.4_all.deb 13112 11268ff81e6633967dc686913fce2063e999388e6d86a591eb49d497211f2512f91b9a6727c9d2fbceb7c18790c62eb82eea4590388c2531fe826c9051f6fd5f
+deb pool/main/p/python3-defaults/libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb 10080 edd36d5b1f9a4dbd5a97847c10c6128b80cc24be104b27f68ae48d8de3a8e54184cc63bdf776171eb5d25efc01b9c30398c9aed6add6de772189be7fc943aa4c
+deb pool/main/p/python3-defaults/python3-minimal_3.12.3-0ubuntu2.1_amd64.deb 27442 e64a6b7d1bfc244629fb85288a61c1129a1cfd7bb98aa6a700c357b72e96f80d0d8b6c3c9b06416aa098cdb67b346ef452d696b8c114ef1343233b197b577b30
+deb pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_amd64.deb 23004 68f5d5db44632c4b711d2ac288dfbebeba95c69722c38c275e4401345d548414edf91a1a3785ded35244820a715f6976ddf300251f63e3238f55c9de10571416
+deb pool/main/p/python3.12/libpython3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb 840094 f3a8d50caf54c1cd8a53d07dc75fb2339f7828999099880cb03d46686874aa47d229844b6311936b38bf84805d830808810b4aceed08d56984eb415e4eee63df
+deb pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1ubuntu0.18_amd64.deb 2070686 3fb4e9a955c3f98e0d0ed5ab676487af685a68c20046ea112033d5c56ffa21a051a3bbd01d9edf24691104faee2cde2d24b04d4ac99c69b7121dec5ebba1c2c9
+deb pool/main/p/python3.12/python3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb 2337872 bbe11e7e454d61f490f5542d6ea3a5a55ab016488f5ac74cde97c4196f112fb971eb50175b7dd38ea195d2990d3e59eba5f510be065e85f132afa3500188fb99
+deb pool/main/p/python3.12/python3.12_3.12.3-1ubuntu0.18_amd64.deb 650734 6313befcf0a65649f0e157fabcde19cfdfb2387a4194bc6723540888efcfba4d1eb7a14c50889f408497ecd5b4a1a8ee4c4801fbbb7056ada7f044e858b1c14d
+deb pool/main/r/readline/libreadline8t64_8.2-4build1_amd64.deb 152856 d19a1620e9e879f4616e1564ff97c6816a8c9c79201292d2d86c9de0c142607bd08be712d599ee8ce8301f6886a0d28aa93ec5504ae21d9c7f42ba8151581eae
+deb pool/main/r/readline/readline-common_8.2-4build1_all.deb 56484 e4769b6b47308a41b9cb074191cb7c7f6bd46ce6a8fc518ae1924cba2683945f135bc14d21765a169d88cf3da586f541fcff2386299d21336ef76b0fd21f804e
+deb pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.2-0ubuntu7_amd64.deb 67446 5c770750979dd377ee82787bbe1a8b9af5ecf15cc2a9f2ac3864be6991cbad794d48696267661ccece487d548f22cc845259d3a20abf580d0e8bc21b571d96ac
+deb pool/main/s/sqlite3/libsqlite3-0_3.45.1-1ubuntu2.12_amd64.deb 703124 27505bcf9b29018ee7443f5ae05e6185c83c80d65283387f175064c6b9b0946a1628fba1ae60d870828976aad6c05a8323f83b1ef11c7ba9b3c0330d54865488
+deb pool/main/s/strace/strace_6.8-0ubuntu2_amd64.deb 584172 69c689799b6076482b8a1821a93794a883c471b2b08c849d09ba4f5448478e16f0758c95218937e44de92427bb07e493578b7dacf5a7e44e9fdff83a29bda8b9
+deb pool/main/t/time/time_1.9-0.2build1_amd64.deb 45246 3980b5d915765b060e745a6d893be3aa8b31903f2ea7325963d0392f6a24a06c7fe48d965abc48fc73e7daae2dd3c315a8ae7b1946a94464cc069e78a85c76b8
+deb pool/main/t/tzdata/tzdata_2026f-0ubuntu0.24.04.1_all.deb 283204 cce3b6b504514ba9531687ced893bd3cdf8c051778867270cba38e54b7172e2d6dc0c122ca0cc108d1928d252b3a5975b074babacd3aeb9a8649402e3320e25c
+deb pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb 267426 485cd8524a677722ad8d7b0f2664feb211a1986d86c9677d2d02590f69e5f262696b81a3918ff3d3974d33bc2e2cffd12a7c1476e6d458517fffa83743d60b88
+deb pool/universe/g/gcc-13/libobjc-13-dev_13.3.0-6ubuntu2~24.04.1_amd64.deb 193650 895db259987c3d1b5ab559971d0c9aac83690d744b766ababadc1a2e2bd2c0ad0a66bc0f32a9783eeea326770a4d12d1796fe91f80dd6f4c8b95649ee56e81dd
+deb pool/universe/g/gcc-14/libobjc4_14.2.0-4ubuntu2~24.04.1_amd64.deb 47052 b50f95ed830a3d08361708c6d93ee17b2908683df38acb60a18844ce6a856f4e4b35e307ab20b40a9a27a6623b0f5475c94de728ae357474bbcee85f66b6dfd2
+deb pool/universe/l/llvm-defaults/clang_18.0-59~exp2_amd64.deb 5846 4f3e8b15084085038d4dab91bd8e67de25cd171f1eb76e85e2647fea4e7f2653f5cab9411a7276cacf13f14caa97fccec6ecf073f2e3c385b64d609068a68f73
+deb pool/universe/l/llvm-defaults/lld_18.0-59~exp2_amd64.deb 5494 122b8fe36c9e78101b7c8ed1a6eff2501847a330b8cce0f80e0f1106cc7167a47859d2fab40b3fbe2ccf8ea976fdcf5057c95689ac3b6205e2fb85871305e06b
+deb pool/universe/l/llvm-toolchain-18/clang-18_18.1.3-1ubuntu1_amd64.deb 80040 83d641058e81e741c47ca134b991bf823443aba54942424e05addb005ba67b28e0d20b8a0bb8544251fb764616ed9ddc1708b720bdfda8bf6ed84166452fdc16
+deb pool/universe/l/llvm-toolchain-18/libclang-common-18-dev_18.1.3-1ubuntu1_amd64.deb 735998 fe69e1072bdde29e08963fe2ff3f6662cc7cfa38da6499de77920594b394e92901f5eb4a08cf2dfb5f3a4b827588c1eb682b47ec6ecce270ec0f6c034cacbc36
+deb pool/universe/l/llvm-toolchain-18/lld-18_18.1.3-1ubuntu1_amd64.deb 1371582 a945792d1c2763eab3cb4029a36dc9936a445f772e69076191b900a4d8f265d8520871c601e152899e4f3e3bce83db5bbb7ca6d53fd36c9d0bc78ce232cc3e59
+deb pool/universe/l/llvm-toolchain-18/llvm-18-linker-tools_18.1.3-1ubuntu1_amd64.deb 1313500 f123ba33c348cd77ec22f0491e9fb3fd2efd68d1cf3d8cadbe5ff83422f829d7211b39d66df8f93a4855c142e60e50f7588bd4ce5b3873ac989a5ef230a6d1ec
