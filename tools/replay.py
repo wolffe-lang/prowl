@@ -254,6 +254,15 @@ def self_test():
         say(b8 is None and c8.get('card-only') == 1 and c8.get('agree') == 0 and c8.get('differ') == 0,
             'RP8 a case the head\'s rules make card-only is card-only, though the table says hosted (%s)'
             % ((b8 or c8),))
+        both = tmp / 'both-table.jsonl'
+        (tmp / 'rec-both').mkdir()
+        oracle.oracle([owners, batch], {'find': progs['plain']}, bins['plain'], tmp / 'rec-both', {}, {}, 'SELF',
+                      record=both)
+        c9, b9 = run([owners, batch], 'plain', tab=both)
+        reasons = c9.get('reasons') or {}
+        say(b9 is None and c9.get('card-only') == 2 and len(reasons) == 2 and sorted(reasons.values()) == [1, 1]
+            and any('account' in k for k in reasons) and any('batch' in k for k in reasons),
+            'RP9 card-only cases are counted by reason (%s)' % ((b9 or reasons),))
     finally:
         oracle.MKTREE.remove(tmp)
     print('REPLAY-SELF-TEST rows=%d failed=%d' % (rows, fails))
