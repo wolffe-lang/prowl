@@ -2,9 +2,9 @@
 # Shape: wolffe-lang/molt 81fa259f .github/workflows/ci.yml (scent bc3be25a's, itself aspen's); one behavioural
 # oracle. Pull requests are never filtered by path (ci/tiers-test.py's T14): the push that makes a branch shows
 # no changed files, so this workflow first runs at the first pull request. The oracle image is pinned
-# (prowl-oracle.toml names its findutils digests and C library), but no job builds it yet: the linux job builds and
-# tests on the runner, whose clang (unpinned) is named and held to the release tier's floor, until a later change
-# moves it into the image to compare with GNU findutils.
+# (prowl-oracle.toml names its findutils digests and C library), but no job builds it: the linux job builds and
+# tests on the runner, whose clang (unpinned) is named and held to the release tier's floor, and replays GNU's
+# results as a run of the image recorded them (tests/gnu-record.jsonl, tools/replay), with no image here.
 name: ci
 on:
   pull_request:
@@ -97,6 +97,8 @@ jobs:
         run: python3 -I tools/m1-cases-test.py
       - name: the harness's own rows (tools/oracle --self-test)
         run: python3 -I tools/oracle.py --self-test
+      - name: the replay's own rows (tools/replay --self-test, tools/record-table --self-test)
+        run: python3 -I tools/replay.py --self-test && python3 -I tools/record-table.py --self-test
   linux:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
@@ -124,6 +126,9 @@ jobs:
       - name: The tree builder's rows and the harness's own rows
         if: ${{ !cancelled() }}
         run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+      - name: GNU's recorded results replayed (tools/replay; the table from a run of the oracle image)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/replay.py --bin target/native
       - name: Retain the unit rows
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -147,6 +152,8 @@ jobs:
       - run: tools/check-test
       - run: python3 -I tools/check-programs
       - run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+      - name: GNU's recorded results replayed where Linux's result is macOS's bar (tools/replay)
+        run: python3 -I tools/replay.py --bin target/native
   tier:
     name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}

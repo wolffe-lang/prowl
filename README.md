@@ -61,6 +61,14 @@ either fixed or published by name in `tests/divergences.json`; a row that a miss
 kept in `tests/upstream-blocked.json` with GNU's outcome as its witness. `tools/mktree` builds the test trees
 from a seed, the same on every host.
 
+The hosted runners have no oracle image, so they replay GNU's results instead. A run of the image records, for
+each case, GNU's exit status and its two streams (`tools/oracle.py --record`; `tools/record-table.py` assembles
+`tests/gnu-record.jsonl`, naming the image and the commit). `tools/replay` runs prowl over the same cases and
+compares the status, and each stream as a set of lines. Directory order is each file system's own, so the order
+is the live oracle's to check, and the replay only counts it. A case whose result depends on the host the image
+ran on (file system order, mounts, accounts, the 10,000-deep chain) is marked as such in the table and is
+counted, never run, on a runner.
+
 ## Clean room
 
 prowl is written from POSIX.1-2024's `find` and `xargs`, the findutils manual and `--help`, and black-box runs

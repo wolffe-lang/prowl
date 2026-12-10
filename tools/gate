@@ -32,6 +32,8 @@ leaf py-check python3 -I tools/py-check
 leaf mktree-test python3 -I tools/mktree-test.py
 leaf m1-cases-test python3 -I tools/m1-cases-test.py
 leaf oracle-self-test python3 -I tools/oracle.py --self-test
+leaf replay-self-test python3 -I tools/replay.py --self-test
+leaf record-table-self-test python3 -I tools/record-table.py --self-test
 leaf toolchain-identity sh -c '. tools/lib-toolchain.sh && echo "toolchain: $("$WOLF" --version | head -n 1)"'
 leaf clang-identity tools/clang-identity
 leaf check-fmt tools/check-fmt
@@ -40,5 +42,6 @@ leaf check-test tools/check-test
 leaf check-programs python3 -I tools/check-programs
 leaf oracle-native tools/oracle --bin target/native
 leaf oracle-release tools/oracle --bin target/release
+leaf replay python3 -I tools/replay.py --bin target/native
 echo "GATE worst=$worst"
 exit "$worst"
