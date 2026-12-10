@@ -9,21 +9,14 @@
 //! (measured on Linux, the glob-* rows), a pattern that ends in an unescaped
 //! `\`, or reaches its end in the middle of a range inside a bracket (`[*-`),
 //! matches nothing; so does one naming an unknown class, or a class as a
-//! range's end (the class rows' first take measures these). `fold` compares
-//! ASCII letters without case, and a class then takes a letter whose other
-//! case it holds. Own code (the shape of pelt's pattern matcher; no other
-//! matcher's source read).
+//! range's end. A class starts no range: a `-` after it is a member. `fold`
+//! compares ASCII letters without case in a byte or a range, while a class
+//! takes the byte as it is (the glob-cls-* rows). Own code (the shape of
+//! pelt's pattern matcher; no other matcher's source read).
 
 fn lower(c: int) -> int {
     if c >= 65 && c <= 90 {
         return c + 32
-    }
-    c
-}
-
-fn upper(c: int) -> int {
-    if c >= 97 && c <= 122 {
-        return c - 32
     }
     c
 }
@@ -171,10 +164,8 @@ fn bracket_end(p: List[byte], i: int) -> int {
             return -2
         }
         if el[0] == 1 {
+            // a class starts no range: a `-` after it is the next member
             j = el[2]
-            if j + 1 < p.len && p[j] as int == 45 && p[j + 1] as int != 93 {
-                return -2
-            }
             continue
         }
         if el[0] == 2 {
@@ -233,8 +224,8 @@ fn in_bracket(p: List[byte], i: int, end: int, c: int, fold: bool) -> bool {
         first = false
         let el = element(p, j)
         if el[0] == 1 {
-            if class_has(el[1], c) ||
-                fold && (class_has(el[1], lower(c)) || class_has(el[1], upper(c))) {
+            // a class takes the byte as it is, with or without case
+            if class_has(el[1], c) {
                 hit = true
             }
             j = el[2]
