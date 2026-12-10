@@ -2,7 +2,8 @@
 //! GNU's order (`order`), the expression (`expr`) evaluated at each, pre-order
 //! or, under `-depth`, post-order, within `-mindepth` and `-maxdepth`; `-P` follows no link, `-H` the starting points'
 //! own, `-L` every link. Under `-xdev` a directory on another device than its
-//! starting point's is printed but not entered. A directory is read through
+//! starting point's is printed but not entered; under `-mount` an entry on
+//! another device is neither evaluated nor entered. A directory is read through
 //! a descriptor and every entry below a starting point is reached relative
 //! to its held directory, so no path length bounds the walk; at most
 //! `budget()` directories are held, the shallowest let go and opened again
@@ -698,6 +699,17 @@ fn is_open(w: Walker, dev: int, ino: int) -> bool {
     false
 }
 
+// The device of `name` in the held directory `dir` (of what it names when
+// `follow`), or -1 when the host gives none.
+fn dev_at(dir: int, name: str, follow: bool) -> int {
+    if follow {
+        let i = fs.stat_at(view(dir), name) else |_| { return -1 }
+        return i.dev
+    }
+    let i = fs.lstat_at(view(dir), name) else |_| { return -1 }
+    i.dev
+}
+
 // Under -L, the kind of what the link `name` in the held directory `dir`
 // (printed as `child`) names: its target's; 3 when it dangles (GNU prints a
 // dangling link as itself), and 3 after the diagnostic when the target is
@@ -1080,6 +1092,15 @@ fn walk_levels(mut w: Walker) {
             }
             if kind == 3 && w.follow == 2 && ns != "" {
                 kind = followed(mut w, copy w.path, here, copy ns)
+            }
+            if kind != -9 && w.e.mount && w.start_dev >= 0 && ns != "" {
+                // -mount: an entry on another device than its starting
+                // point's is neither evaluated nor entered (measured:
+                // xdev-mount); under -L a followed link's is its target's
+                let dv = dev_at(here, copy ns, w.follow == 2 && kind != 3)
+                if dv >= 0 && dv != w.start_dev {
+                    kind = -9
+                }
             }
             if kind == 1 {
                 let pushed = enter(mut w, name, top + 1)
