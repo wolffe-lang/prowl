@@ -11,7 +11,9 @@ every row of `tests/cases/`. `xargs` answers `--help` and `--version` and refuse
 ## find
 
 - **The walk.** Each starting point as given; `-P` (the default), `-H`, `-L` and `-follow`; pre-order, or
-  post-order under `-depth`; `-mindepth`, `-maxdepth`, `-xdev` and `-mount`. A directory is read through a
+  post-order under `-depth`; `-mindepth`, `-maxdepth`, `-xdev` and `-mount`. `-xdev` prints a mount point and does
+  not enter it; `-mount` leaves out every entry on another device than its starting point's, as POSIX.1-2024 has
+  it and GNU's 4.11.0 does. A directory is read through a
   descriptor, and every entry below a starting point is reached relative to its directory, so neither depth nor
   path length bounds the walk. At most eight directories are held open at once; a chain of 3,000 directories
   walks under a limit of 16 descriptors. Under `-L`, link cycles and directory cycles are reported as GNU reports
@@ -71,8 +73,10 @@ each case, GNU's exit status and its two streams (`tools/oracle.py --record`; `t
 `tests/gnu-record.jsonl`, naming the image and the commit). `tools/replay` runs prowl over the same cases and
 compares the status, and each stream as a set of lines. Directory order is each file system's own, so the order
 is the live oracle's to check, and the replay only counts it. A case whose result depends on the host the image
-ran on (file system order, mounts, accounts, the 10,000-deep chain) is marked as such in the table and is
-counted, never run, on a runner.
+ran on (file system order, mounts, accounts, the 10,000-deep chain, and a `-exec … {} +` batch line, whose paths
+come in directory order) is card-only: marked as such in the table or by the class rules at the head, and
+counted by reason, never run, on a runner. The harness gives every link it makes mode 0777, as Linux does, so
+the trees are the same on macOS.
 
 ## Clean room
 
