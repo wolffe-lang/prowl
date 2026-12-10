@@ -266,6 +266,10 @@ def build(root, entries):
                 os.chmod(leaf, mode, dir_fd=fd)
             elif kind == 'l':
                 os.symlink(extra, leaf, dir_fd=fd)
+                # a link's own mode is 0777 on Linux; macOS gives it the umask's unless told: tell it, so a test of
+                # a link's mode answers alike on both
+                if stat.S_IMODE(os.lstat(leaf, dir_fd=fd).st_mode) != 0o777:
+                    os.chmod(leaf, 0o777, dir_fd=fd, follow_symlinks=False)
             elif kind == 'p':
                 os.mkfifo(leaf, extra, dir_fd=fd)
                 os.chmod(leaf, extra, dir_fd=fd)
