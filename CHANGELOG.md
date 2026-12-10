@@ -8,3 +8,5 @@
 - The oracle image's package closure, locked from Ubuntu's signed indexes (77 packages), installed by apt from a
   local repository with no network. The inputs ladder asks the archive's pool first, treats a missing file as no
   failure, and asks a failing source last instead of dropping it.
+- The oracle pinned: GNU find's and xargs's digests and the C library's own first line, measured from two builds of
+  the image with no network and no layer cache, which agree.
