@@ -33,9 +33,13 @@ librarian and the snapshot:
 - inputs-wrong-bytes-refused: bytes that are not the lock's are refused by name and the
   next source is asked.
 - inputs-sources-named: sources.txt names the URL that gave each file.
+- inputs-kept-copy-holds-no-package: the kept copy (a `source` line) is asked for the
+  base tarball and GNU's files, first, and never for a package: the packages have three
+  sources of their own and their digests come from signed indexes.
 - inputs-warm-asks-nothing: a second run finds every file and asks no source.
 - inputs-failure-named: a file no source gives ends the run with exit 75 and
-  `FETCH-FAILURE oracle-inputs: FILE: SOURCES ASKED`.
+  `FETCH-FAILURE oracle-inputs: FILE: SOURCES ASKED` (for a package: archive, librarian,
+  snapshot).
 
 Prints PASS or FAIL per row, then FETCH-RETRY-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -313,6 +317,20 @@ def row_sources_named(work):
     return why or ('sources.txt: ' + ', '.join(wrong) if wrong else '')
 
 
+def row_kept_copy(work):
+    L = ladder()
+    why = ladder_ok()
+    h = L['hits']
+    asked = [x for x in h if x.startswith('/kept/') and x.endswith('.deb')]
+    if not why and asked:
+        why = 'the kept copy was asked for %d package(s), e.g. %s' % (len(asked), asked[0])
+    if not why and not ('/kept/base.tar.gz' in h and h.index('/kept/base.tar.gz') < h.index('/up/base.tar.gz')):
+        why = 'the kept copy was not asked for the base before its upstream URL'
+    if not why and '/kept/f.tar.xz' not in h:
+        why = 'the kept copy was not asked for GNU\'s tarball'
+    return why
+
+
 def row_warm(work):
     L = ladder()
     if L['warm_rc'] != 0 or L['warm_asked']:
@@ -322,7 +340,7 @@ def row_warm(work):
 
 def row_failure_named(work):
     L = ladder()
-    if L['fail_rc'] != 75 or 'FETCH-FAILURE oracle-inputs: d9.deb: kept, archive, librarian, snapshot' not in L['fail_log']:
+    if L['fail_rc'] != 75 or 'FETCH-FAILURE oracle-inputs: d9.deb: archive, librarian, snapshot\n' not in L['fail_log']:
         return 'exit %d: %s' % (L['fail_rc'], L['fail_log'].strip()[-200:])
     return ''
 
@@ -332,7 +350,8 @@ def main():
             ('fetch-argv-pinned-flags', row_argv), ('fetch-toolchain-uses-the-ladder', row_uses),
             ('inputs-pool-first', row_pool_first), ('inputs-404-is-no-failure', row_404),
             ('inputs-asked-last-still-asked', row_asked_last), ('inputs-wrong-bytes-refused', row_wrong_bytes),
-            ('inputs-sources-named', row_sources_named), ('inputs-warm-asks-nothing', row_warm),
+            ('inputs-sources-named', row_sources_named), ('inputs-kept-copy-holds-no-package', row_kept_copy),
+            ('inputs-warm-asks-nothing', row_warm),
             ('inputs-failure-named', row_failure_named)]
     failed = 0
     for name, row in rows:
