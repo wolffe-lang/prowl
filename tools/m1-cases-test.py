@@ -2,7 +2,7 @@
 """tools/m1-cases' own rows. python3 only; reads the committed case files and generates into a scratch directory.
 
   MC1 each generated slice holds the contract's count: walk 96, glob 1,463, perm 192, expr 1,000, exec 60,
-      pred 810 (3,621 in all)
+      pred 810, class 89 (3,710 in all)
   MC2 two generations give the same bytes, and the committed tests/cases/gen-*.jsonl are those bytes
       (`tools/m1-cases --check` exits 0, and 1 naming the slice when a committed file differs)
   MC3 every generated case loads as the harness loads a case, names a tree mktree can make, and no two case names
@@ -26,7 +26,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOL = ROOT / 'tools' / 'm1-cases'
 CASES = ROOT / 'tests' / 'cases'
-WANT = {'walk': 96, 'glob': 1463, 'perm': 192, 'expr': 1000, 'exec': 60, 'pred': 810}
+WANT = {'walk': 96, 'glob': 1463, 'perm': 192, 'expr': 1000, 'exec': 60, 'pred': 810, 'class': 89}
 rows = fails = 0
 
 
