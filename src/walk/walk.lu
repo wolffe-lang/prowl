@@ -244,6 +244,26 @@ fn diag(mut w: Walker, path: List[byte], why: str) {
     w.status = 1
 }
 
+// The host C library's words for the last failed file system call, as GNU
+// prints them (its strerror); `fallback` when the host gave none. Read it
+// before anything else touches the file system.
+fn host_why(fallback: str) -> str {
+    let t = os_error_text(os_error())
+    if t == "" {
+        return fallback
+    }
+    t
+}
+
+// A directory cycle under -L, in GNU's words (measured: loop-L): its own
+// shape, not "'path': why".
+fn loop_found(mut w: Walker, path: List[byte]) {
+    flush(mut w)
+    let lp = quote.quote(path)
+    eprint("find: File system loop detected; the following directory is part of the cycle: {lp}")
+    w.status = 1
+}
+
 // The name `-name` sees: the last component, trailing slashes dropped ("/"
 // stays "/").
 fn base_name(path: List[byte]) -> List[byte] {
@@ -521,7 +541,47 @@ fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[in
     out
 }
 
-// Under -L, whether the directory held in `d` is one of the open ones.
+// Under -L, whether the directory with this device and inode is one of the
+// open ones: the starting point's chain down to the directory being read.
+fn is_open(w: Walker, dev: int, ino: int) -> bool {
+    var i = 0
+    while i < w.anc_dev.len {
+        if w.anc_dev[i] == dev && w.anc_ino[i] == ino {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}
+
+// Under -L, the kind of what the link `cs` (printed as `child`) names: its
+// target's; 3 when it dangles (GNU prints a dangling link as itself); -9
+// after a diagnostic, the entry then neither printed nor entered: a link
+// cycle, a directory that is one of the open ones (measured: loop-L, also
+// past -maxdepth in loop-HL-order), or another refusal (a stated guess:
+// only a missing target falls back to the link; loop-L-link-locked).
+fn followed(mut w: Walker, child: List[byte], cs: str) -> int {
+    let i = fs.stat(cs) else |e| match e {
+        not_found => { return 3 },
+        denied => {
+            diag(mut w, copy child, "Permission denied")
+            return -9
+        },
+        io => {
+            let why = host_why("Input/output error")
+            diag(mut w, copy child, why)
+            return -9
+        },
+    }
+    if i.kind == 1 && is_open(w, i.dev, i.ino) {
+        loop_found(mut w, copy child)
+        return -9
+    }
+    i.kind
+}
+
+// Under -L, whether the directory held in `d` is one of the open ones; if
+// not, it joins them.
 fn is_loop(mut w: Walker, mut d: fs.File) -> bool {
     let rec = fs.fstat_record(mut d) else |_| { return false }
     var i = 0
@@ -599,14 +659,11 @@ fn children(mut w: Walker, mut d: fs.File, path: List[byte], depth: int) {
             kind = kind_of(cs, false)
         }
         if kind == 3 && w.follow == 2 && cs != "" {
-            let t = kind_of(cs, true)
-            if t >= 0 {
-                kind = t
-            }
+            kind = followed(mut w, copy child, cs)
         }
         if kind == 1 {
             node(mut w, d, name, child, w.follow == 2, depth + 1)
-        } else {
+        } else if kind != -9 {
             visit(mut w, child, kind, depth + 1)
         }
     }
@@ -701,13 +758,7 @@ fn node(
         if !same_device(mut w, mut c, depth) {
             // -xdev: a directory on another file system is printed, not entered
         } else if w.follow == 2 && is_loop(mut w, mut c) {
-            // GNU's words (measured: loop-L): its own shape, not "'path': why"
-            flush(mut w)
-            let lp = quote.quote(copy path)
-            eprint(
-                "find: File system loop detected; the following directory is part of the cycle: {lp}",
-            )
-            w.status = 1
+            loop_found(mut w, copy path)
         } else {
             children(mut w, mut c, copy path, depth)
             leave(mut w)
@@ -744,7 +795,10 @@ pub fn start(mut w: Walker, path: List[byte]) {
         return
     }
     if kind == -3 {
-        diag(mut w, path, "Input/output error")
+        // a link cycle as a start under -H or -L is the host's ELOOP, in its
+        // words (measured: loop-H-l1)
+        let why = host_why("Input/output error")
+        diag(mut w, path, why)
         return
     }
     if kind != 1 {
