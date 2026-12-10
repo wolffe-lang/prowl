@@ -204,8 +204,8 @@ try:
     ctx = tree / 'target' / 'oracle-context'
     sums = (ctx / 'repo.sums').read_text() if (ctx / 'repo.sums').is_file() else ''
     context_ok = ((ctx / 'repo' / 'Packages').is_file() and (ctx / 'repo' / 'Packages').read_text() == packages
-                  and all((ctx / 'repo' / 'pool/main/x/%s/%s.deb' % (d, d)).read_bytes() == files[d + '.deb'] for d in ('d1', 'd2')
-                          if (ctx / 'repo' / 'pool/main/x/%s/%s.deb' % (d, d)).is_file())
+                  and all((ctx / 'repo' / ('pool/main/x/%s/%s.deb' % (d, d))).is_file()
+                          and (ctx / 'repo' / ('pool/main/x/%s/%s.deb' % (d, d))).read_bytes() == files[d + '.deb'] for d in ('d1', 'd2'))
                   and sorted(sums.splitlines()) == sorted('%s  pool/main/x/%s/%s.deb' % (hashlib.sha512(files[d + '.deb']).hexdigest(), d, d)
                                                           for d in ('d1', 'd2')))
     say(r.returncode == 0 and len(built) == 1 and built[0].startswith('build --network none --build-arg FINDUTILS_SHA256=%s'
