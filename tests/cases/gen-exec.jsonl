@@ -1,0 +1,60 @@
+{"name": "exec-g-01", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-02", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-03", "prog": "find", "argv": [".", "-exec", "echo", "x{}y", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-04", "prog": "find", "argv": [".", "-exec", "echo", "{}", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-05", "prog": "find", "argv": [".", "-exec", "echo", "a", "{}", "b", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-06", "prog": "find", "argv": [".", "-exec", "echo", "{}x", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-07", "prog": "find", "argv": [".", "-type", "f", "-exec", "echo", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-08", "prog": "find", "argv": [".", "-print", "-exec", "echo", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-09", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-10", "prog": "find", "argv": [".", "-exec", "false", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-11", "prog": "find", "argv": [".", "-exec", "false", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-12", "prog": "find", "argv": [".", "-exec", "sh", "-c", "exit 3", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-13", "prog": "find", "argv": [".", "-exec", "sh", "-c", "echo \"$#\"", "sh", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-14", "prog": "find", "argv": [".", "-exec", "printf", "%s\\n", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-15", "prog": "find", "argv": [".", "-exec", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-16", "prog": "find", "argv": [".", "-exec", "echo", "{}"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-17", "prog": "find", "argv": [".", "-exec", "no-such-command-here", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-18", "prog": "find", "argv": [".", "!", "-exec", "false", ";", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-19", "prog": "find", "argv": [".", "-exec", "true", ";", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-20", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+", "-exec", "echo", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-21", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-22", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-23", "prog": "find", "argv": [".", "-exec", "echo", "x{}y", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-24", "prog": "find", "argv": [".", "-exec", "echo", "{}", "{}", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-25", "prog": "find", "argv": [".", "-exec", "echo", "a", "{}", "b", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-26", "prog": "find", "argv": [".", "-exec", "echo", "{}x", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-27", "prog": "find", "argv": [".", "-type", "f", "-exec", "echo", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-28", "prog": "find", "argv": [".", "-print", "-exec", "echo", "{}", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-29", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-30", "prog": "find", "argv": [".", "-exec", "false", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-31", "prog": "find", "argv": [".", "-exec", "false", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-32", "prog": "find", "argv": [".", "-exec", "sh", "-c", "exit 3", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-33", "prog": "find", "argv": [".", "-exec", "sh", "-c", "echo \"$#\"", "sh", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-34", "prog": "find", "argv": [".", "-exec", "printf", "%s\\n", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-35", "prog": "find", "argv": [".", "-exec", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-36", "prog": "find", "argv": [".", "-exec", "echo", "{}"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-37", "prog": "find", "argv": [".", "-exec", "no-such-command-here", ";"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-38", "prog": "find", "argv": [".", "!", "-exec", "false", ";", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-39", "prog": "find", "argv": [".", "-exec", "true", ";", "-o", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-40", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+", "-exec", "echo", "{}", "+"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "exec-g-41", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-42", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-43", "prog": "find", "argv": [".", "-exec", "echo", "x{}y", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-44", "prog": "find", "argv": [".", "-exec", "echo", "{}", "{}", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-45", "prog": "find", "argv": [".", "-exec", "echo", "a", "{}", "b", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-46", "prog": "find", "argv": [".", "-exec", "echo", "{}x", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-47", "prog": "find", "argv": [".", "-type", "f", "-exec", "echo", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-48", "prog": "find", "argv": [".", "-print", "-exec", "echo", "{}", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-49", "prog": "find", "argv": [".", "-exec", "echo", "{}", ";", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-50", "prog": "find", "argv": [".", "-exec", "false", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-51", "prog": "find", "argv": [".", "-exec", "false", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-52", "prog": "find", "argv": [".", "-exec", "sh", "-c", "exit 3", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-53", "prog": "find", "argv": [".", "-exec", "sh", "-c", "echo \"$#\"", "sh", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-54", "prog": "find", "argv": [".", "-exec", "printf", "%s\\n", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-55", "prog": "find", "argv": [".", "-exec", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-56", "prog": "find", "argv": [".", "-exec", "echo", "{}"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-57", "prog": "find", "argv": [".", "-exec", "no-such-command-here", ";"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-58", "prog": "find", "argv": [".", "!", "-exec", "false", ";", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-59", "prog": "find", "argv": [".", "-exec", "true", ";", "-o", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "exec-g-60", "prog": "find", "argv": [".", "-exec", "echo", "{}", "+", "-exec", "echo", "{}", "+"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}

@@ -1,0 +1,810 @@
+{"name": "pred-001", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-002", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-003", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-004", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-005", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-006", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-007", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-008", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-009", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-010", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-011", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-012", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-013", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-014", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-015", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-016", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-017", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-018", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-019", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-020", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-021", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-022", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-023", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-024", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-025", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-026", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-027", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-028", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-029", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-030", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-031", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-032", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-033", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-034", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-035", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-036", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-037", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-038", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-039", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-040", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-041", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-042", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-043", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-044", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-045", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-046", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-047", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-048", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-049", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-050", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-051", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-052", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-053", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-054", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-055", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-056", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-057", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-058", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-059", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-060", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-061", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-062", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-063", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-064", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-065", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-066", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-067", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-068", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-069", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-070", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-071", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-072", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-073", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-074", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-075", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-076", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-077", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-078", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-079", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-080", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-081", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-082", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-083", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-084", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-085", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-086", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-087", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-088", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-089", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-090", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-091", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-092", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-093", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-094", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-095", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-096", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-097", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-098", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-099", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-100", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-101", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-102", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-103", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-104", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-105", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-106", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-107", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-108", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-109", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-110", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-111", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-112", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-113", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-114", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-115", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-116", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-117", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-118", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-119", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-120", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-121", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-122", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-123", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-124", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-125", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-126", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-127", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-128", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-129", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-130", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-131", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-132", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-133", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-134", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-135", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-136", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-137", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-138", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-139", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-140", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-141", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-142", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-143", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-144", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-145", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-146", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-147", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-148", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-149", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-150", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-151", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-152", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-153", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-154", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-155", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-156", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-157", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-158", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-159", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-160", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-161", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-162", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-163", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-164", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-165", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-166", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-167", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-168", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-169", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-170", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-171", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-172", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-173", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-174", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-175", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-176", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-177", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-178", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-179", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-180", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-181", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-182", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-183", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-184", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-185", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-186", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-187", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-188", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-189", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-190", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-191", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-192", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-193", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-194", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-195", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-196", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-197", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-198", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-199", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-200", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-201", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-202", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-203", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-204", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-205", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-206", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-207", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-208", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-209", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-210", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-211", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-212", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-213", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-214", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-215", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-216", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-217", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-218", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-219", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-220", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-221", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-222", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-223", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-224", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-225", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-226", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-227", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-228", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-229", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-230", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-231", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-232", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-233", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-234", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-235", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-236", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-237", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-238", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-239", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-240", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-241", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-242", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-243", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-244", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-245", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-246", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-247", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-248", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-249", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-250", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-251", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-252", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-253", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-254", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-255", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-256", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-257", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-258", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-259", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-260", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-261", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-262", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-263", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-264", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-265", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-266", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-267", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-268", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-269", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-270", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "pred-271", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-272", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-273", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-274", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-275", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-276", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-277", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-278", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-279", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-280", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-281", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-282", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-283", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-284", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-285", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-286", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-287", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-288", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-289", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-290", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-291", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-292", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-293", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-294", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-295", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-296", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-297", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-298", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-299", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-300", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-301", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-302", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-303", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-304", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-305", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-306", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-307", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-308", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-309", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-310", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-311", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-312", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-313", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-314", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-315", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-316", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-317", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-318", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-319", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-320", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-321", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-322", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-323", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-324", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-325", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-326", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-327", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-328", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-329", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-330", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-331", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-332", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-333", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-334", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-335", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-336", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-337", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-338", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-339", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-340", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-341", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-342", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-343", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-344", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-345", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-346", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-347", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-348", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-349", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-350", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-351", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-352", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-353", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-354", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-355", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-356", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-357", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-358", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-359", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-360", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-361", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-362", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-363", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-364", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-365", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-366", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-367", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-368", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-369", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-370", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-371", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-372", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-373", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-374", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-375", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-376", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-377", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-378", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-379", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-380", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-381", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-382", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-383", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-384", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-385", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-386", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-387", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-388", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-389", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-390", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-391", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-392", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-393", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-394", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-395", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-396", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-397", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-398", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-399", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-400", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-401", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-402", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-403", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-404", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-405", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-406", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-407", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-408", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-409", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-410", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-411", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-412", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-413", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-414", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-415", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-416", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-417", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-418", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-419", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-420", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-421", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-422", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-423", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-424", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-425", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-426", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-427", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-428", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-429", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-430", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-431", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-432", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-433", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-434", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-435", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-436", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-437", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-438", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-439", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-440", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-441", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-442", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-443", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-444", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-445", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-446", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-447", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-448", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-449", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-450", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-451", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-452", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-453", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-454", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-455", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-456", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-457", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-458", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-459", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-460", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-461", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-462", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-463", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-464", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-465", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-466", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-467", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-468", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-469", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-470", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-471", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-472", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-473", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-474", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-475", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-476", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-477", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-478", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-479", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-480", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-481", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-482", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-483", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-484", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-485", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-486", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-487", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-488", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-489", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-490", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-491", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-492", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-493", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-494", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-495", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-496", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-497", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-498", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-499", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-500", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-501", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-502", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-503", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-504", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-505", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-506", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-507", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-508", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-509", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-510", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-511", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-512", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-513", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-514", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-515", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-516", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-517", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-518", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-519", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-520", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-521", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-522", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-523", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-524", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-525", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-526", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-527", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-528", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-529", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-530", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-531", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-532", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-533", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-534", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-535", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-536", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-537", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-538", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-539", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-540", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-541", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-542", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-543", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-544", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-545", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-546", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-547", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-548", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-549", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-550", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-551", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-552", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-553", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-554", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-555", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-556", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-557", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-558", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-559", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-560", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-561", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-562", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-563", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-564", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-565", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-566", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-567", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-568", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-569", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-570", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-571", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-572", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-573", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-574", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-575", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-576", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-577", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-578", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-579", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-580", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-581", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-582", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-583", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-584", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-585", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-586", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-587", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-588", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-589", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-590", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-591", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-592", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-593", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-594", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-595", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-596", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-597", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-598", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-599", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-600", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-601", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-602", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-603", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-604", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-605", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-606", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-607", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-608", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-609", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-610", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-611", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-612", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-613", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-614", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-615", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-616", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-617", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-618", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-619", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-620", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-621", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-622", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-623", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-624", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-625", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-626", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-627", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-628", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-629", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-630", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-631", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-632", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-633", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-634", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-635", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-636", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-637", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-638", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-639", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-640", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-641", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-642", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-643", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-644", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-645", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-646", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-647", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-648", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-649", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-650", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-651", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-652", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-653", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-654", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-655", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-656", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-657", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-658", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-659", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-660", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-661", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-662", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-663", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-664", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-665", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-666", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-667", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-668", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-669", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-670", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-671", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-672", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-673", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-674", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-675", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "pred-676", "prog": "find", "argv": ["-P", ".", "-name", "a"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-677", "prog": "find", "argv": ["-P", ".", "-name", "*.txt"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-678", "prog": "find", "argv": ["-P", ".", "-name", ".*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-679", "prog": "find", "argv": ["-P", ".", "-iname", "A*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-680", "prog": "find", "argv": ["-P", ".", "-iname", "*.TXT"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-681", "prog": "find", "argv": ["-P", ".", "-path", "*sub*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-682", "prog": "find", "argv": ["-P", ".", "-path", "./sub"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-683", "prog": "find", "argv": ["-P", ".", "-ipath", "*SUB*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-684", "prog": "find", "argv": ["-P", ".", "-wholename", "*/d*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-685", "prog": "find", "argv": ["-P", ".", "-type", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-686", "prog": "find", "argv": ["-P", ".", "-type", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-687", "prog": "find", "argv": ["-P", ".", "-type", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-688", "prog": "find", "argv": ["-P", ".", "-type", "p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-689", "prog": "find", "argv": ["-P", ".", "-type", "b"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-690", "prog": "find", "argv": ["-P", ".", "-type", "c"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-691", "prog": "find", "argv": ["-P", ".", "-type", "s"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-692", "prog": "find", "argv": ["-P", ".", "-type", "f,d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-693", "prog": "find", "argv": ["-P", ".", "-type", "l,p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-694", "prog": "find", "argv": ["-P", ".", "-xtype", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-695", "prog": "find", "argv": ["-P", ".", "-xtype", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-696", "prog": "find", "argv": ["-P", ".", "-xtype", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-697", "prog": "find", "argv": ["-P", ".", "-mindepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-698", "prog": "find", "argv": ["-P", ".", "-mindepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-699", "prog": "find", "argv": ["-P", ".", "-maxdepth", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-700", "prog": "find", "argv": ["-P", ".", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-701", "prog": "find", "argv": ["-P", ".", "-maxdepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-702", "prog": "find", "argv": ["-P", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-703", "prog": "find", "argv": ["-P", ".", "-perm", "644"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-704", "prog": "find", "argv": ["-P", ".", "-perm", "-u+x"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-705", "prog": "find", "argv": ["-P", ".", "-perm", "/o+w"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-706", "prog": "find", "argv": ["-P", ".", "-perm", "-4000"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-707", "prog": "find", "argv": ["-P", ".", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-708", "prog": "find", "argv": ["-P", ".", "-group", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-709", "prog": "find", "argv": ["-P", ".", "!", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-710", "prog": "find", "argv": ["-P", ".", "-executable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-711", "prog": "find", "argv": ["-P", ".", "-readable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-712", "prog": "find", "argv": ["-P", ".", "-writable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-713", "prog": "find", "argv": ["-P", ".", "-xdev"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-714", "prog": "find", "argv": ["-P", ".", "-mount"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-715", "prog": "find", "argv": ["-P", ".", "-true"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-716", "prog": "find", "argv": ["-P", ".", "-false"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-717", "prog": "find", "argv": ["-P", ".", "-prune"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-718", "prog": "find", "argv": ["-P", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-719", "prog": "find", "argv": ["-P", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-720", "prog": "find", "argv": ["-P", ".", "-print0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-721", "prog": "find", "argv": ["-H", ".", "-name", "a"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-722", "prog": "find", "argv": ["-H", ".", "-name", "*.txt"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-723", "prog": "find", "argv": ["-H", ".", "-name", ".*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-724", "prog": "find", "argv": ["-H", ".", "-iname", "A*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-725", "prog": "find", "argv": ["-H", ".", "-iname", "*.TXT"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-726", "prog": "find", "argv": ["-H", ".", "-path", "*sub*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-727", "prog": "find", "argv": ["-H", ".", "-path", "./sub"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-728", "prog": "find", "argv": ["-H", ".", "-ipath", "*SUB*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-729", "prog": "find", "argv": ["-H", ".", "-wholename", "*/d*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-730", "prog": "find", "argv": ["-H", ".", "-type", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-731", "prog": "find", "argv": ["-H", ".", "-type", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-732", "prog": "find", "argv": ["-H", ".", "-type", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-733", "prog": "find", "argv": ["-H", ".", "-type", "p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-734", "prog": "find", "argv": ["-H", ".", "-type", "b"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-735", "prog": "find", "argv": ["-H", ".", "-type", "c"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-736", "prog": "find", "argv": ["-H", ".", "-type", "s"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-737", "prog": "find", "argv": ["-H", ".", "-type", "f,d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-738", "prog": "find", "argv": ["-H", ".", "-type", "l,p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-739", "prog": "find", "argv": ["-H", ".", "-xtype", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-740", "prog": "find", "argv": ["-H", ".", "-xtype", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-741", "prog": "find", "argv": ["-H", ".", "-xtype", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-742", "prog": "find", "argv": ["-H", ".", "-mindepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-743", "prog": "find", "argv": ["-H", ".", "-mindepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-744", "prog": "find", "argv": ["-H", ".", "-maxdepth", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-745", "prog": "find", "argv": ["-H", ".", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-746", "prog": "find", "argv": ["-H", ".", "-maxdepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-747", "prog": "find", "argv": ["-H", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-748", "prog": "find", "argv": ["-H", ".", "-perm", "644"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-749", "prog": "find", "argv": ["-H", ".", "-perm", "-u+x"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-750", "prog": "find", "argv": ["-H", ".", "-perm", "/o+w"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-751", "prog": "find", "argv": ["-H", ".", "-perm", "-4000"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-752", "prog": "find", "argv": ["-H", ".", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-753", "prog": "find", "argv": ["-H", ".", "-group", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-754", "prog": "find", "argv": ["-H", ".", "!", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-755", "prog": "find", "argv": ["-H", ".", "-executable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-756", "prog": "find", "argv": ["-H", ".", "-readable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-757", "prog": "find", "argv": ["-H", ".", "-writable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-758", "prog": "find", "argv": ["-H", ".", "-xdev"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-759", "prog": "find", "argv": ["-H", ".", "-mount"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-760", "prog": "find", "argv": ["-H", ".", "-true"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-761", "prog": "find", "argv": ["-H", ".", "-false"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-762", "prog": "find", "argv": ["-H", ".", "-prune"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-763", "prog": "find", "argv": ["-H", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-764", "prog": "find", "argv": ["-H", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-765", "prog": "find", "argv": ["-H", ".", "-print0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-766", "prog": "find", "argv": ["-L", ".", "-name", "a"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-767", "prog": "find", "argv": ["-L", ".", "-name", "*.txt"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-768", "prog": "find", "argv": ["-L", ".", "-name", ".*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-769", "prog": "find", "argv": ["-L", ".", "-iname", "A*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-770", "prog": "find", "argv": ["-L", ".", "-iname", "*.TXT"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-771", "prog": "find", "argv": ["-L", ".", "-path", "*sub*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-772", "prog": "find", "argv": ["-L", ".", "-path", "./sub"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-773", "prog": "find", "argv": ["-L", ".", "-ipath", "*SUB*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-774", "prog": "find", "argv": ["-L", ".", "-wholename", "*/d*"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-775", "prog": "find", "argv": ["-L", ".", "-type", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-776", "prog": "find", "argv": ["-L", ".", "-type", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-777", "prog": "find", "argv": ["-L", ".", "-type", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-778", "prog": "find", "argv": ["-L", ".", "-type", "p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-779", "prog": "find", "argv": ["-L", ".", "-type", "b"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-780", "prog": "find", "argv": ["-L", ".", "-type", "c"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-781", "prog": "find", "argv": ["-L", ".", "-type", "s"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-782", "prog": "find", "argv": ["-L", ".", "-type", "f,d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-783", "prog": "find", "argv": ["-L", ".", "-type", "l,p"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-784", "prog": "find", "argv": ["-L", ".", "-xtype", "f"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-785", "prog": "find", "argv": ["-L", ".", "-xtype", "d"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-786", "prog": "find", "argv": ["-L", ".", "-xtype", "l"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-787", "prog": "find", "argv": ["-L", ".", "-mindepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-788", "prog": "find", "argv": ["-L", ".", "-mindepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-789", "prog": "find", "argv": ["-L", ".", "-maxdepth", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-790", "prog": "find", "argv": ["-L", ".", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-791", "prog": "find", "argv": ["-L", ".", "-maxdepth", "2"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-792", "prog": "find", "argv": ["-L", ".", "-mindepth", "1", "-maxdepth", "1"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-793", "prog": "find", "argv": ["-L", ".", "-perm", "644"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-794", "prog": "find", "argv": ["-L", ".", "-perm", "-u+x"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-795", "prog": "find", "argv": ["-L", ".", "-perm", "/o+w"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-796", "prog": "find", "argv": ["-L", ".", "-perm", "-4000"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-797", "prog": "find", "argv": ["-L", ".", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-798", "prog": "find", "argv": ["-L", ".", "-group", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-799", "prog": "find", "argv": ["-L", ".", "!", "-user", "0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-800", "prog": "find", "argv": ["-L", ".", "-executable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-801", "prog": "find", "argv": ["-L", ".", "-readable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-802", "prog": "find", "argv": ["-L", ".", "-writable"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-803", "prog": "find", "argv": ["-L", ".", "-xdev"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-804", "prog": "find", "argv": ["-L", ".", "-mount"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-805", "prog": "find", "argv": ["-L", ".", "-true"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-806", "prog": "find", "argv": ["-L", ".", "-false"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-807", "prog": "find", "argv": ["-L", ".", "-prune"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-808", "prog": "find", "argv": ["-L", ".", "-type", "d", "-prune", "-o", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-809", "prog": "find", "argv": ["-L", ".", "-name", "sub", "-prune", "-o", "-type", "f", "-print"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}
+{"name": "pred-810", "prog": "find", "argv": ["-L", ".", "-print0"], "tree": {"gen": "large", "seed": 7, "set": ["dirs=12", "files=60", "links=4"], "at": "t"}, "cwd": "t"}

@@ -1,0 +1,96 @@
+{"name": "walk-g-01", "prog": "find", "argv": [], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-02", "prog": "find", "argv": ["-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-03", "prog": "find", "argv": ["."], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-04", "prog": "find", "argv": [".", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-05", "prog": "find", "argv": ["./"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-06", "prog": "find", "argv": ["./", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-07", "prog": "find", "argv": [".//"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-08", "prog": "find", "argv": [".//", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-09", "prog": "find", "argv": ["sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-10", "prog": "find", "argv": ["sub", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-11", "prog": "find", "argv": ["sub/"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-12", "prog": "find", "argv": ["sub/", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-13", "prog": "find", "argv": ["./sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-14", "prog": "find", "argv": ["./sub", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-15", "prog": "find", "argv": ["missing"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-16", "prog": "find", "argv": ["missing", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-17", "prog": "find", "argv": [""], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-18", "prog": "find", "argv": ["", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-19", "prog": "find", "argv": ["a"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-20", "prog": "find", "argv": ["a", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-21", "prog": "find", "argv": ["link"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-22", "prog": "find", "argv": ["link", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-23", "prog": "find", "argv": ["dirlink"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-24", "prog": "find", "argv": ["dirlink", "-depth"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-25", "prog": "find", "argv": [], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-26", "prog": "find", "argv": ["-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-27", "prog": "find", "argv": ["."], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-28", "prog": "find", "argv": [".", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-29", "prog": "find", "argv": ["./"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-30", "prog": "find", "argv": ["./", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-31", "prog": "find", "argv": [".//"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-32", "prog": "find", "argv": [".//", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-33", "prog": "find", "argv": ["sub"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-34", "prog": "find", "argv": ["sub", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-35", "prog": "find", "argv": ["sub/"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-36", "prog": "find", "argv": ["sub/", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-37", "prog": "find", "argv": ["./sub"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-38", "prog": "find", "argv": ["./sub", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-39", "prog": "find", "argv": ["missing"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-40", "prog": "find", "argv": ["missing", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-41", "prog": "find", "argv": [""], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-42", "prog": "find", "argv": ["", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-43", "prog": "find", "argv": ["a"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-44", "prog": "find", "argv": ["a", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-45", "prog": "find", "argv": ["link"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-46", "prog": "find", "argv": ["link", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-47", "prog": "find", "argv": ["dirlink"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-48", "prog": "find", "argv": ["dirlink", "-depth"], "tree": {"gen": "breadth", "seed": 7, "set": ["dirs=3", "files=5"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-49", "prog": "find", "argv": [], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-50", "prog": "find", "argv": ["-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-51", "prog": "find", "argv": ["."], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-52", "prog": "find", "argv": [".", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-53", "prog": "find", "argv": ["./"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-54", "prog": "find", "argv": ["./", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-55", "prog": "find", "argv": [".//"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-56", "prog": "find", "argv": [".//", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-57", "prog": "find", "argv": ["sub"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-58", "prog": "find", "argv": ["sub", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-59", "prog": "find", "argv": ["sub/"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-60", "prog": "find", "argv": ["sub/", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-61", "prog": "find", "argv": ["./sub"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-62", "prog": "find", "argv": ["./sub", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-63", "prog": "find", "argv": ["missing"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-64", "prog": "find", "argv": ["missing", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-65", "prog": "find", "argv": [""], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-66", "prog": "find", "argv": ["", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-67", "prog": "find", "argv": ["a"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-68", "prog": "find", "argv": ["a", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-69", "prog": "find", "argv": ["link"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-70", "prog": "find", "argv": ["link", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-71", "prog": "find", "argv": ["dirlink"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-72", "prog": "find", "argv": ["dirlink", "-depth"], "tree": {"gen": "chain", "seed": 7, "set": ["depth=4"], "at": "t"}, "cwd": "t"}
+{"name": "walk-g-73", "prog": "find", "argv": [], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-74", "prog": "find", "argv": ["-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-75", "prog": "find", "argv": ["."], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-76", "prog": "find", "argv": [".", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-77", "prog": "find", "argv": ["./"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-78", "prog": "find", "argv": ["./", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-79", "prog": "find", "argv": [".//"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-80", "prog": "find", "argv": [".//", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-81", "prog": "find", "argv": ["sub"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-82", "prog": "find", "argv": ["sub", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-83", "prog": "find", "argv": ["sub/"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-84", "prog": "find", "argv": ["sub/", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-85", "prog": "find", "argv": ["./sub"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-86", "prog": "find", "argv": ["./sub", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-87", "prog": "find", "argv": ["missing"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-88", "prog": "find", "argv": ["missing", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-89", "prog": "find", "argv": [""], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-90", "prog": "find", "argv": ["", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-91", "prog": "find", "argv": ["a"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-92", "prog": "find", "argv": ["a", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-93", "prog": "find", "argv": ["link"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-94", "prog": "find", "argv": ["link", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-95", "prog": "find", "argv": ["dirlink"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}
+{"name": "walk-g-96", "prog": "find", "argv": ["dirlink", "-depth"], "tree": {"gen": "odd-names", "seed": 7, "at": "t"}, "cwd": "t"}

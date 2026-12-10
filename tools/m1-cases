@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""m1-cases: M1's generated cases, the same bytes on every host.
+
+    tools/m1-cases [--out DIR]               write the slices (default tests/cases/gen-*.jsonl)
+    tools/m1-cases --check [--cases DIR]     exit 1 naming each committed slice that a fresh generation changes
+
+Own code. Six slices (the contract's section 6b), each a file of harness cases (tools/oracle.py's shape), every
+choice drawn from splitmix64 (tools/mktree's) or written out here, never from Python's `random`:
+  walk  12 starting-point forms x 4 trees x (plain, -depth)                           96
+  glob  every -name pattern of one to three symbols over `a b . * ? [ ] ! ^ - \\`
+        on the odd-names tree                                                       1,463
+  perm  64 modes (32 octal, 32 symbolic) x (MODE, -MODE, /MODE) on the modes tree     192
+  expr  500 seeded expressions over 10 atoms, at most 3 levels, x 2 trees          1,000
+  exec  20 -exec forms x 3 trees                                                       60
+  pred  45 test forms x 6 trees x (-P, -H, -L)                                         810
+Every case builds its tree at `t` (tools/mktree, seed 7) and runs in it. Exit 0, or 1 on a --check difference, 2
+on a refusal.
+"""
+import importlib.machinery
+import importlib.util
+import json
+import pathlib
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+_loader = importlib.machinery.SourceFileLoader('mktree', str(ROOT / 'tools' / 'mktree'))
+mktree = importlib.util.module_from_spec(importlib.util.spec_from_loader('mktree', _loader))
+_loader.exec_module(mktree)
+
+SEED = 7
+TREES = {
+    'basic': {'gen': 'basic', 'seed': SEED},
+    'breadth': {'gen': 'breadth', 'seed': SEED, 'set': ['dirs=3', 'files=5']},
+    'chain': {'gen': 'chain', 'seed': SEED, 'set': ['depth=4']},
+    'odd': {'gen': 'odd-names', 'seed': SEED},
+    'modes': {'gen': 'modes', 'seed': SEED},
+    'large': {'gen': 'large', 'seed': SEED, 'set': ['dirs=12', 'files=60', 'links=4']},
+}
+SYMBOLS = ['a', 'b', '.', '*', '?', '[', ']', '!', '^', '-', '\\']
+WALK_FORMS = [[], ['.'], ['./'], ['.//'], ['sub'], ['sub/'], ['./sub'], ['missing'], [''], ['a'], ['link'],
+              ['dirlink']]
+PERM_OCTAL = ['0', '4000', '2000', '1000', '777', '755', '644', '111', '6000', '7777', '700', '70', '7', '4111',
+              '2010', '1001']
+PERM_WHO = ['u', 'g', 'o', 'a', 'ug', 'go', '']
+PERM_OP = ['+', '=']
+PERM_WHAT = ['r', 'w', 'x', 'rw', 'rx', 'wx', 'rwx', 's', 't', 'X']
+PERM_SYMBOLIC = ['u+x', 'g+w', 'o+r', 'a+x', 'u=rwx', 'g=rx', 'u+s', 'g+s', '+t', 'a=', 'u+rw,g+r', 'o-w']
+EXPR_ATOMS = [['-type', 'f'], ['-type', 'd'], ['-name', '*.txt'], ['-name', '[a-c]*'], ['-path', '*sub*'],
+              ['-perm', '-u+x'], ['-true'], ['-false'], ['-prune'], ['-print']]
+EXPR_OPS = [None, ['-a'], ['-o'], [',']]
+EXEC_FORMS = [
+    ['-exec', 'echo', '{}', ';'],
+    ['-exec', 'echo', '{}', '+'],
+    ['-exec', 'echo', 'x{}y', ';'],
+    ['-exec', 'echo', '{}', '{}', ';'],
+    ['-exec', 'echo', 'a', '{}', 'b', '+'],
+    ['-exec', 'echo', '{}x', '+'],
+    ['-type', 'f', '-exec', 'echo', '{}', '+'],
+    ['-print', '-exec', 'echo', '{}', ';'],
+    ['-exec', 'echo', '{}', ';', '-print'],
+    ['-exec', 'false', ';'],
+    ['-exec', 'false', '{}', '+'],
+    ['-exec', 'sh', '-c', 'exit 3', ';'],
+    ['-exec', 'sh', '-c', 'echo "$#"', 'sh', '{}', '+'],
+    ['-exec', 'printf', '%s\\n', '{}', '+'],
+    ['-exec', ';'],
+    ['-exec', 'echo', '{}'],
+    ['-exec', 'no-such-command-here', ';'],
+    ['!', '-exec', 'false', ';', '-print'],
+    ['-exec', 'true', ';', '-o', '-print'],
+    ['-exec', 'echo', '{}', '+', '-exec', 'echo', '{}', '+'],
+]
+PRED_FORMS = [
+    ['-name', 'a'], ['-name', '*.txt'], ['-name', '.*'], ['-iname', 'A*'], ['-iname', '*.TXT'],
+    ['-path', '*sub*'], ['-path', './sub'], ['-ipath', '*SUB*'], ['-wholename', '*/d*'],
+    ['-type', 'f'], ['-type', 'd'], ['-type', 'l'], ['-type', 'p'], ['-type', 'b'], ['-type', 'c'], ['-type', 's'],
+    ['-type', 'f,d'], ['-type', 'l,p'], ['-xtype', 'f'], ['-xtype', 'd'], ['-xtype', 'l'],
+    ['-mindepth', '1'], ['-mindepth', '2'], ['-maxdepth', '0'], ['-maxdepth', '1'], ['-maxdepth', '2'],
+    ['-mindepth', '1', '-maxdepth', '1'],
+    ['-perm', '644'], ['-perm', '-u+x'], ['-perm', '/o+w'], ['-perm', '-4000'],
+    ['-user', '0'], ['-group', '0'], ['!', '-user', '0'],
+    ['-executable'], ['-readable'], ['-writable'], ['-xdev'], ['-mount'], ['-true'], ['-false'], ['-prune'],
+    ['-type', 'd', '-prune', '-o', '-print'], ['-name', 'sub', '-prune', '-o', '-type', 'f', '-print'], ['-print0'],
+]
+SLICES = ['walk', 'glob', 'perm', 'expr', 'exec', 'pred']
+
+
+def refuse(text):
+    print('m1-cases: REFUSED: ' + text, flush=True)
+    sys.exit(2)
+
+
+def case(name, argv, tree):
+    return {'name': name, 'prog': 'find', 'argv': argv, 'tree': dict(TREES[tree], at='t'), 'cwd': 't'}
+
+
+def walk():
+    out = []
+    for tree in ('basic', 'breadth', 'chain', 'odd'):
+        for form in WALK_FORMS:
+            for extra in ([], ['-depth']):
+                out.append(case('walk-g-%02d' % (len(out) + 1), form + extra, tree))
+    return out
+
+
+def glob():
+    pats = list(SYMBOLS)
+    pats += [x + y for x in SYMBOLS for y in SYMBOLS]
+    pats += [x + y + z for x in SYMBOLS for y in SYMBOLS for z in SYMBOLS]
+    return [case('glob-%04d' % (i + 1), ['.', '-name', p], 'odd') for i, p in enumerate(pats)]
+
+
+def perm():
+    s = mktree.SplitMix(SEED)
+    octal = list(PERM_OCTAL)
+    while len(octal) < 32:
+        m = '%o' % s.below(0o10000)
+        if m not in octal:
+            octal.append(m)
+    symbolic = list(PERM_SYMBOLIC)
+    while len(symbolic) < 32:
+        m = PERM_WHO[s.below(len(PERM_WHO))] + PERM_OP[s.below(len(PERM_OP))] + PERM_WHAT[s.below(len(PERM_WHAT))]
+        if s.below(4) == 0:
+            m += ',' + PERM_WHO[s.below(len(PERM_WHO))] + '+' + PERM_WHAT[s.below(len(PERM_WHAT))]
+        if m not in symbolic:
+            symbolic.append(m)
+    out = []
+    for mode in octal + symbolic:
+        for prefix in ('', '-', '/'):
+            out.append(case('perm-g-%03d' % (len(out) + 1), ['.', '-perm', prefix + mode], 'modes'))
+    return out
+
+
+def expression(s, depth, top):
+    if depth == 0 or s.below(3) == 0:
+        words = list(EXPR_ATOMS[s.below(len(EXPR_ATOMS))])
+        return (['!'] + words) if s.below(5) == 0 else words
+    if s.below(6) == 0:
+        inner = expression(s, depth - 1, False)
+        return ['!', '('] + inner + [')'] if len(inner) > 2 else ['!'] + inner
+    left = expression(s, depth - 1, False)
+    right = expression(s, depth - 1, False)
+    op = EXPR_OPS[s.below(len(EXPR_OPS))]
+    words = left + (op or []) + right
+    return words if top else ['('] + words + [')']
+
+
+def expr():
+    s = mktree.SplitMix(SEED * 1000 + 1)
+    exprs = [expression(s, 3, True) for _ in range(500)]
+    out = []
+    for tree in ('basic', 'breadth'):
+        for e in exprs:
+            out.append(case('expr-%04d' % (len(out) + 1), ['.'] + e, tree))
+    return out
+
+
+def exec_():
+    out = []
+    for tree in ('basic', 'breadth', 'odd'):
+        for form in EXEC_FORMS:
+            out.append(case('exec-g-%02d' % (len(out) + 1), ['.'] + form, tree))
+    return out
+
+
+def pred():
+    out = []
+    for tree in ('basic', 'breadth', 'chain', 'odd', 'modes', 'large'):
+        for mode in ('-P', '-H', '-L'):
+            for form in PRED_FORMS:
+                out.append(case('pred-%03d' % (len(out) + 1), [mode, '.'] + form, tree))
+    return out
+
+
+BUILD = {'walk': walk, 'glob': glob, 'perm': perm, 'expr': expr, 'exec': exec_, 'pred': pred}
+
+
+def write(directory):
+    directory = pathlib.Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for name in SLICES:
+        cases = BUILD[name]()
+        text = ''.join(json.dumps(c) + '\n' for c in cases)
+        (directory / ('gen-%s.jsonl' % name)).write_text(text)
+        total += len(cases)
+    return total
+
+
+def main(argv):
+    args = list(argv)
+    out = ROOT / 'tests' / 'cases'
+    check = False
+    cases_dir = ROOT / 'tests' / 'cases'
+    while args:
+        a = args.pop(0)
+        if a == '--out' and args:
+            out = pathlib.Path(args.pop(0))
+        elif a == '--check':
+            check = True
+        elif a == '--cases' and args:
+            cases_dir = pathlib.Path(args.pop(0))
+        else:
+            refuse('usage: m1-cases [--out DIR] | --check [--cases DIR]')
+    if len(PRED_FORMS) != 45 or len(EXEC_FORMS) != 20 or len(EXPR_ATOMS) != 10:
+        refuse('the form lists changed length (pred %d, exec %d, atoms %d)'
+               % (len(PRED_FORMS), len(EXEC_FORMS), len(EXPR_ATOMS)))
+    if not check:
+        total = write(out)
+        print('M1-CASES slices=%d cases=%d out=%s' % (len(SLICES), total, out), flush=True)
+        return 0
+    with tempfile.TemporaryDirectory(prefix='m1-cases-') as tmp:
+        total = write(tmp)
+        differ = [n for n in SLICES
+                  if not (cases_dir / ('gen-%s.jsonl' % n)).exists()
+                  or (cases_dir / ('gen-%s.jsonl' % n)).read_bytes() != (pathlib.Path(tmp) / ('gen-%s.jsonl' % n)).read_bytes()]
+    for n in differ:
+        print('m1-cases: CHECK FAIL gen-%s.jsonl differs from a fresh generation' % n, flush=True)
+    if differ:
+        return 1
+    print('m1-cases: CHECK OK %d slices, %d cases' % (len(SLICES), total), flush=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
