@@ -337,6 +337,10 @@ if mode == 'argv':
 if mode == 'cwd':
     print(os.getcwd())
     sys.exit(0)
+if mode == 'nofile':
+    import resource
+    print(resource.getrlimit(resource.RLIMIT_NOFILE)[0])
+    sys.exit(0)
 for d, dirs, files in os.walk(args[0] if args else '.'):
     for n in dirs + files:
         print(os.path.join(d, n))
@@ -358,7 +362,7 @@ def self_test():
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='oracle-self-test-'))
     try:
         progs = {}
-        for mode in ('plain', 'odd', 'touch', 'argv', 'cwd'):
+        for mode in ('plain', 'odd', 'touch', 'argv', 'cwd', 'nofile'):
             p = tmp / ('stand-in-' + mode)
             p.write_text(STAND_IN % mode)
             p.chmod(0o755)
@@ -474,6 +478,28 @@ def self_test():
         say(broken is None and seen == ('0o0', '0o300') and held == ['f', 'f'],
             'OS14 an entries tree may hold entries in a directory whose mode forbids it: each directory takes its '
             'mode after every entry is made (%s)' % (broken or (seen, held),))
+        deep = tmp / 's9'
+        deep.mkdir()
+        try:
+            make_tree(deep, {'entries': [{'d': 't'}, {'d': 't/noexec', 'mode': '600'}, {'f': 't/noexec/f'}]})
+            make_tree(deep, {'gen': 'chain', 'seed': 1, 'set': ['depth=3000'], 'at': 'c'})
+            seen = read_tree(deep)
+            broken = None
+        except Exception as e:
+            seen, broken = [], '%s: %s' % (type(e).__name__, str(e)[:120])
+        chain = [r for r in seen if r[0] == 0 and r[1] == 'c' or r[0] > 0 and r[1] in ('d', 'leaf')]
+        noexec = [r for r in seen if r[1] == 'f']
+        say(broken is None and len(chain) == 3002 and len(noexec) == 1,
+            'OS15 the tree is read one directory at a time, of any depth (a 3,000-deep chain: %d of 3,002 entries), '
+            'and an entry it cannot stat is a row, not a failure (%s)' % (len(chain), broken or noexec))
+        c6 = {'name': 'nofile-x', 'prog': 'find', 'argv': [], 'nofile': 16}
+        try:
+            got, broken = compare(c6, progs['nofile'], progs['nofile'], tmp / 's10')
+            limit = bytes.fromhex(got['gnu'][0]).decode().strip()
+        except Exception as e:
+            broken, limit = '%s: %s' % (type(e).__name__, e), ''
+        say(broken is None and limit == '16',
+            'OS16 a case\'s "nofile" is the soft RLIMIT_NOFILE both programs start with (%s)' % (broken or limit))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
