@@ -10,6 +10,10 @@
   MK7 --remove takes away a tree deeper than PATH_MAX and Python's recursion limit
   MK8 every tree at its default size, at seeds 1 and 7, names no path twice (the wide tree's million files
       included): the spec is made in memory, nothing is built
+  MK9 odd-names holds every name of one and two symbols over `a b . * ? [ ] ! ^ - \` but `.` and `..`, each a
+      file at the top, and builds with exactly those names on disk
+  MK10 modes holds 56 files of seeded modes (setuid and setgid among them, never sticky) and 8 empty directories
+      of fixed modes (sticky among them), and each built entry's mode on disk is its spec's
 
 Prints PASS or FAIL per row, then MKTREE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -49,7 +53,19 @@ SMALL = {
     'chain': [],
     'large': ['dirs=200', 'files=3000', 'links=60'],
     'wide': ['files=500'],
+    'odd-names': [],
+    'modes': [],
 }
+
+
+def spec_or_refusal(tree, seed, sets):
+    heard = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(heard):
+            return mk.spec(tree, seed, sets), ''
+    except SystemExit:
+        return None, heard.getvalue().strip().replace('mktree: REFUSED: ', '')
+
 
 a = mk.digest(mk.spec('breadth', 7, SMALL['breadth']))
 b = mk.digest(mk.spec('breadth', 7, SMALL['breadth']))
@@ -59,15 +75,18 @@ say(a == b and a != c, 'MK1 one seed gives one spec; another seed another (%s %s
 committed = json.load(open(os.path.join(ROOT, 'tests', 'mktree.json')))
 for tree, sets in SMALL.items():
     key = ' '.join([tree, 'seed=7'] + sets)
-    entries = mk.spec(tree, 7, sets)
-    got = mk.digest(entries)
+    entries, why = spec_or_refusal(tree, 7, sets)
+    got = mk.digest(entries) if entries is not None else 'refused: ' + why
     say(committed.get(key) == got, 'MK2 %s: %d entries, digest %s, committed %s' % (
-        key, len(entries), got[:12], (committed.get(key) or 'none')[:12]))
+        key, len(entries or []), got[:40], (committed.get(key) or 'none')[:12]))
 
 scratch = tempfile.mkdtemp(prefix='mktree-test-')
 try:
-    for tree in ('basic', 'breadth', 'chain'):
-        entries = mk.spec(tree, 7, SMALL[tree])
+    for tree in ('basic', 'breadth', 'chain', 'odd-names', 'modes'):
+        entries, why = spec_or_refusal(tree, 7, SMALL[tree])
+        if entries is None:
+            say(False, 'MK3 %s: no spec (%s)' % (tree, why))
+            continue
         where = os.path.join(scratch, tree)
         rc, out = run(tree, where, '--seed', '7', *sum((['--set', s] for s in SMALL[tree]), []))
         bad = mk.check(where, entries) if rc == 0 else ['did not build: ' + out.strip()]
@@ -83,6 +102,45 @@ try:
         % len(entries[-1][1]))
     rc, out = run('--remove', deep)
     say(rc == 0 and not os.path.lexists(deep), 'MK7 --remove takes the 2,100-deep chain away (exit %d)' % rc)
+
+    # MK9
+    symbols = ['a', 'b', '.', '*', '?', '[', ']', '!', '^', '-', '\\']
+    want = sorted(set(symbols + [x + y for x in symbols for y in symbols]) - {'.', '..'})
+    entries, why = spec_or_refusal('odd-names', 7, [])
+    where = os.path.join(scratch, 'odd')
+    got = []
+    if entries is not None:
+        rc, out = run('odd-names', where, '--seed', '7')
+        got = sorted(os.listdir(where)) if rc == 0 else []
+    say(entries is not None and sorted(p for k, p, _ in entries if k == 'f') == want
+        and all(k == 'f' for k, _, _ in entries) and got == want,
+        'MK9 odd-names: %d names wanted, %s in the spec, %d on disk%s' % (
+            len(want), len(entries) if entries is not None else 'none', len(got), '' if entries is not None else ' (' + why + ')'))
+
+    # MK10
+    entries, why = spec_or_refusal('modes', 7, [])
+    where = os.path.join(scratch, 'modes')
+    wrong = []
+    shape = False
+    if entries is not None:
+        files = [(p, x[0]) for k, p, x in entries if k == 'f']
+        dirs = [(p, x) for k, p, x in entries if k == 'd']
+        shape = (len(files) == 56 and len(dirs) == 8 and not any(m & 0o1000 for _, m in files)
+                 and any(m & 0o4000 for _, m in files) and any(m & 0o2000 for _, m in files)
+                 and any(m & 0o1000 for _, m in dirs))
+        rc, out = run('modes', where, '--seed', '7')
+        for path, mode in files + dirs:
+            try:
+                on_disk = os.lstat(os.path.join(where, path)).st_mode & 0o7777
+            except OSError as e:
+                wrong.append('%s: %s' % (path, e.strerror))
+                continue
+            if on_disk != mode:
+                wrong.append('%s: %o, not %o' % (path, on_disk, mode))
+    say(entries is not None and shape and not wrong,
+        'MK10 modes: 56 files and 8 directories as their spec says%s' % (
+            ' (' + why + ')' if entries is None else ('' if shape else ' (not that shape)')
+            + (': ' + '; '.join(wrong[:3]) if wrong else '')))
 finally:
     mk.remove(scratch)
 
