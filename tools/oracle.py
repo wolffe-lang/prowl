@@ -9,7 +9,8 @@ Shape of wolffe-lang/molt 81fa259f tools/oracle.py; own code.
 A case (tests/cases/*.jsonl, one JSON object a line) names `name`, `prog` ("find" or "xargs") and `argv` (after
 argv[0]; an item may be {"hex": ...} for bytes that are not UTF-8), and may give `stdin` ({"text": ...} or
 {"hex": ...}), `env`, `cwd` (inside the case directory), `merged` (also compare the single-pipe interleaving of
-stdout and stderr), `hosts` (["linux"] for a Linux-only case), `fs` ("tmpfs": the tree is built under
+stdout and stderr), `nofile` (the soft RLIMIT_NOFILE both programs start with), `timeout` (seconds, default
+20), `hosts` (["linux"] for a Linux-only case), `fs` ("tmpfs": the tree is built under
 $PROWL_TMPFS, a tmpfs mount the caller provides; without it the case is skipped by name and counted) and `tree`: either a generator call {"gen": TREE,
 "seed": N, "set": [...], "at": DIR} (tools/mktree) or {"entries": [...]}, each {"d": PATH} | {"f": PATH,
 "size": N, "mode": "644"} | {"l": PATH, "to": TARGET} | {"p": PATH} | {"h": PATH, "of": PATH}; a {"d": PATH, "mode":
@@ -125,26 +126,74 @@ def make_tree(work, spec):
 
 
 def read_tree(work):
-    """Every entry under work in the host's listing order, as [path, kind, mode, size, target]."""
+    """Every entry under work in the host's listing order, each directory's entries right after it, as [depth,
+    name, kind, mode, size, target] (the path is the names above it). One directory open at a time, climbing
+    back by `..` as mktree's remove does, so neither depth, PATH_MAX, the descriptor limit nor Python's recursion
+    limit bounds it; an entry that cannot be listed or stat'd is a row naming why, not a failure."""
     out = []
-
-    def walk(rel):
-        here = work / rel if rel else work
-        try:
-            names = os.listdir(here)
-        except OSError as e:
-            out.append([rel, 'unlistable', e.strerror])
-            return
-        for nm in names:
-            p = (rel + '/' if rel else '') + nm
-            st = os.lstat(work / p)
+    try:
+        fd = os.open(work, os.O_RDONLY | os.O_DIRECTORY)
+    except OSError as e:
+        return [[0, '', 'unlistable', e.strerror]]
+    try:
+        names = os.listdir(fd)
+    except OSError as e:
+        os.close(fd)
+        return [[0, '', 'unlistable', e.strerror]]
+    above = []  # per directory held above this one: (its names, the next index, its device and inode)
+    i = 0
+    while True:
+        if i < len(names):
+            nm = names[i]
+            i += 1
+            depth = len(above)
+            try:
+                st = os.lstat(nm, dir_fd=fd)
+            except OSError as e:
+                out.append([depth, nm, 'unstatable', e.strerror])
+                continue
             kind = ('d' if stat.S_ISDIR(st.st_mode) else 'l' if stat.S_ISLNK(st.st_mode) else
                     'f' if stat.S_ISREG(st.st_mode) else 'p' if stat.S_ISFIFO(st.st_mode) else 'o')
-            out.append([p, kind, oct(stat.S_IMODE(st.st_mode)), st.st_size if kind == 'f' else 0,
-                        os.readlink(work / p) if kind == 'l' else ''])
-            if kind == 'd':
-                walk(p)
-    walk('')
+            out.append([depth, nm, kind, oct(stat.S_IMODE(st.st_mode)), st.st_size if kind == 'f' else 0,
+                        os.readlink(nm, dir_fd=fd) if kind == 'l' else ''])
+            if kind != 'd':
+                continue
+            try:
+                sub = os.open(nm, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except OSError as e:
+                out.append([depth + 1, '', 'unlistable', e.strerror])
+                continue
+            try:
+                inner = os.listdir(sub)
+            except OSError as e:
+                os.close(sub)
+                out.append([depth + 1, '', 'unlistable', e.strerror])
+                continue
+            me = os.fstat(fd)
+            above.append((names, i, (me.st_dev, me.st_ino)))
+            os.close(fd)
+            fd, names, i = sub, inner, 0
+            continue
+        if not above:
+            break
+        names, i, ident = above.pop()
+        try:
+            up = os.open('..', os.O_RDONLY | os.O_DIRECTORY, dir_fd=fd)
+        except OSError:
+            # a directory without search permission has no `..` to climb; every directory above it was searched
+            # (its entries were stat'd), so open the parent again from the top by the names entered
+            up = os.open(work, os.O_RDONLY | os.O_DIRECTORY)
+            for names_k, i_k, _ in above:
+                nxt = os.open(names_k[i_k - 1], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=up)
+                os.close(up)
+                up = nxt
+        os.close(fd)
+        fd = up
+        st = os.fstat(fd)
+        if (st.st_dev, st.st_ino) != ident:
+            out.append([len(above), '', 'moved', 'its parent is not the directory it was listed in'])
+            break
+    os.close(fd)
     return out
 
 
@@ -155,10 +204,17 @@ def run_one(binary, prog, case, work, home, merged=False):
     data = bytes.fromhex(stdin['hex']) if 'hex' in stdin else stdin.get('text', '').encode()
     argv = [prog.encode()] + [arg_bytes(a) for a in case['argv']]
     cwd = work / case.get('cwd', '')
+    limit = None
+    if 'nofile' in case:
+        import resource
+        n = int(case['nofile'])
+
+        def limit():
+            resource.setrlimit(resource.RLIMIT_NOFILE, (n, resource.getrlimit(resource.RLIMIT_NOFILE)[1]))
     try:
         r = subprocess.run(argv, executable=str(binary), cwd=cwd, env=env, input=data,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT if merged else subprocess.PIPE,
-                           timeout=case.get('timeout', 20))
+                           timeout=case.get('timeout', 20), preexec_fn=limit)
         if merged:
             return [r.stdout.hex(), r.returncode]
         return [r.stdout.hex(), r.stderr.decode('latin-1'), r.returncode]
@@ -478,7 +534,7 @@ def self_test():
         say(broken is None and seen == ('0o0', '0o300') and held == ['f', 'f'],
             'OS14 an entries tree may hold entries in a directory whose mode forbids it: each directory takes its '
             'mode after every entry is made (%s)' % (broken or (seen, held),))
-        deep = tmp / 's9'
+        deep = tmp / 'deep-read'
         deep.mkdir()
         try:
             make_tree(deep, {'entries': [{'d': 't'}, {'d': 't/noexec', 'mode': '600'}, {'f': 't/noexec/f'}]})
@@ -494,7 +550,7 @@ def self_test():
             'and an entry it cannot stat is a row, not a failure (%s)' % (len(chain), broken or noexec))
         c6 = {'name': 'nofile-x', 'prog': 'find', 'argv': [], 'nofile': 16}
         try:
-            got, broken = compare(c6, progs['nofile'], progs['nofile'], tmp / 's10')
+            got, broken = compare(c6, progs['nofile'], progs['nofile'], tmp / 'nofile-run')
             limit = bytes.fromhex(got['gnu'][0]).decode().strip()
         except Exception as e:
             broken, limit = '%s: %s' % (type(e).__name__, e), ''
