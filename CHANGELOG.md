@@ -10,3 +10,6 @@
   failure, and asks a failing source last instead of dropping it.
 - The oracle pinned: GNU find's and xargs's digests and the C library's own first line, measured from two builds of
   the image with no network and no layer cache, which agree.
+- `tools/mktree` names no two entries alike: the default wide tree (1,000,000 files) could not be built, because a
+  random stem ending in a hex digit ran into the index after it (#2). The breadth, large and wide trees' digests
+  change with it.
