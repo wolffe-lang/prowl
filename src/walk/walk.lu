@@ -304,7 +304,13 @@ fn node(mut w: Walker, parent: fs.File, name: List[byte], path: List[byte], by_p
     }
     if opened {
         if w.follow == 2 && is_loop(mut w, mut c) {
-            diag(mut w, path, "File system loop detected")
+            // GNU's words (measured: loop-L): its own shape, not "'path': why"
+            flush(mut w)
+            let lp = str_from_utf8(path) else "?"
+            eprint(
+                "find: File system loop detected; the following directory is part of the cycle: '{lp}'",
+            )
+            w.status = 1
         } else {
             children(mut w, mut c, path)
             leave(mut w)
