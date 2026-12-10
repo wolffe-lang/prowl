@@ -39,4 +39,22 @@ fn main() {
     assert(!perm.matches(p("/111"), 420))
     assert(perm.matches(p("/000"), 0))
     assert(perm.matches(p("-4000"), 2541))
+    // measured on Linux (the perm-g rows at 3858fdf): a mode that begins with `+` is symbolic, compared exactly;
+    // `+` and digits stays invalid
+    assert(p("+t").error == "" && p("+t").how == 0 && p("+t").bits == 512)
+    assert(p("+t,a+r").error == "" && p("+t,a+r").bits == 804)
+    // `X` is computed per file type: a directory gets x, any other file only when the mode so far has one
+    let ux = p("/u+X")
+    assert(ux.bits == 0 && ux.dir_bits == 64 && ux.warning == "")
+    let gs = p("/go=s,o+X")
+    assert(gs.bits == 1024 && gs.dir_bits == 1025)
+    assert(p("-u=rwX").bits == 384 && p("-u=rwX").dir_bits == 448)
+    assert(p("u+x,o+X").bits == 65 && p("u+x,o+X").dir_bits == 65)
+    assert(p("/u=t").warning != "")
+    assert(p("644").dir_bits == 420)
+    // matching by type
+    assert(!perm.matches_kind(p("-o=X"), 448, true))
+    assert(perm.matches_kind(p("-o=X"), 448, false))
+    assert(perm.matches_kind(p("/o=X"), 493, true))
+    assert(!perm.matches_kind(p("/o=X"), 448, true))
 }
