@@ -22,6 +22,10 @@ Trees and their settings (defaults in brackets):
   large    dirs [50000], files [930000] and links [20000] spread over directories at most 8 deep, names of
            4 to 24 bytes, one file in 20 mode 0755
   wide     files [1000000] in one directory
+  odd-names  every name of one and two symbols over `a b . * ? [ ] ! ^ - \` but `.` and `..` (130 files at the
+           top), for the pattern matcher's cases
+  modes    56 files of seeded modes (setuid and setgid among them, never sticky: a non-root user may not set it
+           on a file everywhere) and 8 empty directories of fixed modes (sticky among them), for `-perm`
 
 Two names in one directory that differ only in letter case are refused when the spec is made (macOS folds
 case; a case that needs both is Linux-only and says so with --set fold=allow). DIR must not exist. Output:
@@ -42,7 +46,11 @@ DEFAULTS = {
     'chain': {'depth': 60},
     'large': {'dirs': 50000, 'files': 930000, 'links': 20000},
     'wide': {'files': 1000000},
+    'odd-names': {},
+    'modes': {},
 }
+ODD_SYMBOLS = ['a', 'b', '.', '*', '?', '[', ']', '!', '^', '-', '\\']
+DIR_MODES = [0o755, 0o700, 0o711, 0o1777, 0o1755, 0o2755, 0o3755, 0o1700]
 
 
 class SplitMix:
@@ -146,7 +154,22 @@ def wide(s, opts):
     return [('f', name(s, i, 6, 20), (0o644, 0)) for i in range(opts['files'])]
 
 
-BUILDERS = {'basic': basic, 'breadth': breadth, 'chain': chain, 'large': large, 'wide': wide}
+def odd_names(s, opts):
+    names = sorted(set(ODD_SYMBOLS + [x + y for x in ODD_SYMBOLS for y in ODD_SYMBOLS]) - {'.', '..'})
+    return [('f', n, (0o644, s.below(3))) for n in names]
+
+
+def modes(s, opts):
+    fixed = [0o4755, 0o2755, 0o6711, 0o0000]
+    out = [('f', 'f%02d' % i, (m, 0)) for i, m in enumerate(fixed)]
+    for i in range(len(fixed), 56):
+        out.append(('f', 'f%02d' % i, (s.below(0o10000) & ~0o1000, 0)))
+    out += [('d', 'd%d' % i, m) for i, m in enumerate(DIR_MODES)]
+    return out
+
+
+BUILDERS = {'basic': basic, 'breadth': breadth, 'chain': chain, 'large': large, 'wide': wide,
+            'odd-names': odd_names, 'modes': modes}
 
 
 def spec(tree, seed, sets):
