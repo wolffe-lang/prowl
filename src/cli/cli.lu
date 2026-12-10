@@ -1,9 +1,10 @@
-//! The command line of this first build, for both programs. Each program
-//! answers `--help` and `--version` alone, in prowl's own words, and refuses
-//! everything else by name on standard error with status 1. The first line of
-//! each usage text is GNU findutils 4.11.0's (its `--help`, measured); the
-//! rest is prowl's. GNU's programs name themselves `find:` and `xargs:`
-//! whatever argv[0] is, and so does prowl.
+//! The command line's own answers, for both programs: `--help` and
+//! `--version` alone, in prowl's own words. find hands everything else to its
+//! options and expression; this build's xargs refuses everything else by name
+//! on standard error with status 1. The first line of each usage text is GNU
+//! findutils 4.11.0's (its `--help`, measured); the rest is prowl's. GNU's
+//! programs name themselves `find:` and `xargs:` whatever argv[0] is, and so
+//! does prowl.
 
 /// prowl's release, the one the version lines name.
 pub fn release() -> str {
@@ -26,6 +27,29 @@ pub fn usage_line(prog: str) -> str {
 
 /// The usage text of `prog`.
 pub fn usage_lines(prog: str) -> List[str] {
+    if prog == "find" {
+        return [
+            usage_line(prog),
+            "",
+            "Walk each path (by default the current directory) and evaluate the",
+            "expression (by default -print) at every entry.",
+            "",
+            "Links: -P (the default) follows none, -H the paths given, -L every one.",
+            "Options: -maxdepth N, -mindepth N, -depth (-d), -xdev (-mount), -follow,",
+            "  -warn, -nowarn, -noleaf.",
+            "Tests: -name, -iname, -path, -ipath, -wholename, -iwholename, -type,",
+            "  -xtype, -perm, -user, -group, -readable, -writable, -executable,",
+            "  -true, -false.",
+            "Actions: -print, -print0, -prune, -exec COMMAND ;, -exec COMMAND {{}} +.",
+            "Operators: ( EXPR ), ! EXPR (-not), EXPR -a EXPR (-and),",
+            "  EXPR -o EXPR (-or), EXPR , EXPR.",
+            "",
+            "      --help     display this help and exit",
+            "      --version  output version information and exit",
+            "",
+            "prowl home page: <https://github.com/wolffe-lang/prowl>.",
+        ]
+    }
     [
         usage_line(prog),
         "",

@@ -21,6 +21,15 @@ fn main() {
             "Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]",
     )
     assert(cli.usage_lines("xargs")[0] == "Usage: xargs [OPTION]... [COMMAND [INITIAL-ARGS]...]")
+    // find's body names what this build walks with, xargs's what it refuses
+    var exec_named = false
+    for line in cli.usage_lines("find") {
+        if line.contains("-exec COMMAND {{}} +") {
+            exec_named = true
+        }
+    }
+    assert(exec_named)
+    assert(cli.usage_lines("xargs")[2].contains("refuses"))
     assert(
         cli.refusal("find", a(["find"])) ==
             "find: walking '.' is not implemented in this build yet",
