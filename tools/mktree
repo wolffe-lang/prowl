@@ -22,7 +22,7 @@ Trees and their settings (defaults in brackets):
   large    dirs [50000], files [930000] and links [20000] spread over directories at most 8 deep, names of
            4 to 24 bytes, one file in 20 mode 0755
   wide     files [1000000] in one directory
-  odd-names  every name of one and two symbols over `a b . * ? [ ] ! ^ - \` but `.` and `..` (130 files at the
+  odd-names  every name of one and two symbols over `a b . * ? [ ] ! ^ - \\` but `.` and `..` (130 files at the
            top), for the pattern matcher's cases
   modes    56 files of seeded modes (setuid and setgid among them, never sticky: a non-root user may not set it
            on a file everywhere) and 8 empty directories of fixed modes (sticky among them), for `-perm`

@@ -10,7 +10,7 @@
   MK7 --remove takes away a tree deeper than PATH_MAX and Python's recursion limit
   MK8 every tree at its default size, at seeds 1 and 7, names no path twice (the wide tree's million files
       included): the spec is made in memory, nothing is built
-  MK9 odd-names holds every name of one and two symbols over `a b . * ? [ ] ! ^ - \` but `.` and `..`, each a
+  MK9 odd-names holds every name of one and two symbols over `a b . * ? [ ] ! ^ - \\` but `.` and `..`, each a
       file at the top, and builds with exactly those names on disk
   MK10 modes holds 56 files of seeded modes (setuid and setgid among them, never sticky) and 8 empty directories
       of fixed modes (sticky among them), and each built entry's mode on disk is its spec's
