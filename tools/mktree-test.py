@@ -14,6 +14,8 @@
       file at the top, and builds with exactly those names on disk
   MK10 modes holds 56 files of seeded modes (setuid and setgid among them, never sticky) and 8 empty directories
       of fixed modes (sticky among them), and each built entry's mode on disk is its spec's
+  MK11 every link a tree holds has mode 0777 on disk, on every host (macOS gives a link the umask's mode unless
+      told otherwise; Linux's are always 0777), so a test of a link's own mode answers the same on both
 
 Prints PASS or FAIL per row, then MKTREE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -141,6 +143,20 @@ try:
         'MK10 modes: 56 files and 8 directories as their spec says%s' % (
             ' (' + why + ')' if entries is None else ('' if shape else ' (not that shape)')
             + (': ' + '; '.join(wrong[:3]) if wrong else '')))
+
+    # MK11
+    where = os.path.join(scratch, 'linked')
+    rc, out = run('basic', where, '--seed', '7')
+    modes = {}
+    if rc == 0:
+        for d, dirs, files in os.walk(where):
+            for n in dirs + files:
+                full = os.path.join(d, n)
+                if os.path.islink(full):
+                    modes[os.path.relpath(full, where)] = os.lstat(full).st_mode & 0o7777
+    say(rc == 0 and modes and all(m == 0o777 for m in modes.values()),
+        'MK11 every link in basic has mode 0777 on disk (%s)' % (
+            ', '.join('%s %o' % kv for kv in sorted(modes.items())) if rc == 0 else out.strip()))
 finally:
     mk.remove(scratch)
 
