@@ -16,8 +16,13 @@ unprivileged user, in an Ubuntu 24.04 image that is built with no network at all
 Every input of that image is held by digest: Canonical's root filesystem tarball, each package of a lock file
 (`ci/oracle-inputs.lock`), and findutils' tarball, accepted on its published sha256, with its signature checked
 at the signer's fingerprint (`prowl-oracle.toml`). `ci/oracle-inputs` fetches them through a ladder of sources,
-each attempt bounded, so no job waits on a package archive. The package closure is resolved once, by hand, and
-committed; until it is, the image is not built and the tools that need it refuse by name.
+each attempt bounded, so no job waits on a package archive. The package closure is resolved by hand from Ubuntu's
+signed package indexes alone (`ci/oracle-lock`): each index is verified against the archive key that the root
+filesystem tarball carries, and each package's size and digest are read from it, so no working mirror and no apt
+are needed. The lock is committed with the closure's index entries (`ci/oracle-inputs.packages`), from which apt
+installs it inside the image build, offline, and the installed versions are compared with the locked ones.
+`ci/oracle-lock --check` anchors a committed lock again later, through the archive's snapshot for any version
+since superseded.
 
 `tools/oracle` runs each case of `tests/cases/` through both programs on one tree instance, one after the
 other, so the host's directory order is the same for both, with `LC_ALL=C`. It compares standard output,
