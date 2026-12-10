@@ -117,6 +117,9 @@ def make_tree(work, spec):
         elif 'l' in e:
             (work / e['l']).parent.mkdir(parents=True, exist_ok=True)
             os.symlink(e['to'], work / e['l'])
+            # Linux gives every link mode 0777, macOS the umask's: the same tree on both
+            if stat.S_IMODE(os.lstat(work / e['l']).st_mode) != 0o777:
+                os.chmod(work / e['l'], 0o777, follow_symlinks=False)
         elif 'p' in e:
             os.mkfifo(work / e['p'])
         elif 'h' in e:
@@ -300,6 +303,8 @@ CARD_ONLY = (
     (lambda c: 'depth=10000' in json.dumps(c.get('tree') or {}), 'the 10,000-deep chain'),
     (lambda c: c['name'].startswith(('user-', 'group-')) or '-user' in c['argv'] or '-group' in c['argv'],
      "account names and owners: the image's /etc/passwd and the container's user"),
+    (lambda c: any(a == '+' and i > 0 and c['argv'][i - 1] == '{}' for i, a in enumerate(c['argv'])),
+     'a batch line holds its paths in directory order (-exec ... {} +)'),
 )
 # Families whose GNU result on Linux holds nothing of the operating system's, so it is the bar on macOS too.
 NOT_ON_MACOS = ('help-', 'version-', 'deep-', 'nofile-', 'blocked-', 'bytes-')
