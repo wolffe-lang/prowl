@@ -2,6 +2,7 @@
 """ci/oracle-lock — resolve the oracle image's package closure from Ubuntu's signed indexes, and lock it.
 
     python3 -I ci/oracle-lock --base TARBALL [--snapshot-stamp YYYYMMDDTHHMMSSZ] [--evidence FILE]
+    python3 -I ci/oracle-lock --check --base TARBALL
 
 Own code; the anchoring is the method of the organization's CI work of 2026-12-10 (every index through a verified
 InRelease, live archive first), with a resolver of its own so that no apt and no working archive mirror is needed.
@@ -29,8 +30,15 @@ Run by hand when the package set or the base changes, never in a job; the result
    ci/oracle-inputs.packages holds each package's stanza exactly as its signed index gives it, sorted by name.
    --evidence FILE (default target/oracle-lock/evidence.tsv) names the index that anchored each package.
 
+5. --check re-anchors the committed lock and writes nothing: each deb line must be listed, at its size and sha512,
+   by a verified index of the live archive or, for a version the live archive no longer lists (or a pocket it
+   cannot serve now), of the snapshot at the lock's own snapshot line, through that snapshot's InRelease checked
+   the same way; ci/oracle-inputs.packages must be the file the lock's packages line names, and list exactly the
+   deb lines' files. Prints `ANCHOR FILE live|snapshot SUITE` per deb line, then LOCK-CHECK debs=N live=L
+   snapshot=S.
+
 Prints a NEW or UPGRADE line per package of the closure, then CLOSURE packages=N bytes=B. Exit 0; 1 when the
-lock cannot be made (a REFUSED line says why: an index that does not verify, a dependency no index meets, a
+lock cannot be made or checked (a REFUSED line says why: an index that does not verify, a dependency no index meets, a
 virtual package with several providers, a conflict no upgrade mends); 75 when an index could not be fetched
 (FETCH-FAILURE, not run). Each fetch is bounded: 30 s to connect and between reads, 300 s a file, three tries.
 """
@@ -224,9 +232,9 @@ def get(url):
     raise NotFetched('FETCH-FAILURE oracle-lock: %s: %s' % (url, last))
 
 
-def release(uri, suite, keyring, work):
+def release(uri, suite, keyring, work, where='live'):
     data = get(uri + 'dists/%s/InRelease' % suite)
-    path = work / ('%s.InRelease' % suite)
+    path = work / ('%s.%s.InRelease' % (where, suite))
     path.write_bytes(data)
     (work / 'gnupg').mkdir(mode=0o700, exist_ok=True)
     env = dict(os.environ, GNUPGHOME=str(work / 'gnupg'))
@@ -243,7 +251,7 @@ def release(uri, suite, keyring, work):
         elif section == 'SHA256':
             h, size, name = line.split()
             sums[name] = (h, int(size))
-    print('%s InRelease: verified, Date %s, sha256 %s' % (suite, date, hashlib.sha256(data).hexdigest()[:12]),
+    print('%s %s InRelease: verified, Date %s, sha256 %s' % (where, suite, date, hashlib.sha256(data).hexdigest()[:12]),
           file=sys.stderr, flush=True)
     return dict(sums=sums, date=date, sha256=hashlib.sha256(data).hexdigest())
 
@@ -260,6 +268,68 @@ def index(uri, suite, component, rel):
     print('%s %s: %d packages, Packages.xz sha256 %s as its InRelease names' % (suite, component, len(rows), h[:12]),
           file=sys.stderr, flush=True)
     return rows
+
+
+def read_pockets(sources_map, keyring, work, uri=None, where='live', tolerant=False):
+    """Every pocket's verified index rows, and an anchor line per pocket. uri replaces each pocket's own URI (the
+    snapshot serves every pocket under one). tolerant: a pocket that cannot be fetched now is left out, named."""
+    rows, anchors = [], []
+    for suite, (own_uri, components) in sorted(sources_map.items(), key=lambda kv: POCKETS.index(kv[0])):
+        try:
+            rel = release(uri or own_uri, suite, keyring, work, where)
+            got = []
+            for component in components:
+                got += index(uri or own_uri, suite, component, rel)
+        except NotFetched as e:
+            if not tolerant:
+                raise
+            print('%s %s: not fetched now (%s); its versions are asked of the snapshot' % (where, suite, e),
+                  file=sys.stderr, flush=True)
+            continue
+        anchors.append('anchor %s %s %s' % (suite, rel['sha256'], rel['date']))
+        for s in got:
+            s['_inrelease'] = rel['sha256']
+            s['_where'] = where
+            rows.append(s)
+    return rows, anchors
+
+
+def check_lock(lines, sources_map, keyring, work):
+    debs = [l.split() for l in lines if l.split()[:1] == ['deb']]
+    if not debs:
+        raise Refused('REFUSED the lock has no deb lines to check')
+    pk_line = next((l.split() for l in lines if l.split()[:1] == ['packages']), None)
+    snapshot = next((l.split()[1] for l in lines if l.split()[:1] == ['snapshot']), None)
+    problems = []
+
+    def table(rows):
+        out = {}
+        for s in rows:
+            out.setdefault((s.get('Filename'), s.get('Size'), s.get('SHA512')), s)
+        return out
+    live = table(read_pockets(sources_map, keyring, work, tolerant=True)[0])
+    snap = {}
+    if any(tuple(d[1:4]) not in live for d in debs):
+        if snapshot is None:
+            raise Refused('REFUSED the live archive does not list every deb line, and the lock names no snapshot')
+        snap = table(read_pockets(sources_map, keyring, work, uri=snapshot.rstrip('/') + '/', where='snapshot')[0])
+    count = {'live': 0, 'snapshot': 0}
+    for d in debs:
+        s = live.get(tuple(d[1:4])) or snap.get(tuple(d[1:4]))
+        if s is None:
+            problems.append('REFUSED %s: no verified index lists it at this size and sha512' % d[1])
+            continue
+        count[s['_where']] += 1
+        print('ANCHOR %s %s %s' % (d[1].rsplit('/', 1)[1], s['_where'], s['_suite']), flush=True)
+    pk = PACKAGES.read_bytes() if PACKAGES.is_file() else b''
+    if pk_line is None or hashlib.sha256(pk).hexdigest() != pk_line[1]:
+        problems.append('REFUSED ci/oracle-inputs.packages: not the file the lock\'s packages line names')
+    named = sorted((s.get('Filename'), s.get('Size'), s.get('SHA512')) for s in stanzas(pk.decode('utf-8', 'replace')))
+    if named != sorted(tuple(d[1:4]) for d in debs):
+        problems.append('REFUSED ci/oracle-inputs.packages and the lock\'s deb lines name different files')
+    if problems:
+        raise Refused('\n'.join(problems))
+    print('LOCK-CHECK debs=%d live=%d snapshot=%d' % (len(debs), count['live'], count['snapshot']), flush=True)
 
 
 # ---- the closure ----
@@ -378,15 +448,19 @@ def resolve(want, installed, rows):
 
 
 # ---- the lock ----
-USAGE = 'usage: ci/oracle-lock --base TARBALL [--snapshot-stamp YYYYMMDDTHHMMSSZ] [--evidence FILE]'
+USAGE = ('usage: ci/oracle-lock --base TARBALL [--snapshot-stamp YYYYMMDDTHHMMSSZ] [--evidence FILE]\n'
+         '       ci/oracle-lock --check --base TARBALL')
 
 
 def main(argv):
     base_path = stamp = evidence = None
+    checking = False
     args = list(argv)
     while args:
         a = args.pop(0)
-        if a == '--base' and args:
+        if a == '--check':
+            checking = True
+        elif a == '--base' and args:
             base_path = pathlib.Path(args.pop(0))
         elif a == '--snapshot-stamp' and args:
             stamp = args.pop(0)
@@ -395,7 +469,7 @@ def main(argv):
         else:
             print(USAGE)
             return 2
-    if base_path is None:
+    if base_path is None or (checking and (stamp or evidence)):
         print(USAGE)
         return 2
     stamp = stamp or datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -414,18 +488,14 @@ def main(argv):
             raise Refused('REFUSED %s is not the lock\'s base at its digest' % base_path)
         status, keyring_bytes, sources = base_parts(base_path)
         installed = {s['Package']: s for s in stanzas(status) if s.get('Status', '').endswith(' installed')}
-        rows, anchors = [], []
         with tempfile.TemporaryDirectory(prefix='oracle-lock-') as tmp:
             work = pathlib.Path(tmp)
             keyring = work / 'ubuntu-archive-keyring.gpg'
             keyring.write_bytes(keyring_bytes)
-            for suite, (uri, components) in sorted(pockets(sources).items(), key=lambda kv: POCKETS.index(kv[0])):
-                rel = release(uri, suite, keyring, work)
-                anchors.append('anchor %s %s %s' % (suite, rel['sha256'], rel['date']))
-                for component in components:
-                    for s in index(uri, suite, component, rel):
-                        s['_inrelease'] = rel['sha256']
-                        rows.append(s)
+            if checking:
+                check_lock(lines, pockets(sources), keyring, work)
+                return 0
+            rows, anchors = read_pockets(pockets(sources), keyring, work)
         marked, why = resolve(want, installed, rows)
     except Refused as e:
         print(e, flush=True)
