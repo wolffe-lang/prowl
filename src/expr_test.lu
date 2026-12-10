@@ -1,0 +1,57 @@
+//! member: false
+
+use expr
+
+fn a(words: List[str]) -> List[List[byte]] {
+    var out: List[List[byte]] = []
+    for w in words { (mut out).push(w.bytes()) }
+    out
+}
+
+fn main() {
+    let e = expr.parse(a([]))
+    assert(e.error == "" && e.root >= 0 && e.nodes[e.root].kind == expr.k_print())
+    let n = expr.parse(a(["-name", "a"]))
+    assert(n.error == "" && n.nodes[n.root].kind == expr.k_and())
+    let u = expr.parse(a(["-foo"]))
+    assert(u.error == "find: unknown predicate `-foo'")
+    let m = expr.parse(a(["-name"]))
+    assert(m.error == "find: missing argument to `-name'")
+    let o = expr.parse(a(["-o", "-name", "a"]))
+    assert(
+        o.error ==
+            "find: invalid expression; you have used a binary operator '-o' with nothing before it.",
+    )
+    let t = expr.parse(a(["-name", "a", "-o"]))
+    assert(t.error == "find: expected an expression after '-o'")
+    let b = expr.parse(a(["!"]))
+    assert(b.error == "find: expected an expression after '!'")
+    let p1 = expr.parse(a(["(", "-name", "a"]))
+    assert(
+        p1.error ==
+            "find: invalid expression; I was expecting to find a ')' somewhere but did not see one.",
+    )
+    let p2 = expr.parse(a(["-name", "a", ")"]))
+    assert(p2.error == "find: you have too many ')'")
+    let p3 = expr.parse(a(["(", ")"]))
+    assert(p3.error == "find: invalid expression; empty parentheses are not allowed.")
+    let ty = expr.parse(a(["-type", "x"]))
+    assert(ty.error == "find: Unknown argument to -type: x")
+    let te = expr.parse(a(["-type", ""]))
+    assert(te.error == "find: Arguments to -type should contain at least one letter")
+    let md = expr.parse(a(["-maxdepth", "-1"]))
+    assert(
+        md.error == "find: Expected a positive decimal integer argument to -maxdepth, but got '-1'",
+    )
+    let pm = expr.parse(a(["-maxdepth", "1", "t"]))
+    assert(pm.error == "find: paths must precede expression: `t'")
+    assert(pm.error2 == "find: possible unquoted pattern after predicate `-maxdepth'?")
+    let ex = expr.parse(a(["-exec", ";"]))
+    assert(ex.error == "find: invalid argument `;' to `-exec'")
+    let en = expr.parse(a(["-exec", "echo", "{{}}"]))
+    assert(en.error == "find: missing argument to `-exec'")
+    let pr = expr.parse(a(["-print"]))
+    assert(pr.error == "" && pr.nodes[pr.root].kind == expr.k_print())
+    let g = expr.parse(a(["-maxdepth", "2", "-depth"]))
+    assert(g.maxdepth == 2 && g.depth_first)
+}

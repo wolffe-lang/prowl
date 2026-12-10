@@ -1,0 +1,552 @@
+//! find's expression: parsed in one pass into an arena of nodes with integer
+//! links. GNU's precedence: `!` binds tightest, then `-a` (written or
+//! implied), then `-o`, then `,`. Global options (`-maxdepth`, `-mindepth`,
+//! `-depth`, `-d`, `-follow`, `-xdev`, `-mount`) are taken wherever they
+//! stand and act as true. With no action but `-prune`, the expression is
+//! printed (`( EXPR ) -a -print`). Every error is GNU's text (measured on the
+//! reference hosts; `find-messages.md` in the lane's planning holds them).
+
+/// The node kind of `true`.
+pub fn k_true() -> int {
+    1
+}
+
+/// The node kind of `false`.
+pub fn k_false() -> int {
+    2
+}
+
+/// The node kind of `not`.
+pub fn k_not() -> int {
+    3
+}
+
+/// The node kind of `and`.
+pub fn k_and() -> int {
+    4
+}
+
+/// The node kind of `or`.
+pub fn k_or() -> int {
+    5
+}
+
+/// The node kind of `comma`.
+pub fn k_comma() -> int {
+    6
+}
+
+/// The node kind of `name`.
+pub fn k_name() -> int {
+    10
+}
+
+/// The node kind of `iname`.
+pub fn k_iname() -> int {
+    11
+}
+
+/// The node kind of `path`.
+pub fn k_path() -> int {
+    12
+}
+
+/// The node kind of `ipath`.
+pub fn k_ipath() -> int {
+    13
+}
+
+/// The node kind of `type`.
+pub fn k_type() -> int {
+    14
+}
+
+/// The node kind of `xtype`.
+pub fn k_xtype() -> int {
+    15
+}
+
+/// The node kind of `perm`.
+pub fn k_perm() -> int {
+    16
+}
+
+/// The node kind of `user`.
+pub fn k_user() -> int {
+    17
+}
+
+/// The node kind of `group`.
+pub fn k_group() -> int {
+    18
+}
+
+/// The node kind of `executable`.
+pub fn k_executable() -> int {
+    19
+}
+
+/// The node kind of `readable`.
+pub fn k_readable() -> int {
+    20
+}
+
+/// The node kind of `writable`.
+pub fn k_writable() -> int {
+    21
+}
+
+/// The node kind of `print`.
+pub fn k_print() -> int {
+    30
+}
+
+/// The node kind of `print0`.
+pub fn k_print0() -> int {
+    31
+}
+
+/// The node kind of `prune`.
+pub fn k_prune() -> int {
+    32
+}
+
+/// The node kind of `exec`.
+pub fn k_exec() -> int {
+    33
+}
+
+/// The node kind of `exec plus`.
+pub fn k_exec_plus() -> int {
+    34
+}
+
+/// One node: its kind, its children (-1 for none), its argument's bytes,
+/// and for `-exec` the command's words.
+pub struct Node {
+    kind: int,
+    left: int,
+    right: int,
+    arg: List[byte],
+    words: List[List[byte]],
+}
+
+/// A parsed expression: the arena, the root (-1 when empty), the global
+/// options, and the first error (empty when none) with GNU's second line
+/// when it has one.
+pub struct Expr {
+    nodes: List[Node],
+    root: int,
+    maxdepth: int,
+    mindepth: int,
+    depth_first: bool,
+    follow: bool,
+    xdev: bool,
+    error: str,
+    error2: str,
+}
+
+struct P {
+    words: List[List[byte]],
+    i: int,
+    e: Expr,
+    actions: int,
+    last_pred: str,
+}
+
+fn is(w: List[byte], s: str) -> bool {
+    let b = s.bytes()
+    if w.len != b.len {
+        return false
+    }
+    var i = 0
+    while i < w.len {
+        if w[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+fn text(w: List[byte]) -> str {
+    str_from_utf8(w) else "?"
+}
+
+fn add(mut p: P, kind: int, left: int, right: int, arg: List[byte]) -> int {
+    (mut p.e.nodes).push(Node {
+        kind: kind,
+        left: left,
+        right: right,
+        arg: arg,
+        words: List[List[byte]](),
+    })
+    p.e.nodes.len - 1
+}
+
+fn fail(mut p: P, msg: str) -> int {
+    if p.e.error == "" {
+        p.e.error = msg
+    }
+    -1
+}
+
+fn at_end(p: P) -> bool {
+    p.i >= p.words.len
+}
+
+fn peek_is(p: P, s: str) -> bool {
+    p.i < p.words.len && is(copy p.words[p.i], s)
+}
+
+// Whether the next word can begin an operand of `-a` (so `-a` is implied).
+fn starts_operand(p: P) -> bool {
+    if at_end(p) {
+        return false
+    }
+    let w = copy p.words[p.i]
+    !(
+        is(copy w, "-o") ||
+            is(copy w, "-or") ||
+            is(copy w, ",") ||
+            is(copy w, ")") ||
+            is(copy w, "-a") ||
+            is(w, "-and")
+    )
+}
+
+fn take_arg(mut p: P, pred: str) -> List[byte] {
+    if at_end(p) {
+        fail(mut p, "find: missing argument to `{pred}'")
+        return List[byte]()
+    }
+    let w = copy p.words[p.i]
+    p.i = p.i + 1
+    w
+}
+
+fn number(mut p: P, pred: str) -> int {
+    let w = take_arg(mut p, pred)
+    if p.e.error != "" {
+        return 0
+    }
+    var n = 0
+    var i = 0
+    if w.len == 0 {
+        fail(mut p, "find: Expected a positive decimal integer argument to {pred}, but got ''")
+        return 0
+    }
+    while i < w.len {
+        let c = w[i] as int
+        if c < 48 || c > 57 {
+            let t = text(w)
+            fail(
+                mut p,
+                "find: Expected a positive decimal integer argument to {pred}, but got '{t}'",
+            )
+            return 0
+        }
+        n = n * 10 + (c - 48)
+        i = i + 1
+    }
+    n
+}
+
+fn type_letters(mut p: P, pred: str) -> List[byte] {
+    let w = take_arg(mut p, pred)
+    if p.e.error != "" {
+        return w
+    }
+    if w.len == 0 {
+        fail(mut p, "find: Arguments to {pred} should contain at least one letter")
+        return w
+    }
+    var i = 0
+    while i < w.len {
+        let c = w[i] as int
+        let letter = c == 102 || c == 100 || c == 108 || c == 98 || c == 99 || c == 112 || c == 115
+        let comma = c == 44 && i % 2 == 1
+        if !(letter && i % 2 == 0) && !comma {
+            let t = text(copy w)
+            fail(mut p, "find: Unknown argument to {pred}: {t}")
+            return w
+        }
+        i = i + 1
+    }
+    w
+}
+
+fn primary(mut p: P) -> int {
+    if at_end(p) {
+        return fail(mut p, "find: expected an expression")
+    }
+    let w = copy p.words[p.i]
+    let name = text(copy w)
+    p.i = p.i + 1
+    if is(copy w, "(") {
+        if peek_is(p, ")") {
+            return fail(mut p, "find: invalid expression; empty parentheses are not allowed.")
+        }
+        let inner = comma(mut p)
+        if inner < 0 {
+            return -1
+        }
+        if !peek_is(p, ")") {
+            return fail(
+                mut p,
+                "find: invalid expression; I was expecting to find a ')' somewhere but did not see one.",
+            )
+        }
+        p.i = p.i + 1
+        return inner
+    }
+    if is(copy w, ")") {
+        return fail(mut p, "find: you have too many ')'")
+    }
+    p.last_pred = name
+    if is(copy w, "-true") {
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-false") {
+        return add(mut p, k_false(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-name") ||
+        is(copy w, "-iname") ||
+        is(copy w, "-path") ||
+        is(copy w, "-ipath") ||
+        is(copy w, "-wholename") ||
+        is(copy w, "-iwholename") {
+        let arg = take_arg(mut p, name)
+        if p.e.error != "" {
+            return -1
+        }
+        var k = k_name()
+        if name == "-iname" {
+            k = k_iname()
+        } else if name == "-path" || name == "-wholename" {
+            k = k_path()
+        } else if name == "-ipath" || name == "-iwholename" {
+            k = k_ipath()
+        }
+        return add(mut p, k, -1, -1, arg)
+    }
+    if is(copy w, "-type") || is(copy w, "-xtype") {
+        let letters = type_letters(mut p, name)
+        if p.e.error != "" {
+            return -1
+        }
+        var k = k_type()
+        if name == "-xtype" {
+            k = k_xtype()
+        }
+        return add(mut p, k, -1, -1, letters)
+    }
+    if is(copy w, "-perm") || is(copy w, "-user") || is(copy w, "-group") {
+        let arg = take_arg(mut p, name)
+        if p.e.error != "" {
+            return -1
+        }
+        var k = k_perm()
+        if name == "-user" {
+            k = k_user()
+        } else if name == "-group" {
+            k = k_group()
+        }
+        return add(mut p, k, -1, -1, arg)
+    }
+    if is(copy w, "-executable") {
+        return add(mut p, k_executable(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-readable") {
+        return add(mut p, k_readable(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-writable") {
+        return add(mut p, k_writable(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-print") {
+        p.actions = p.actions + 1
+        return add(mut p, k_print(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-print0") {
+        p.actions = p.actions + 1
+        return add(mut p, k_print0(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-prune") {
+        return add(mut p, k_prune(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-exec") {
+        return exec(mut p, name)
+    }
+    if is(copy w, "-maxdepth") {
+        p.e.maxdepth = number(mut p, name)
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-mindepth") {
+        p.e.mindepth = number(mut p, name)
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-depth") || is(copy w, "-d") {
+        p.e.depth_first = true
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-follow") {
+        p.e.follow = true
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-xdev") || is(copy w, "-mount") {
+        p.e.xdev = true
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if name.starts_with("-") && name.len > 1 {
+        return fail(mut p, "find: unknown predicate `{name}'")
+    }
+    fail(mut p, "find: paths must precede expression: `{name}'")
+}
+
+fn exec(mut p: P, pred: str) -> int {
+    var words = List[List[byte]]()
+    while !at_end(p) {
+        let w = copy p.words[p.i]
+        p.i = p.i + 1
+        if is(copy w, ";") {
+            if words.len == 0 {
+                return fail(mut p, "find: invalid argument `;' to `{pred}'")
+            }
+            p.actions = p.actions + 1
+            let n = add(mut p, k_exec(), -1, -1, List[byte]())
+            p.e.nodes[n].words = words
+            return n
+        }
+        if is(copy w, "+") && words.len > 0 && is(copy words[words.len - 1], "{{}}") {
+            p.actions = p.actions + 1
+            let n = add(mut p, k_exec_plus(), -1, -1, List[byte]())
+            p.e.nodes[n].words = words
+            return n
+        }
+        (mut words).push(w)
+    }
+    fail(mut p, "find: missing argument to `{pred}'")
+}
+
+fn negation(mut p: P) -> int {
+    if peek_is(p, "!") || peek_is(p, "-not") {
+        let op = text(copy p.words[p.i])
+        p.i = p.i + 1
+        if at_end(p) {
+            return fail(mut p, "find: expected an expression after '{op}'")
+        }
+        let inner = negation(mut p)
+        if inner < 0 {
+            return -1
+        }
+        return add(mut p, k_not(), inner, -1, List[byte]())
+    }
+    primary(mut p)
+}
+
+fn conjunction(mut p: P) -> int {
+    var left = negation(mut p)
+    while left >= 0 && !at_end(p) {
+        if peek_is(p, "-a") || peek_is(p, "-and") {
+            let op = text(copy p.words[p.i])
+            p.i = p.i + 1
+            if at_end(p) {
+                return fail(mut p, "find: expected an expression after '{op}'")
+            }
+        } else if !starts_operand(p) {
+            break
+        }
+        let right = negation(mut p)
+        if right < 0 {
+            return -1
+        }
+        left = add(mut p, k_and(), left, right, List[byte]())
+    }
+    left
+}
+
+fn disjunction(mut p: P) -> int {
+    var left = conjunction(mut p)
+    while left >= 0 && (peek_is(p, "-o") || peek_is(p, "-or")) {
+        let op = text(copy p.words[p.i])
+        p.i = p.i + 1
+        if at_end(p) {
+            return fail(mut p, "find: expected an expression after '{op}'")
+        }
+        let right = conjunction(mut p)
+        if right < 0 {
+            return -1
+        }
+        left = add(mut p, k_or(), left, right, List[byte]())
+    }
+    left
+}
+
+fn comma(mut p: P) -> int {
+    var left = disjunction(mut p)
+    while left >= 0 && peek_is(p, ",") {
+        p.i = p.i + 1
+        if at_end(p) {
+            return fail(mut p, "find: expected an expression after ','")
+        }
+        let right = disjunction(mut p)
+        if right < 0 {
+            return -1
+        }
+        left = add(mut p, k_comma(), left, right, List[byte]())
+    }
+    left
+}
+
+/// Parse `words`, the arguments after the starting points.
+pub fn parse(words: List[List[byte]]) -> Expr {
+    var p = P {
+        words: copy words,
+        i: 0,
+        e: Expr {
+            nodes: List[Node](),
+            root: -1,
+            maxdepth: -1,
+            mindepth: 0,
+            depth_first: false,
+            follow: false,
+            xdev: false,
+            error: "",
+            error2: "",
+        },
+        actions: 0,
+        last_pred: "",
+    }
+    if p.words.len > 0 {
+        let first = text(copy p.words[0])
+        if first == "-o" || first == "-or" || first == "-a" || first == "-and" || first == "," {
+            p.e.error = "find: invalid expression; you have used a binary operator '{first}' with nothing before it."
+            return p.e
+        }
+        var root = comma(mut p)
+        if root >= 0 && !at_end(p) {
+            if peek_is(p, ")") {
+                root = fail(mut p, "find: you have too many ')'")
+            } else {
+                root = primary(mut p)
+            }
+        }
+        if p.e.error != "" {
+            if p.e.error.starts_with("find: paths must precede expression") && p.last_pred != "" {
+                let lp = p.last_pred
+                p.e.error2 = "find: possible unquoted pattern after predicate `{lp}'?"
+            }
+            return p.e
+        }
+        p.e.root = root
+    }
+    if p.actions == 0 {
+        let pr = add(mut p, k_print(), -1, -1, List[byte]())
+        if p.e.root < 0 {
+            p.e.root = pr
+        } else {
+            p.e.root = add(mut p, k_and(), p.e.root, pr, List[byte]())
+        }
+    }
+    p.e
+}
