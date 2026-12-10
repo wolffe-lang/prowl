@@ -556,6 +556,20 @@ def self_test():
             broken, limit = '%s: %s' % (type(e).__name__, e), ''
         say(broken is None and limit == '16',
             'OS16 a case\'s "nofile" is the soft RLIMIT_NOFILE both programs start with (%s)' % (broken or limit))
+        named = tmp / 'hex-names'
+        named.mkdir()
+        try:
+            make_tree(named, {'entries': [{'d': {'hex': b't/d\xc3\xa9'.hex()}}, {'f': {'hex': b't/d\xc3\xa9/caf\xc3\xa9'.hex()}},
+                                          {'l': {'hex': b't/l\xc3\xa9'.hex()}, 'to': {'hex': b'd\xc3\xa9'.hex()}}]})
+            made = sorted(os.fsencode(x.relative_to(named)) for x in named.rglob('*'))
+            target = os.readlink(os.fsencode(named / 't') + b'/l\xc3\xa9')
+            broken = None
+        except Exception as e:
+            made, target, broken = [], b'', '%s: %s' % (type(e).__name__, e)
+        say(broken is None and made == [b't', b't/d\xc3\xa9', b't/d\xc3\xa9/caf\xc3\xa9', b't/l\xc3\xa9']
+            and target == b'd\xc3\xa9',
+            'OS17 an entries tree names a path or a link target by its bytes, {"hex": ...}, as argv may (%s)'
+            % (broken or made))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
