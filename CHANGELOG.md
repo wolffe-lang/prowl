@@ -37,4 +37,7 @@
   permission is reported and then printed; the global-option warning names the first word that is not an option,
   and `-d`, `-mount` and `-noleaf` warn too; `-iname` with a slash warns; `-mount` leaves out entries on another
   device.
+- Patterns take POSIX's bracket classes in the C locale (`[:alpha:]` and the eleven others), and `[.c.]` and
+  `[=c=]` for one byte, as GNU's recorded results answer them: an unknown class, or a class as a range's end,
+  matches nothing; a `-` after a class is a member; under `-iname` and `-ipath` a class takes the byte as it is.
 - Published differences: `--help`, `--version`, and `-L` past `PATH_MAX`, which GNU stops at.
