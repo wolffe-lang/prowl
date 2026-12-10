@@ -1,0 +1,128 @@
+//! The byte pattern matcher for `-name`, `-iname`, `-path` and `-ipath`:
+//! shell patterns over bytes. `*` matches any run of bytes (a `/` included,
+//! as `-path` wants), `?` any one byte, `[...]` one byte of a set (`!` or
+//! `^` first negates; `a-z` is a range; a `]` first is literal; a `[` with no
+//! closing `]` is literal), and `\` makes the next byte literal. `fold`
+//! compares ASCII letters without case. Own code (the shape of pelt's
+//! pattern matcher; no other matcher's source read).
+
+fn lower(c: int) -> int {
+    if c >= 65 && c <= 90 {
+        return c + 32
+    }
+    c
+}
+
+fn same(a: int, b: int, fold: bool) -> bool {
+    if fold {
+        return lower(a) == lower(b)
+    }
+    a == b
+}
+
+// The end of the bracket expression that starts at `i` (the index of the
+// byte after its closing `]`), or -1 when it has no closing `]`.
+fn bracket_end(p: List[byte], i: int) -> int {
+    var j = i + 1
+    if j < p.len && (p[j] as int == 33 || p[j] as int == 94) {
+        j = j + 1
+    }
+    if j < p.len && p[j] as int == 93 {
+        j = j + 1
+    }
+    while j < p.len {
+        if p[j] as int == 93 {
+            return j + 1
+        }
+        j = j + 1
+    }
+    -1
+}
+
+// Whether byte `c` is in the bracket expression p[i..end).
+fn in_bracket(p: List[byte], i: int, end: int, c: int, fold: bool) -> bool {
+    var j = i + 1
+    var negate = false
+    if p[j] as int == 33 || p[j] as int == 94 {
+        negate = true
+        j = j + 1
+    }
+    var hit = false
+    var first = true
+    while j < end - 1 {
+        let lo = p[j] as int
+        if lo == 93 && !first {
+            break
+        }
+        first = false
+        if j + 2 < end - 1 && p[j + 1] as int == 45 {
+            let hi = p[j + 2] as int
+            if c >= lo && c <= hi || fold && lower(c) >= lower(lo) && lower(c) <= lower(hi) {
+                hit = true
+            }
+            j = j + 3
+        } else {
+            if same(lo, c, fold) {
+                hit = true
+            }
+            j = j + 1
+        }
+    }
+    hit != negate
+}
+
+/// Whether `s` matches the pattern `p`.
+pub fn matches(p: List[byte], s: List[byte], fold: bool) -> bool {
+    var pi = 0
+    var si = 0
+    var star_p = -1
+    var star_s = 0
+    while si < s.len {
+        var advanced = false
+        if pi < p.len {
+            let c = p[pi] as int
+            if c == 42 {
+                star_p = pi
+                star_s = si
+                pi = pi + 1
+                continue
+            }
+            if c == 63 {
+                pi = pi + 1
+                si = si + 1
+                advanced = true
+            } else if c == 91 && bracket_end(p, pi) > 0 {
+                let end = bracket_end(p, pi)
+                if in_bracket(p, pi, end, s[si] as int, fold) {
+                    pi = end
+                    si = si + 1
+                    advanced = true
+                }
+            } else {
+                var lit = c
+                var width = 1
+                if c == 92 && pi + 1 < p.len {
+                    lit = p[pi + 1] as int
+                    width = 2
+                }
+                if same(lit, s[si] as int, fold) {
+                    pi = pi + width
+                    si = si + 1
+                    advanced = true
+                }
+            }
+        }
+        if !advanced {
+            if star_p < 0 {
+                return false
+            }
+            star_s = star_s + 1
+            si = star_s
+            pi = star_p + 1
+        }
+    }
+    while pi < p.len && p[pi] as int == 42 {
+        pi = pi + 1
+    }
+    pi == p.len
+}

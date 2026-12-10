@@ -1,0 +1,33 @@
+//! member: false
+
+use glob
+
+fn m(p: str, s: str) -> bool {
+    glob.matches(p.bytes(), s.bytes(), false)
+}
+
+fn main() {
+    assert(m("a", "a"))
+    assert(!m("a", "b"))
+    assert(m("*", ""))
+    assert(m("*", ".hidden"))
+    assert(m("*.txt", "b.txt"))
+    assert(!m("*.txt", "b.txt2"))
+    assert(m("a*b*c", "aXXbYYc"))
+    assert(!m("a*b*c", "aXXbYY"))
+    assert(m("?", "x"))
+    assert(!m("?", ""))
+    assert(m("[a-c]*", "b.txt"))
+    assert(!m("[a-c]*", "e.sh"))
+    assert(m("[!a]", "b"))
+    assert(!m("[!a]", "a"))
+    assert(m("[^a]", "b"))
+    assert(m("[]]", "]"))
+    assert(m("[", "["))
+    assert(m("\\*", "*"))
+    assert(!m("\\*", "a"))
+    assert(m("*sub*", "t/sub/c.txt"))
+    assert(glob.matches("A*".bytes(), "a".bytes(), true))
+    assert(glob.matches("*.TXT".bytes(), "b.txt".bytes(), true))
+    assert(!glob.matches("A*".bytes(), "a".bytes(), false))
+}
