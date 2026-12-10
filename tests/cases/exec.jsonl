@@ -1,0 +1,25 @@
+{"name": "exec-semicolon", "prog": "find", "argv": ["t", "-type", "f", "-exec", "echo", "X", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-embedded", "prog": "find", "argv": ["t", "-name", "a", "-exec", "echo", "x{}y", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-twice", "prog": "find", "argv": ["t", "-name", "a", "-exec", "echo", "{}", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-braces-twice-in-word", "prog": "find", "argv": ["t", "-name", "a", "-exec", "echo", "{}{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus", "prog": "find", "argv": ["t", "-type", "f", "-exec", "echo", "X", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-count", "prog": "find", "argv": ["t", "-exec", "sh", "-c", "echo $#", "sh", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-false", "prog": "find", "argv": ["t", "-name", "a", "-exec", "false", ";", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-false-print", "prog": "find", "argv": ["t", "-type", "f", "-exec", "false", ";", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-false", "prog": "find", "argv": ["t", "-type", "f", "-exec", "false", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-true", "prog": "find", "argv": ["t", "-type", "f", "-exec", "true", "{}", "+", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-notfound", "prog": "find", "argv": ["t", "-name", "a", "-exec", "nosuchcmd-prowl", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-notfound", "prog": "find", "argv": ["t", "-name", "a", "-exec", "nosuchcmd-prowl", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-no-terminator", "prog": "find", "argv": ["t", "-exec", "echo", "{}"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-not-last", "prog": "find", "argv": ["t", "-exec", "echo", "{}", "x", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-no-braces", "prog": "find", "argv": ["t", "-exec", "echo", "x", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-no-command", "prog": "find", "argv": ["t", "-exec", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-status-255", "prog": "find", "argv": ["t", "-name", "a", "-exec", "sh", "-c", "exit 255", ";", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-plus-255", "prog": "find", "argv": ["t", "-type", "f", "-exec", "sh", "-c", "exit 255", "sh", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-flush-order", "prog": "find", "argv": ["t", "-print", "-name", "a", "-exec", "echo", "E", "{}", ";"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-print0-plus", "prog": "find", "argv": ["t", "-type", "f", "-print0", "-exec", "echo", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-true-or-print", "prog": "find", "argv": ["t", "-exec", "true", ";", "-o", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-not-false", "prog": "find", "argv": ["t", "!", "-exec", "false", ";", "-print"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "exec-wide-plus", "prog": "find", "argv": ["t", "-type", "f", "-exec", "sh", "-c", "echo $#", "sh", "{}", "+"], "tree": {"gen": "wide", "seed": 7, "set": ["files=3000"], "at": "t"}}
+{"name": "exec-plus-batches", "prog": "find", "argv": ["t", "-type", "f", "-exec", "sh", "-c", "echo $#", "sh", "{}", "+"], "tree": {"gen": "wide", "seed": 7, "set": ["files=20000"], "at": "t"}}
+{"name": "exec-two-plus", "prog": "find", "argv": ["t", "-type", "f", "-exec", "echo", "A", "{}", "+", "-exec", "echo", "B", "{}", "+"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
