@@ -16,7 +16,7 @@ run's status); the exact digests only count how many also agree in order, never 
 same way. A case whose digest no longer matches its record is stale. A case is card-only when its record says so
 or the head's class rules do (`tools/oracle.py`'s `classify`: a table recorded under older rules may call hosted what
 the head knows to depend on the host). Card-only cases, cases this host does not run and cases with no record yet
-are counted and printed by name and reason, never run. Exit 1 on any difference, stale
+are counted and printed by name and reason, never run; the card-only ones are also counted by reason. Exit 1 on any difference, stale
 record or harness failure; 2 on a refusal.
 """
 import argparse, fnmatch, importlib.util, json, os, pathlib, sys, tempfile
@@ -84,6 +84,7 @@ KINDS = ('agree', 'in-order', 'reviewed', 'blocked', 'differ', 'stale', 'harness
 def replay(cases, head, table, bin_dir, host, reviews, blocked, scratch_root):
     """-> counts; prints one line per case that is not a plain agreement. `head` is None when there is no table."""
     counts = dict.fromkeys(KINDS, 0)
+    counts['reasons'] = {}
     if head is None:
         counts['no-table'] = len(cases)
         print('replay: no table: %d case(s) not replayed' % len(cases), flush=True)
@@ -103,9 +104,10 @@ def replay(cases, head, table, bin_dir, host, reviews, blocked, scratch_root):
         # head knows to depend on the host
         rule, rule_why, rule_macos = oracle.classify(case)
         if row.get('replay') != 'hosted' or rule != 'hosted':
+            why = row.get('why') if row.get('replay') != 'hosted' else rule_why
             counts['card-only'] += 1
-            print('CARD-ONLY %s (%s)' % (name, row.get('why') if row.get('replay') != 'hosted' else rule_why),
-                  flush=True)
+            counts['reasons'][why] = counts['reasons'].get(why, 0) + 1
+            print('CARD-ONLY %s (%s)' % (name, why), flush=True)
             continue
         if host == 'macos' and not (row.get('macos') and rule_macos):
             counts['not-this-host'] += 1
@@ -169,6 +171,8 @@ def main():
     except oracle.Refused as e:
         print('replay: REFUSED: %s' % e, flush=True)
         return 2
+    for why, n in sorted(counts['reasons'].items()):
+        print('CARD-ONLY-REASON %d %s' % (n, why), flush=True)
     print('REPLAY host=%s cases=%d %s' % (host, len(selected), ' '.join('%s=%d' % (k, counts[k]) for k in KINDS)),
           flush=True)
     return 1 if counts['differ'] or counts['stale'] or counts['harness'] else 0
