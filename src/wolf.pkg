@@ -1,0 +1,8 @@
+// prowl: find and xargs in wolf. Two programs over shared modules, each entry
+// marked `//! member: false`. No dependency but wolf-std.
+pkg {
+    name: "prowl",
+    version: "0.1.0",
+    edition: "1",
+    capabilities: [env, fs],
+}

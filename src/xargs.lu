@@ -1,0 +1,11 @@
+//! member: false
+
+// xargs, prowl's: compared byte for byte with GNU findutils 4.11.0's xargs.
+// Clean room: POSIX.1-2024's xargs, the findutils manual and --help, and
+// black-box runs of the pinned build. No findutils, gnulib, busybox, toybox,
+// BSD or fd source is read.
+use cli
+
+fn main() -> int {
+    cli.run("xargs")
+}

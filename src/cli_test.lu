@@ -1,0 +1,65 @@
+//! member: false
+
+use cli
+
+fn a(words: List[str]) -> List[List[byte]] {
+    var out: List[List[byte]] = []
+    for w in words { (mut out).push(w.bytes()) }
+    out
+}
+
+fn main() {
+    assert(cli.action(a(["find"])) == "refuse")
+    assert(cli.action(a(["find", "--help"])) == "help")
+    assert(cli.action(a(["find", "--version"])) == "version")
+    assert(cli.action(a(["find", "--version", "x"])) == "refuse")
+    assert(cli.action(a(["xargs", "-0"])) == "refuse")
+    assert(cli.version_lines("find")[0] == "find (prowl) 0.1.0")
+    assert(cli.version_lines("xargs")[0] == "xargs (prowl) 0.1.0")
+    assert(
+        cli.usage_lines("find")[0] ==
+            "Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]",
+    )
+    assert(cli.usage_lines("xargs")[0] == "Usage: xargs [OPTION]... [COMMAND [INITIAL-ARGS]...]")
+    assert(
+        cli.refusal("find", a(["find"])) ==
+            "find: walking '.' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("find", a(["find", "t"])) ==
+            "find: walking 't' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("find", a(["find", "-name"])) ==
+            "find: '-name' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("find", a(["find", "("])) == "find: '(' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("find", a(["find", "-"])) ==
+            "find: walking '-' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("find", a(["find", "--help", "x"])) ==
+            "find: '--help' with more arguments is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("xargs", a(["xargs"])) ==
+            "xargs: reading items from standard input is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("xargs", a(["xargs", "-0"])) ==
+            "xargs: option '-0' is not implemented in this build yet",
+    )
+    assert(
+        cli.refusal("xargs", a(["xargs", "echo"])) ==
+            "xargs: running 'echo' is not implemented in this build yet",
+    )
+    var bad: List[List[byte]] = ["find".bytes()]
+    (mut bad).push([255 as byte])
+    assert(
+        cli.refusal("find", bad) ==
+            "find: an argument that is not UTF-8 is not handled by this build yet",
+    )
+}

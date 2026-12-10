@@ -1,0 +1,104 @@
+//! The command line of this first build, for both programs. Each program
+//! answers `--help` and `--version` alone, in prowl's own words, and refuses
+//! everything else by name on standard error with status 1. The first line of
+//! each usage text is GNU findutils 4.11.0's (its `--help`, measured); the
+//! rest is prowl's. GNU's programs name themselves `find:` and `xargs:`
+//! whatever argv[0] is, and so does prowl.
+
+/// prowl's release, the one the version lines name.
+pub fn release() -> str {
+    "0.1.0"
+}
+
+/// The version text of `prog` ("find" or "xargs").
+pub fn version_lines(prog: str) -> List[str] {
+    let r = release()
+    ["{prog} (prowl) {r}", "GPL-3.0-or-later with the wolf Training Data Permission."]
+}
+
+/// The usage line of `prog`, as GNU findutils 4.11.0 prints it.
+pub fn usage_line(prog: str) -> str {
+    if prog == "xargs" {
+        return "Usage: xargs [OPTION]... [COMMAND [INITIAL-ARGS]...]"
+    }
+    "Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]"
+}
+
+/// The usage text of `prog`.
+pub fn usage_lines(prog: str) -> List[str] {
+    [
+        usage_line(prog),
+        "",
+        "This build of prowl's {prog} answers --help and --version, and refuses",
+        "everything else by name.",
+        "",
+        "      --help     display this help and exit",
+        "      --version  output version information and exit",
+        "",
+        "prowl home page: <https://github.com/wolffe-lang/prowl>.",
+    ]
+}
+
+/// What to do with argv (argv[0] first): "help" or "version" for those
+/// options alone, "refuse" otherwise.
+pub fn action(args: List[List[byte]]) -> str {
+    if args.len == 2 {
+        let first = text(args[1])
+        if first == "--help" { return "help" }
+        if first == "--version" { return "version" }
+    }
+    "refuse"
+}
+
+/// The refusal for argv, naming what this build does not do.
+pub fn refusal(prog: str, args: List[List[byte]]) -> str {
+    if args.len <= 1 {
+        if prog == "xargs" {
+            return "xargs: reading items from standard input is not implemented in this build yet"
+        }
+        return "find: walking '.' is not implemented in this build yet"
+    }
+    let raw = args[1]
+    let first = text(raw)
+    if raw.len > 0 && first == "" {
+        return "{prog}: an argument that is not UTF-8 is not handled by this build yet"
+    }
+    if first == "--help" || first == "--version" {
+        return "{prog}: '{first}' with more arguments is not implemented in this build yet"
+    }
+    if prog == "xargs" {
+        if first.starts_with("-") && first.len > 1 {
+            return "xargs: option '{first}' is not implemented in this build yet"
+        }
+        return "xargs: running '{first}' is not implemented in this build yet"
+    }
+    if first.starts_with("-") && first.len > 1 ||
+        first == "(" ||
+        first == ")" ||
+        first == "!" ||
+        first == "," {
+        return "find: '{first}' is not implemented in this build yet"
+    }
+    "find: walking '{first}' is not implemented in this build yet"
+}
+
+/// The program's whole run for this build: the status it exits with.
+pub fn run(prog: str) -> int {
+    let args = env_args_bytes()
+    let what = action(args)
+    if what == "version" {
+        for line in version_lines(prog) { print(line) }
+        return 0
+    }
+    if what == "help" {
+        for line in usage_lines(prog) { print(line) }
+        return 0
+    }
+    eprint(refusal(prog, args))
+    1
+}
+
+/// An argument as text: "" when its bytes are not UTF-8.
+fn text(raw: List[byte]) -> str {
+    str_from_utf8(raw) else ""
+}
