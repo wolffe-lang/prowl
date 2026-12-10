@@ -67,9 +67,15 @@ def refuse(text):
     sys.exit(2)
 
 
+NOT_HEX = str.maketrans('0123456789abcdef', 'ghijklmnopqrstuv')
+
+
 def name(s, i, lo, hi, alpha=ALPHA):
+    # A random stem, then the entry's index in hex. The stem never ends in a hex digit, so the index is the name's
+    # trailing hex digits and reads back: no two entries share a name ('k3' + 'c4bb' and 'k' + '3c4bb' did).
     n = lo + s.below(hi - lo + 1)
     stem = ''.join(alpha[s.below(len(alpha))] for _ in range(max(1, n - 8)))
+    stem = stem[:-1] + stem[-1].translate(NOT_HEX)
     return ('%s%x' % (stem, i))[:hi]
 
 
