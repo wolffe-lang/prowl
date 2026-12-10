@@ -1,0 +1,11 @@
+#!/bin/sh
+# Shape of wolffe-lang/molt 81fa259f tools/oracle; own code.
+# GNU findutils / prowl byte differential (tools/oracle.py), in the oracle container;
+# --field runs on the host against a local GNU findutils and never gates; --self-test
+# runs the harness's own rows anywhere.
+set -eu
+PROWL_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$PROWL_ROOT"
+case " $* " in *" --field "* | *" --self-test "*) exec python3 -I tools/oracle.py "$@" ;; esac
+if [ "${PROWL_IN_CONTAINER:-}" != 1 ]; then exec tools/in-container tools/oracle "$@"; fi
+exec python3 -I tools/oracle.py "$@"

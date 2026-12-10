@@ -1,0 +1,23 @@
+#!/bin/sh
+# Adapted from wolffe-lang/molt 81fa259f tools/in-container (scent bc3be25a's); own code.
+# in-container — run a command in the oracle image, as the calling user.
+#
+#   tools/in-container COMMAND [ARG...]
+#
+# The image is localhost/prowl-oracle (ci/oracle.Containerfile), restored or built offline by ci/oracle-image,
+# which refuses by name while ci/oracle-inputs.lock pins no package. The container runs as the caller's uid and
+# gid, so files it writes under the checkout stay the caller's: podman maps the user with keep-id, docker takes
+# it as given. It has no network. HOME is /tmp inside. $PROWL_ENGINE picks the engine (default podman),
+# $PROWL_CONTAINER_ARGS adds run arguments.
+set -eu
+PROWL_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+engine=${PROWL_ENGINE:-podman}
+image=${PROWL_IMAGE:-localhost/prowl-oracle}
+"$engine" image inspect "$image" >/dev/null 2>&1 || PROWL_ENGINE=$engine python3 -I "$PROWL_ROOT/ci/oracle-image"
+# target/ is made here, by the calling user, before the engine runs.
+mkdir -p "$PROWL_ROOT/target"
+user="--user $(id -u):$(id -g)"
+case "$(basename "$engine")" in podman*) user="--userns=keep-id $user" ;; esac
+# shellcheck disable=SC2086
+exec "$engine" run --rm --network none ${PROWL_CONTAINER_ARGS:-} $user -e HOME=/tmp -e PROWL_IN_CONTAINER=1 \
+    -e GITHUB_SHA -e GITHUB_ACTIONS -e LC_ALL=C -v "$PROWL_ROOT:/work/prowl:Z" -w /work/prowl "$image" "$@"
