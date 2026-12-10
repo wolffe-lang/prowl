@@ -9,7 +9,8 @@ Shape of wolffe-lang/molt 81fa259f tools/oracle.py; own code.
 A case (tests/cases/*.jsonl, one JSON object a line) names `name`, `prog` ("find" or "xargs") and `argv` (after
 argv[0]; an item may be {"hex": ...} for bytes that are not UTF-8), and may give `stdin` ({"text": ...} or
 {"hex": ...}), `env`, `cwd` (inside the case directory), `merged` (also compare the single-pipe interleaving of
-stdout and stderr), `hosts` (["linux"] for a Linux-only case) and `tree`: either a generator call {"gen": TREE,
+stdout and stderr), `hosts` (["linux"] for a Linux-only case), `fs` ("tmpfs": the tree is built under
+$PROWL_TMPFS, a tmpfs mount the caller provides; without it the case is skipped by name and counted) and `tree`: either a generator call {"gen": TREE,
 "seed": N, "set": [...], "at": DIR} (tools/mktree) or {"entries": [...]}, each {"d": PATH} | {"f": PATH,
 "size": N, "mode": "644"} | {"l": PATH, "to": TARGET} | {"p": PATH} | {"h": PATH, "of": PATH}.
 
@@ -159,23 +160,53 @@ def run_one(binary, prog, case, work, home, merged=False):
         return ['', 'HARNESS TIMEOUT', 124]
 
 
+def runnable(cases, host, env):
+    """-> (the cases this host runs, [(name, why)] for those it skips by name). A case for another host is not
+    this host's at all; a tmpfs case without $PROWL_TMPFS is skipped and counted."""
+    run, skipped = [], []
+    for c in cases:
+        if host not in c.get('hosts', [host]):
+            continue
+        if c.get('fs') == 'tmpfs' and not env.get('PROWL_TMPFS'):
+            skipped.append((c['name'], 'needs PROWL_TMPFS, a tmpfs mount'))
+            continue
+        run.append(c)
+    return run, skipped
+
+
 def compare(case, gnu_bin, ours_bin, scratch):
     """-> ({'gnu': outcome, 'prowl': outcome}, harness failure text or None). One tree, both programs."""
-    work = scratch / 'tree'
     home = scratch / 'home'
-    work.mkdir(parents=True)
     home.mkdir(parents=True)
-    make_tree(work, case.get('tree'))
-    before = read_tree(work)
-    got = {}
-    for who, binary in (('gnu', gnu_bin), ('prowl', ours_bin)):
-        outcome = run_one(binary, case['prog'], case, work, home)
-        if case.get('merged'):
-            outcome.append(run_one(binary, case['prog'], case, work, home, merged=True))
-        got[who] = outcome
-        if read_tree(work) != before:
-            return got, '%s changed the tree' % who
-    return got, None
+    on_tmpfs = case.get('fs') == 'tmpfs'
+    if on_tmpfs:
+        if not os.environ.get('PROWL_TMPFS'):
+            refuse('%s needs PROWL_TMPFS, a tmpfs mount' % case['name'])
+        base = pathlib.Path(os.environ['PROWL_TMPFS']) / 'prowl-oracle'
+        work = base / case['name']
+        MKTREE.remove(work)
+    else:
+        work = scratch / 'tree'
+    work.mkdir(parents=True)
+    try:
+        make_tree(work, case.get('tree'))
+        before = read_tree(work)
+        got = {}
+        for who, binary in (('gnu', gnu_bin), ('prowl', ours_bin)):
+            outcome = run_one(binary, case['prog'], case, work, home)
+            if case.get('merged'):
+                outcome.append(run_one(binary, case['prog'], case, work, home, merged=True))
+            got[who] = outcome
+            if read_tree(work) != before:
+                return got, '%s changed the tree' % who
+        return got, None
+    finally:
+        if on_tmpfs:
+            MKTREE.remove(work)
+            try:
+                base.rmdir()
+            except OSError:
+                pass
 
 
 def verdict(case, got, reviews, blocked):
@@ -260,14 +291,16 @@ def main():
     try:
         cases = load_cases(ROOT / 'tests' / 'cases')
         host = 'linux' if sys.platform.startswith('linux') else 'macos'
-        cases = [c for c in cases if host in c.get('hosts', [host])]
-        selected = [c for c in cases if not a.only or fnmatch.fnmatchcase(c['name'], a.only)]
+        cases = [c for c in cases if not a.only or fnmatch.fnmatchcase(c['name'], a.only)]
+        selected, skipped = runnable(cases, host, os.environ)
+        for name, why in skipped:
+            print('SKIP %s (%s)' % (name, why), flush=True)
         out = ROOT / 'target' / 'oracle'
         MKTREE.remove(out)
         out.mkdir(parents=True)
         if not selected:
             print('oracle: 0 cases: nothing to compare', flush=True)
-            (out / 'summary.json').write_text(json.dumps({'cases': 0}) + '\n')
+            (out / 'summary.json').write_text(json.dumps({'cases': 0, 'skipped': len(skipped)}) + '\n')
             return 0
         refs = field() if a.field else pinned(a.bin)
         reviews = json.loads((ROOT / 'tests' / 'divergences.json').read_text())
@@ -276,7 +309,8 @@ def main():
     except Refused as e:
         print('oracle: REFUSED: %s' % e, flush=True)
         return 2
-    (out / 'summary.json').write_text(json.dumps(dict(counts, cases=len(selected)), sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(dict(counts, cases=len(selected), skipped=len(skipped)),
+                                                 sort_keys=True) + '\n')
     if a.field:
         return 0
     return 1 if any(counts[k] for k in ('differ', 'stale-reviewed', 'stale-blocked', 'harness')) else 0
