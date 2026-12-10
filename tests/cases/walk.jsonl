@@ -23,3 +23,4 @@
 {"name": "walk-dash-start", "prog": "find", "argv": ["-dash"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
 {"name": "walk-name-trailing", "prog": "find", "argv": ["t/sub/", "-name", "sub"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
 {"name": "walk-dangling-l", "prog": "find", "argv": ["-L", "t/dangling"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "walk-mount", "prog": "find", "argv": ["t", "-mount"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
