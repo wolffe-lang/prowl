@@ -3,16 +3,27 @@
 //! as `-path` wants), `?` any one byte, `[...]` one byte of a set (`!` or
 //! `^` first negates; `a-z` is a range; a `]` first is literal; `\` makes
 //! the next byte a member, so `[\]` has no closing `]`; a `[` with no closing
-//! `]` is literal), and `\` makes the next byte literal. As GNU's find
-//! answers (measured on Linux, the glob-* rows), a pattern that ends in an
-//! unescaped `\`, or reaches its end in the middle of a range inside a
-//! bracket (`[*-`), matches nothing. `fold` compares ASCII letters without
-//! case. Own code (the shape of pelt's pattern matcher; no other matcher's
-//! source read).
+//! `]` is literal), and `\` makes the next byte literal. In a set, POSIX's
+//! bracket classes are the C locale's (`[:alpha:]` and the eleven others,
+//! ASCII only), and `[.c.]` and `[=c=]` are the byte c. As GNU's find answers
+//! (measured on Linux, the glob-* rows), a pattern that ends in an unescaped
+//! `\`, or reaches its end in the middle of a range inside a bracket (`[*-`),
+//! matches nothing; so does one naming an unknown class, or a class as a
+//! range's end (the class rows' first take measures these). `fold` compares
+//! ASCII letters without case, and a class then takes a letter whose other
+//! case it holds. Own code (the shape of pelt's pattern matcher; no other
+//! matcher's source read).
 
 fn lower(c: int) -> int {
     if c >= 65 && c <= 90 {
         return c + 32
+    }
+    c
+}
+
+fn upper(c: int) -> int {
+    if c >= 97 && c <= 122 {
+        return c - 32
     }
     c
 }
@@ -24,10 +35,125 @@ fn same(a: int, b: int, fold: bool) -> bool {
     a == b
 }
 
+// The class `p[a..b)` names, 0 to 11 in POSIX's order, or -1 when none.
+fn class_named(p: List[byte], a: int, b: int) -> int {
+    var name = List[byte]()
+    var i = a
+    while i < b {
+        (mut name).push(p[i])
+        i = i + 1
+    }
+    let s = str_from_utf8(name) else ""
+    let names = [
+        "alnum",
+        "alpha",
+        "blank",
+        "cntrl",
+        "digit",
+        "graph",
+        "lower",
+        "print",
+        "punct",
+        "space",
+        "upper",
+        "xdigit",
+    ]
+    var k = 0
+    while k < names.len {
+        if names[k] == s {
+            return k
+        }
+        k = k + 1
+    }
+    -1
+}
+
+// Whether byte `c` is in class `id`, the C locale's.
+fn class_has(id: int, c: int) -> bool {
+    let digit = c >= 48 && c <= 57
+    let up = c >= 65 && c <= 90
+    let low = c >= 97 && c <= 122
+    let graph = c >= 33 && c <= 126
+    if id == 0 {
+        return digit || up || low
+    }
+    if id == 1 {
+        return up || low
+    }
+    if id == 2 {
+        return c == 32 || c == 9
+    }
+    if id == 3 {
+        return c >= 0 && c < 32 || c == 127
+    }
+    if id == 4 {
+        return digit
+    }
+    if id == 5 {
+        return graph
+    }
+    if id == 6 {
+        return low
+    }
+    if id == 7 {
+        return c >= 32 && c <= 126
+    }
+    if id == 8 {
+        return graph && !digit && !up && !low
+    }
+    if id == 9 {
+        return c == 32 || c >= 9 && c <= 13
+    }
+    if id == 10 {
+        return up
+    }
+    if id == 11 {
+        return digit || c >= 65 && c <= 70 || c >= 97 && c <= 102
+    }
+    false
+}
+
+// A bracket element at `j` inside a set: [kind, value, next]. Kind 1 is a
+// class (`[:name:]`, value its number), 2 a byte (`[.c.]` or `[=c=]`), -1 a
+// form that makes the pattern match nothing (an unknown class, a symbol of
+// more than one byte), 0 none (`[` is then an ordinary member). `next` is the
+// index after the element.
+fn element(p: List[byte], j: int) -> List[int] {
+    if j + 1 >= p.len || p[j] as int != 91 {
+        return [0, 0, j]
+    }
+    let k = p[j + 1] as int
+    if k != 58 && k != 46 && k != 61 {
+        return [0, 0, j]
+    }
+    var e = j + 2
+    while e + 1 < p.len {
+        if p[e] as int == k && p[e + 1] as int == 93 {
+            break
+        }
+        e = e + 1
+    }
+    if e + 1 >= p.len {
+        return [0, 0, j]
+    }
+    if k == 58 {
+        let id = class_named(p, j + 2, e)
+        if id < 0 {
+            return [-1, 0, e + 2]
+        }
+        return [1, id, e + 2]
+    }
+    if e - (j + 2) != 1 {
+        return [-1, 0, e + 2]
+    }
+    [2, p[j + 2] as int, e + 2]
+}
+
 // The end of the bracket expression that starts at `i` (the index of the
 // byte after its closing `]`); -1 when it has no closing `]` (its `[` is then
-// literal); -2 when the pattern ends in the middle of a range in it (the
-// pattern then matches nothing).
+// literal); -2 when the pattern can match nothing: it ends in the middle of a
+// range in the set, or the set names an unknown class or a class as a range's
+// end.
 fn bracket_end(p: List[byte], i: int) -> int {
     var j = i + 1
     if j < p.len && (p[j] as int == 33 || p[j] as int == 94) {
@@ -39,8 +165,21 @@ fn bracket_end(p: List[byte], i: int) -> int {
             return j + 1
         }
         first = false
-        // one member: a byte, or `\` and the byte after it
-        if p[j] as int == 92 {
+        // one member: a class, a symbol, a byte, or `\` and the byte after it
+        let el = element(p, j)
+        if el[0] == -1 {
+            return -2
+        }
+        if el[0] == 1 {
+            j = el[2]
+            if j + 1 < p.len && p[j] as int == 45 && p[j + 1] as int != 93 {
+                return -2
+            }
+            continue
+        }
+        if el[0] == 2 {
+            j = el[2]
+        } else if p[j] as int == 92 {
             if j + 1 >= p.len {
                 return -1
             }
@@ -55,7 +194,13 @@ fn bracket_end(p: List[byte], i: int) -> int {
             }
             if p[j + 1] as int != 93 {
                 j = j + 1
-                if p[j] as int == 92 {
+                let eh = element(p, j)
+                if eh[0] == 1 || eh[0] == -1 {
+                    return -2
+                }
+                if eh[0] == 2 {
+                    j = eh[2]
+                } else if p[j] as int == 92 {
                     if j + 1 >= p.len {
                         return -2
                     }
@@ -86,15 +231,33 @@ fn in_bracket(p: List[byte], i: int, end: int, c: int, fold: bool) -> bool {
             break
         }
         first = false
-        if lo == 92 {
-            j = j + 1
-            lo = p[j] as int
+        let el = element(p, j)
+        if el[0] == 1 {
+            if class_has(el[1], c) ||
+                fold && (class_has(el[1], lower(c)) || class_has(el[1], upper(c))) {
+                hit = true
+            }
+            j = el[2]
+            continue
         }
-        j = j + 1
+        if el[0] == 2 {
+            lo = el[1]
+            j = el[2]
+        } else {
+            if lo == 92 {
+                j = j + 1
+                lo = p[j] as int
+            }
+            j = j + 1
+        }
         if j + 1 < end - 1 && p[j] as int == 45 {
             var hi = p[j + 1] as int
             var width = 2
-            if hi == 92 {
+            let eh = element(p, j + 1)
+            if eh[0] == 2 {
+                hi = eh[1]
+                width = eh[2] - j
+            } else if hi == 92 {
                 hi = p[j + 2] as int
                 width = 3
             }
