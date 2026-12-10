@@ -1,0 +1,20 @@
+{"name": "perm-exact", "prog": "find", "argv": ["t", "-perm", "644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-all", "prog": "find", "argv": ["t", "-perm", "-644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-any", "prog": "find", "argv": ["t", "-perm", "/111"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-all", "prog": "find", "argv": ["t", "-perm", "-u+x"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-any", "prog": "find", "argv": ["t", "-perm", "/u=x,g=x"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-exact", "prog": "find", "argv": ["t", "-perm", "u=rwx,go=rx"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-plus", "prog": "find", "argv": ["t", "-perm", "+111"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-setuid", "prog": "find", "argv": ["t", "-perm", "-4000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-setgid", "prog": "find", "argv": ["t", "-perm", "-2000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sticky", "prog": "find", "argv": ["t", "-perm", "-1000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-bad-digit", "prog": "find", "argv": ["t", "-perm", "999"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-bad-sym", "prog": "find", "argv": ["t", "-perm", "u+q"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-any-zero", "prog": "find", "argv": ["t", "-perm", "/000"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-g-w", "prog": "find", "argv": ["t", "-perm", "-g+w"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-a-r", "prog": "find", "argv": ["t", "-perm", "a=r"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-comma-any", "prog": "find", "argv": ["t", "-perm", "/g+w,o+w"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-leading-zero", "prog": "find", "argv": ["t", "-perm", "0644"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-sym-big-x", "prog": "find", "argv": ["t", "-perm", "-u=rwX"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-missing", "prog": "find", "argv": ["t", "-perm"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "perm-empty", "prog": "find", "argv": ["t", "-perm", ""], "tree": {"gen": "modes", "seed": 7, "at": "t"}}

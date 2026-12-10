@@ -1,0 +1,10 @@
+{"name": "user-uid-0", "prog": "find", "argv": ["t", "-user", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "group-gid-0", "prog": "find", "argv": ["t", "-group", "0"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-nosuch", "prog": "find", "argv": ["t", "-user", "nosuchuser-prowl"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "group-nosuch", "prog": "find", "argv": ["t", "-group", "nosuchgroup-prowl"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-empty", "prog": "find", "argv": ["t", "-user", ""], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-missing", "prog": "find", "argv": ["t", "-user"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-uid-unknown", "prog": "find", "argv": ["t", "-user", "4242"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-not-root-name", "prog": "find", "argv": ["t", "-not", "-user", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "user-root-name", "prog": "find", "argv": ["t", "-user", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
+{"name": "group-root-name", "prog": "find", "argv": ["t", "-group", "root"], "tree": {"gen": "basic", "seed": 7, "at": "t"}, "hosts": ["linux"]}

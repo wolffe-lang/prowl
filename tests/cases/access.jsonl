@@ -1,0 +1,10 @@
+{"name": "access-executable", "prog": "find", "argv": ["t", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-readable", "prog": "find", "argv": ["t", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-writable", "prog": "find", "argv": ["t", "-writable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-not-executable", "prog": "find", "argv": ["t", "!", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-not-readable", "prog": "find", "argv": ["t", "!", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-file-executable", "prog": "find", "argv": ["t", "-type", "f", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-dir-writable", "prog": "find", "argv": ["t", "-type", "d", "-writable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-link-executable", "prog": "find", "argv": ["t", "-type", "l", "-executable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-l-readable", "prog": "find", "argv": ["-L", "t", "-readable"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
+{"name": "access-executable-print0", "prog": "find", "argv": ["t", "-executable", "-print0"], "tree": {"gen": "modes", "seed": 7, "at": "t"}}
