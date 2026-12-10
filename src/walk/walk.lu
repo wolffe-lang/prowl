@@ -700,17 +700,18 @@ fn is_open(w: Walker, dev: int, ino: int) -> bool {
 
 // Under -L, the kind of what the link `name` in the held directory `dir`
 // (printed as `child`) names: its target's; 3 when it dangles (GNU prints a
-// dangling link as itself); -9 after a diagnostic, the entry then neither
-// printed nor entered: a link cycle, a directory that is one of the held
-// ones (measured: loop-L, also past -maxdepth in loop-HL-order), or another
-// refusal (a stated guess: only a missing target falls back to the link;
-// loop-L-link-locked).
+// dangling link as itself), and 3 after the diagnostic when the target is
+// out of reach for want of permission (measured: loop-L-link-locked, the
+// link reported, then evaluated as itself); -9 after a diagnostic, the entry
+// then neither printed nor entered: a link cycle, a directory that is one
+// of the held ones (measured: loop-L, also past -maxdepth in
+// loop-HL-order), or another refusal.
 fn followed(mut w: Walker, child: List[byte], dir: int, name: str) -> int {
     let i = fs.stat_at(view(dir), name) else |e| match e {
         not_found => { return 3 },
         denied => {
             diag(mut w, copy child, "Permission denied")
-            return -9
+            return 3
         },
         invalid => {
             let why = host_why("Input/output error")
