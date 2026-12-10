@@ -27,16 +27,145 @@ _spec.loader.exec_module(oracle)
 
 def load_table(path):
     """-> (head, {name: row}), or (None, {}) when there is no table."""
-    raise NotImplementedError('replay: load_table')
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return None, {}
+    lines = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    if not lines or lines[0].get('record') != 1:
+        oracle.refuse('%s does not start with a record head' % path)
+    return lines[0], {x['name']: x for x in lines[1:]}
+
+
+def same(want, got, merged):
+    """Whether two outcomes in the table's form agree as a replay compares them: the status, each stream's records
+    and, for a merged case, the merged run's status."""
+    if want['status'] != got['status'] or want['stdout']['records_sha256'] != got['stdout']['records_sha256']:
+        return False
+    if want['stderr']['records_sha256'] != got['stderr']['records_sha256']:
+        return False
+    if merged and (want.get('merged') or {}).get('status') != (got.get('merged') or {}).get('status'):
+        return False
+    return True
+
+
+def why_not(want, got):
+    """The first part that differs, for the report."""
+    if want['status'] != got['status']:
+        return 'status %s, GNU %s' % (got['status'], want['status'])
+    if want['stdout']['records_sha256'] != got['stdout']['records_sha256']:
+        return 'stdout: %d records, GNU %d' % (got['stdout']['records'], want['stdout']['records'])
+    if want['stderr']['records_sha256'] != got['stderr']['records_sha256']:
+        return 'stderr: %r, GNU %r' % ((got['stderr'].get('text') or '')[:160], (want['stderr'].get('text') or '')[:160])
+    return 'merged status %s, GNU %s' % ((got.get('merged') or {}).get('status'), (want.get('merged') or {}).get('status'))
+
+
+def run_prowl(case, binary, scratch):
+    """-> (outcome, harness failure or None): prowl on a fresh tree, the tree read before and after."""
+    home = scratch / 'home'
+    home.mkdir(parents=True)
+    work = scratch / 'tree'
+    work.mkdir(parents=True)
+    oracle.make_tree(work, case.get('tree'))
+    before = oracle.read_tree(work)
+    outcome = oracle.run_one(binary, case['prog'], case, work, home)
+    if case.get('merged'):
+        outcome.append(oracle.run_one(binary, case['prog'], case, work, home, merged=True))
+    if oracle.read_tree(work) != before:
+        return outcome, 'prowl changed the tree'
+    return outcome, None
+
+
+KINDS = ('agree', 'in-order', 'reviewed', 'blocked', 'differ', 'stale', 'harness', 'card-only', 'not-this-host',
+         'unrecorded', 'no-table')
 
 
 def replay(cases, head, table, bin_dir, host, reviews, blocked, scratch_root):
     """-> counts; prints one line per case that is not a plain agreement. `head` is None when there is no table."""
-    raise NotImplementedError('replay: replay')
+    counts = dict.fromkeys(KINDS, 0)
+    if head is None:
+        counts['no-table'] = len(cases)
+        print('replay: no table: %d case(s) not replayed' % len(cases), flush=True)
+        return counts
+    for case in cases:
+        name = case['name']
+        row = table.get(name)
+        if row is None:
+            counts['unrecorded'] += 1
+            print('UNRECORDED %s (no record yet: the next run of the oracle image records it)' % name, flush=True)
+            continue
+        if row.get('case_sha256') != oracle.case_sha(case):
+            counts['stale'] += 1
+            print('STALE %s (the case moved since its record: record it again)' % name, flush=True)
+            continue
+        if row.get('replay') != 'hosted':
+            counts['card-only'] += 1
+            print('CARD-ONLY %s (%s)' % (name, row.get('why')), flush=True)
+            continue
+        if host == 'macos' and not row.get('macos'):
+            counts['not-this-host'] += 1
+            print('NOT-THIS-HOST %s (GNU\'s Linux result is not the bar on macOS)' % name, flush=True)
+            continue
+        if not row.get('gnu'):
+            counts['harness'] += 1
+            print('HARNESS %s (the record holds no outcome: %s)' % (name, row.get('harness')), flush=True)
+            continue
+        scratch = scratch_root / name
+        try:
+            outcome, broken = run_prowl(case, (bin_dir / case['prog']).resolve(), scratch)
+        finally:
+            oracle.MKTREE.remove(scratch)
+        if broken:
+            counts['harness'] += 1
+            print('HARNESS %s (%s)' % (name, broken), flush=True)
+            continue
+        merged = bool(case.get('merged'))
+        got = oracle.gnu_entry(outcome, merged)
+        want = row['gnu']
+        if same(want, got, merged):
+            counts['agree'] += 1
+            if want['stdout']['sha256'] == got['stdout']['sha256'] and want['stderr']['sha256'] == got['stderr']['sha256']:
+                counts['in-order'] += 1
+            continue
+        entry = reviews.get(name) or blocked.get(name)
+        kind = 'reviewed' if name in reviews else 'blocked'
+        if entry and entry.get('case_sha256') == row['case_sha256'] and entry.get('prowl') \
+                and same(oracle.gnu_entry(entry['prowl'], merged), got, merged):
+            counts[kind] += 1
+            continue
+        counts['differ'] += 1
+        print('DIFFER %s (%s)' % (name, why_not(want, got)), flush=True)
+    return counts
 
 
 def main():
-    raise NotImplementedError('replay: main')
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--bin', default='target/native')
+    ap.add_argument('--table', default=str(ROOT / 'tests' / 'gnu-record.jsonl'))
+    ap.add_argument('--only')
+    a = ap.parse_args()
+    host = 'linux' if sys.platform.startswith('linux') else 'macos'
+    try:
+        cases = oracle.load_cases(ROOT / 'tests' / 'cases')
+        cases = [c for c in cases if not a.only or fnmatch.fnmatchcase(c['name'], a.only)]
+        selected, skipped = oracle.runnable(cases, host, {'PROWL_TMPFS': 'replay'})
+        head, table = load_table(a.table)
+        if head is not None:
+            print('replay: %s, recorded %s at %s in %s (find %s, %s)' % (
+                a.table, head.get('recorded'), head.get('prowl', '')[:12], head.get('image'),
+                head.get('find_sha256', '')[:12], head.get('libc')), flush=True)
+        reviews = json.loads((ROOT / 'tests' / 'divergences.json').read_text())
+        blocked = json.loads((ROOT / 'tests' / 'upstream-blocked.json').read_text())
+        scratch = pathlib.Path(tempfile.mkdtemp(prefix='replay-'))
+        try:
+            counts = replay(selected, head, table, ROOT / a.bin, host, reviews, blocked, scratch)
+        finally:
+            oracle.MKTREE.remove(scratch)
+    except oracle.Refused as e:
+        print('replay: REFUSED: %s' % e, flush=True)
+        return 2
+    print('REPLAY host=%s cases=%d %s' % (host, len(selected), ' '.join('%s=%d' % (k, counts[k]) for k in KINDS)),
+          flush=True)
+    return 1 if counts['differ'] or counts['stale'] or counts['harness'] else 0
 
 
 def self_test():
