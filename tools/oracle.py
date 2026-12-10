@@ -36,7 +36,7 @@ version line can name an older C library than the one the programs load). --fiel
 $PROWL_FIELD_XARGS, else gfind and gxargs) and never gates. --self-test runs the harness's own rows against
 stand-in programs and reads no case.
 """
-import argparse, fnmatch, hashlib, json, os, pathlib, shutil, stat, subprocess, sys, tempfile, tomllib
+import argparse, fnmatch, hashlib, json, os, pathlib, shutil, stat, subprocess, sys, tempfile, time, tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROGS = ('find', 'xargs')
@@ -275,8 +275,82 @@ def compare(case, gnu_bin, ours_bin, scratch):
                 pass
 
 
+def case_sha(case):
+    """The digest that pins a case: its JSON with sorted keys."""
+    return hashlib.sha256(json.dumps(case, sort_keys=True).encode()).hexdigest()
+
+
+def records(data):
+    """-> (count, sha256) of a stream as a set of records: NUL-terminated where it holds a NUL, lines otherwise,
+    sorted bytewise, each with its terminator. Directory order is the file system's, so a replay on another host
+    compares these; the exact digest stays beside them."""
+    term = b'\0' if b'\0' in data else b'\n'
+    parts = data.split(term)
+    if parts and parts[-1] == b'':
+        parts.pop()
+    parts.sort()
+    return len(parts), hashlib.sha256(b''.join(x + term for x in parts)).hexdigest()
+
+
+# Cases whose GNU result depends on the host the oracle image ran on: replayed only under the live oracle.
+CARD_ONLY = (
+    (lambda c: c.get('fs') == 'tmpfs' or c['name'].startswith('order-'),
+     'directory order on a named file system (ext4, or tmpfs, blocks past 10,000)'),
+    (lambda c: c['name'].startswith('xdev-') and c['name'] != 'xdev-tree', "the oracle container's mounts under /dev"),
+    (lambda c: 'depth=10000' in json.dumps(c.get('tree') or {}), 'the 10,000-deep chain'),
+    (lambda c: c['name'].startswith(('user-', 'group-')) or '-user' in c['argv'] or '-group' in c['argv'],
+     "account names and owners: the image's /etc/passwd and the container's user"),
+)
+# Families whose GNU result on Linux holds nothing of the operating system's, so it is the bar on macOS too.
+NOT_ON_MACOS = ('help-', 'version-', 'deep-', 'nofile-', 'blocked-', 'bytes-')
+
+
+def classify(case):
+    """-> (replay, why, macos): "hosted" or "card-only" with the reason, and whether the record is macOS's bar."""
+    for test, why in CARD_ONLY:
+        if test(case):
+            return 'card-only', why, False
+    macos = case.get('hosts') != ['linux'] and not case['name'].startswith(NOT_ON_MACOS)
+    return 'hosted', '', macos
+
+
+def gnu_entry(outcome, merged):
+    """GNU's outcome as the table keeps it: the status, each stream's exact digest and its records' digest, and
+    standard error's text when short."""
+    out = bytes.fromhex(outcome[0])
+    err = outcome[1].encode('latin-1')
+    n, rs = records(out)
+    entry = {'status': outcome[2],
+             'stdout': {'sha256': hashlib.sha256(out).hexdigest(), 'bytes': len(out), 'records': n,
+                        'records_sha256': rs},
+             'stderr': {'sha256': hashlib.sha256(err).hexdigest(), 'records_sha256': records(err)[1],
+                        'text': outcome[1] if len(err) <= 4096 else None}}
+    if merged and len(outcome) > 3:
+        m = bytes.fromhex(outcome[3][0])
+        entry['merged'] = {'status': outcome[3][1], 'records_sha256': records(m)[1]}
+    return entry
+
+
+def record_head(refs):
+    """The table's first line: what made it."""
+    commit = os.environ.get('PROWL_RECORD_COMMIT', '')
+    if not commit:
+        try:
+            commit = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], capture_output=True, text=True,
+                                    timeout=20).stdout.strip()
+        except OSError:
+            commit = ''
+    head = {'record': 1, 'recorded': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'prowl': commit,
+            'image': os.environ.get('PROWL_IMAGE', ''), 'libc': ''}
+    for prog in PROGS:
+        head[prog + '_sha256'] = hashlib.sha256(pathlib.Path(refs[prog]).read_bytes()).hexdigest() if prog in refs else ''
+    if os.path.exists(LIBC):
+        head['libc'] = libc_line()
+    return head
+
+
 def verdict(case, got, reviews, blocked):
-    sha = hashlib.sha256(json.dumps(case, sort_keys=True).encode()).hexdigest()
+    sha = case_sha(case)
     entry = reviews.get(case['name']) or blocked.get(case['name'])
     kind = 'reviewed' if case['name'] in reviews else 'blocked'
     if got['gnu'] == got['prowl']:
@@ -322,8 +396,12 @@ def field():
     return refs
 
 
-def oracle(cases, refs, bin_dir, out, reviews, blocked, label):
+def oracle(cases, refs, bin_dir, out, reviews, blocked, label, record=None):
     counts = dict.fromkeys(('agree', 'reviewed', 'blocked', 'differ', 'stale-reviewed', 'stale-blocked', 'harness'), 0)
+    table = None
+    if record:
+        table = open(record, 'w')
+        table.write(json.dumps(record_head(refs), sort_keys=True) + '\n')
     ours = {p: (bin_dir / p).resolve() for p in PROGS}
     for prog in {c['prog'] for c in cases}:
         if not ours[prog].is_file():
@@ -335,12 +413,20 @@ def oracle(cases, refs, bin_dir, out, reviews, blocked, label):
         got, broken = compare(case, refs[case['prog']], ours[case['prog']], scratch)
         v = 'harness' if broken else verdict(case, got, reviews, blocked)
         counts[v] += 1
+        if table:
+            replay, why, macos = classify(case)
+            line = {'name': case['name'], 'case_sha256': case_sha(case), 'replay': replay, 'why': why, 'macos': macos,
+                    'gnu': None if broken or 'gnu' not in got else gnu_entry(got['gnu'], case.get('merged')),
+                    'harness': broken}
+            table.write(json.dumps(line, sort_keys=True) + '\n')
         if v not in ('agree', 'reviewed', 'blocked'):
             (out / 'diffs').mkdir(exist_ok=True)
             (out / 'diffs' / (case['name'] + '.json')).write_text(json.dumps(
                 dict(name=case['name'], verdict=v, why=broken, gnu=got.get('gnu'), prowl=got.get('prowl')), indent=1) + '\n')
             print('%s %s%s' % (v.upper(), case['name'], ' (%s)' % broken if broken else ''), flush=True)
         MKTREE.remove(scratch)
+    if table:
+        table.close()
     print('oracle: %d cases: %s' % (len(cases), ', '.join('%d %s' % (n, k) for k, n in counts.items())), flush=True)
     return counts
 
@@ -351,6 +437,7 @@ def main():
     ap.add_argument('--only')
     ap.add_argument('--field', action='store_true')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--record', help="also write GNU's outcome of every case compared, as the replay table's rows")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -371,7 +458,8 @@ def main():
         refs = field() if a.field else pinned(a.bin)
         reviews = json.loads((ROOT / 'tests' / 'divergences.json').read_text())
         blocked = json.loads((ROOT / 'tests' / 'upstream-blocked.json').read_text())
-        counts = oracle(selected, refs, ROOT / a.bin, out, reviews, blocked, 'FIELD (non-gating)' if a.field else 'GATE')
+        counts = oracle(selected, refs, ROOT / a.bin, out, reviews, blocked, 'FIELD (non-gating)' if a.field else 'GATE',
+                        record=a.record)
     except Refused as e:
         print('oracle: REFUSED: %s' % e, flush=True)
         return 2
@@ -583,7 +671,11 @@ def self_test():
             kinds = [classify(c) for c in (plain, owners, deep, dict(plain, name='order-x'),
                                            dict(plain, name='xdev-dev'), dict(plain, name='xdev-tree'),
                                            dict(plain, name='bytes-x', hosts=['linux']))]
-            oracle([plain, merged, owners], {'find': progs['plain']}, tmp, tmp / 'rec-out', {}, {}, 'SELF',
+            bins = tmp / 'rec-bin'
+            bins.mkdir()
+            (bins / 'find').symlink_to(progs['plain'])
+            (tmp / 'rec-out').mkdir()
+            oracle([plain, merged, owners], {'find': progs['plain']}, bins, tmp / 'rec-out', {}, {}, 'SELF',
                    record=rec)
             lines = [json.loads(x) for x in rec.read_text().splitlines()]
             head, rows_ = lines[0], {x['name']: x for x in lines[1:]}
@@ -606,7 +698,7 @@ def self_test():
               and rows_['walk-basic']['case_sha256'] == case_sha(plain))
         say(ok, 'OS18 --record writes the table: a header naming what made it, then per case its class (hosted, '
                 'card-only and why, macOS or not) and GNU\'s status, stdout and stderr as digests and sorted '
-                'records (%s)' % (broken or (head.get('record'), kinds, sorted(rows_))))
+                'records (%s)' % ((broken or (head.get('record'), kinds, sorted(rows_))),))
     finally:
         MKTREE.remove(tmp)
     print('ORACLE-SELF-TEST rows=%d failed=%d' % (rows, fails))
