@@ -1,0 +1,9 @@
+#!/bin/sh
+# Adapted from wolffe-lang/molt 81fa259f tools/check-fmt (scent bc3be25a's, itself aspen 476edee3's); own code.
+# check-fmt — `wolf fmt --check` over every .lu in src/.
+set -eu
+PROWL_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+export PROWL_ROOT
+cd "$PROWL_ROOT"
+. tools/lib-toolchain.sh
+"$WOLF" fmt --check src

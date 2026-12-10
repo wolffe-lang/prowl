@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""check-programs: both programs, on every tier built, answer --help and --version and refuse the rest by name.
+
+    python3 -I tools/check-programs [--bin-root target]
+
+Own code. For find and xargs under target/native and target/release (each tier that is built; none built is a
+failure): `--help` exits 0 with GNU findutils 4.11.0's usage line first and nothing on stderr; `--version` exits 0
+with `PROG (prowl) VERSION` first; with no argument, with an option and with an operand, each program exits 1, says
+nothing on stdout and names what it refuses on stderr, as `find:` or `xargs:` whatever argv[0] is. A row per check:
+`PASS` or `FAIL`, then CHECK-PROGRAMS rows=N failed=M; exit 1 when any row fails. Until the oracle runs these
+programs, this is the binary-level check of the first build.
+"""
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+USAGE = {'find': 'Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]',
+         'xargs': 'Usage: xargs [OPTION]... [COMMAND [INITIAL-ARGS]...]'}
+REFUSALS = {
+    'find': [([], "find: walking '.' is not implemented in this build yet"),
+             (['-name', 'x'], "find: '-name' is not implemented in this build yet"),
+             (['t'], "find: walking 't' is not implemented in this build yet")],
+    'xargs': [([], 'xargs: reading items from standard input is not implemented in this build yet'),
+              (['-0'], "xargs: option '-0' is not implemented in this build yet"),
+              (['echo'], "xargs: running 'echo' is not implemented in this build yet")],
+}
+
+
+def main():
+    root = ROOT / (sys.argv[2] if sys.argv[1:2] == ['--bin-root'] else 'target')
+    version = next(line.split('"')[1] for line in (ROOT / 'src' / 'wolf.pkg').read_text().splitlines()
+                   if line.strip().startswith('version:'))
+    rows = fails = 0
+
+    def say(ok, what):
+        nonlocal rows, fails
+        rows += 1
+        fails += not ok
+        print('check-programs: %s %s' % ('PASS' if ok else 'FAIL', what), flush=True)
+
+    tiers = [t for t in ('native', 'release') if (root / t / 'find').is_file() or (root / t / 'xargs').is_file()]
+    say(bool(tiers), 'a tier is built (%s)' % (', '.join(tiers) or 'none under %s' % root))
+    for tier in tiers:
+        for prog in ('find', 'xargs'):
+            binary = root / tier / prog
+            if not binary.is_file():
+                say(False, '%s/%s is built' % (tier, prog))
+                continue
+
+            def run(args, argv0=prog):
+                return subprocess.run([argv0] + args, executable=str(binary), stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, timeout=20)
+            r = run(['--help'])
+            say(r.returncode == 0 and r.stdout.splitlines()[:1] == [USAGE[prog]] and r.stderr == '',
+                '%s/%s --help: exit %d, %r' % (tier, prog, r.returncode, r.stdout.splitlines()[:1]))
+            r = run(['--version'])
+            say(r.returncode == 0 and r.stdout.splitlines()[:1] == ['%s (prowl) %s' % (prog, version)] and r.stderr == '',
+                '%s/%s --version: exit %d, %r' % (tier, prog, r.returncode, r.stdout.splitlines()[:1]))
+            for args, said in REFUSALS[prog]:
+                r = run(args, argv0='/some/where/prowl-' + prog)
+                say(r.returncode == 1 and r.stdout == '' and r.stderr == said + '\n',
+                    '%s/%s %s: exit %d, %r' % (tier, prog, ' '.join(args) or '(no argument)', r.returncode, r.stderr))
+    print('CHECK-PROGRAMS rows=%d failed=%d' % (rows, fails))
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
