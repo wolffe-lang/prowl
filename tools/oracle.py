@@ -26,7 +26,9 @@ prowl}}, GNU's outcome kept as the witness. A case agrees, is reviewed or blocke
 exactly), or differs; an entry whose case or outcome moved is stale. Exit 1 on any difference or stale entry,
 2 on a refusal. Case names that differ only in letter case are refused (macOS folds case). The gate runs in the
 oracle container and refuses to compare while prowl-oracle.toml's find_sha256 or xargs_sha256 is empty, or a
-binary is not the pinned one. --field compares with a local GNU findutils ($PROWL_FIELD_FIND and
+binary is not the pinned one, or the C library is not the pinned one: its identity is the first line the library
+itself prints when run (ldd belongs to libc-bin, which the image's closure does not upgrade with libc6, so its
+version line can name an older C library than the one the programs load). --field compares with a local GNU findutils ($PROWL_FIELD_FIND and
 $PROWL_FIELD_XARGS, else gfind and gxargs) and never gates. --self-test runs the harness's own rows against
 stand-in programs and reads no case.
 """
@@ -34,6 +36,7 @@ import argparse, fnmatch, hashlib, json, os, pathlib, shutil, stat, subprocess, 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROGS = ('find', 'xargs')
+LIBC = '/usr/lib/x86_64-linux-gnu/libc.so.6'
 
 
 def _mktree():
@@ -186,6 +189,11 @@ def verdict(case, got, reviews, blocked):
     return 'stale-' + kind if entry else 'differ'
 
 
+def libc_line(path=LIBC):
+    """The first line the C library prints when run, e.g. `GNU C Library (Ubuntu GLIBC V) stable release version 2.39.`"""
+    return subprocess.check_output([path], timeout=20).splitlines()[0].decode()
+
+
 def pinned(bin_dir):
     pin = tomllib.loads((ROOT / 'prowl-oracle.toml').read_text())['oracle']
     if os.environ.get('PROWL_IN_CONTAINER') != '1':
@@ -201,7 +209,7 @@ def pinned(bin_dir):
         if hashlib.sha256(path.read_bytes()).hexdigest() != want:
             refuse('%s is not the pinned GNU %s' % (path, prog))
         refs[prog] = path
-    libc = subprocess.check_output(['ldd', '--version']).splitlines()[0].decode()
+    libc = libc_line()
     if pin['glibc_line'] and libc != pin['glibc_line']:
         refuse('libc identity: ' + libc)
     return refs
