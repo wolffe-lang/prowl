@@ -11,6 +11,7 @@ use order
 use expr
 use glob
 use quote
+use perm
 
 /// The walk's state: the buffered output, the status so far, the options,
 /// the file system answers by device, and under -L the open directories.
@@ -184,8 +185,56 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         w.pruned = true
         return true
     }
-    // -perm, -user, -group, the access tests and -exec come with their families
+    if k == expr.k_perm() || k == expr.k_user() || k == expr.k_group() {
+        let ps = str_from_utf8(copy path) else ""
+        var r = record(ps, w.follow == 2)
+        if r.len == 0 && w.follow == 2 {
+            r = record(ps, false)
+        }
+        if r.len == 0 {
+            return false
+        }
+        if k == expr.k_perm() {
+            let m = perm.Mode {
+                how: w.e.nodes[n].how,
+                bits: w.e.nodes[n].num,
+                error: "",
+                warning: "",
+            }
+            return perm.matches(m, r[0])
+        }
+        if k == expr.k_user() {
+            return r[1] == w.e.nodes[n].num
+        }
+        return r[2] == w.e.nodes[n].num
+    }
+    if k == expr.k_executable() || k == expr.k_readable() || k == expr.k_writable() {
+        let ps = str_from_utf8(copy path) else ""
+        var want = 1
+        if k == expr.k_readable() {
+            want = 4
+        } else if k == expr.k_writable() {
+            want = 2
+        }
+        fs.access(ps, want) else |_| { return false }
+        return true
+    }
+    // -exec comes with its family
     false
+}
+
+// The record `-perm`, `-user` and `-group` read: [mode, uid, gid], or empty
+// when the host gives none.
+fn record(ps: str, follow: bool) -> List[int] {
+    if ps == "" {
+        return List[int]()
+    }
+    if follow {
+        let i = fs.stat(ps) else |_| { return List[int]() }
+        return [i.mode, i.uid, i.gid]
+    }
+    let i = fs.lstat(ps) else |_| { return List[int]() }
+    [i.mode, i.uid, i.gid]
 }
 
 // An entry reached at `depth`: evaluated when the depth limits allow.

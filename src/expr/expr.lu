@@ -3,8 +3,12 @@
 //! implied), then `-o`, then `,`. Global options (`-maxdepth`, `-mindepth`,
 //! `-depth`, `-d`, `-follow`, `-xdev`, `-mount`) are taken wherever they
 //! stand and act as true. With no action but `-prune`, the expression is
-//! printed (`( EXPR ) -a -print`). Every error is GNU's text (measured on the
-//! reference hosts; `find-messages.md` in the lane's planning holds them).
+//! printed (`( EXPR ) -a -print`). Every error is GNU's text, measured on the
+//! reference hosts.
+
+use std.fs
+use std.os.users
+use perm
 
 /// The node kind of `true`.
 pub fn k_true() -> int {
@@ -129,6 +133,9 @@ pub struct Node {
     right: int,
     arg: List[byte],
     words: List[List[byte]],
+    // -perm: how it compares and its bits; -user and -group: the id
+    how: int,
+    num: int,
 }
 
 /// A parsed expression: the arena, the root (-1 when empty), the global
@@ -144,6 +151,7 @@ pub struct Expr {
     xdev: bool,
     error: str,
     error2: str,
+    warnings: List[str],
 }
 
 struct P {
@@ -180,6 +188,8 @@ fn add(mut p: P, kind: int, left: int, right: int, arg: List[byte]) -> int {
         right: right,
         arg: arg,
         words: List[List[byte]](),
+        how: 0,
+        num: 0,
     })
     p.e.nodes.len - 1
 }
@@ -276,6 +286,39 @@ fn type_letters(mut p: P, pred: str) -> List[byte] {
     w
 }
 
+// The id `-user` or `-group` names: a decimal number as given, else the name
+// looked up in /etc/passwd or /etc/group; -1 when neither answers.
+fn owner_id(arg: List[byte], user: bool) -> int {
+    if arg.len == 0 {
+        return -1
+    }
+    var n = 0
+    var digits = true
+    for b in arg {
+        let c = b as int
+        if c < 48 || c > 57 {
+            digits = false
+        } else {
+            n = n * 10 + (c - 48)
+        }
+    }
+    if digits {
+        return n
+    }
+    let name = str_from_utf8(copy arg) else ""
+    if name == "" {
+        return -1
+    }
+    if user {
+        let db = fs.read_text("/etc/passwd") else ""
+        let u = users.user_named(db, name) else |_| { return -1 }
+        return u.uid
+    }
+    let db = fs.read_text("/etc/group") else ""
+    let g = users.group_named(db, name) else |_| { return -1 }
+    g.gid
+}
+
 fn primary(mut p: P) -> int {
     if at_end(p) {
         return fail(mut p, "find: expected an expression")
@@ -343,18 +386,45 @@ fn primary(mut p: P) -> int {
         }
         return add(mut p, k, -1, -1, letters)
     }
-    if is(copy w, "-perm") || is(copy w, "-user") || is(copy w, "-group") {
+    if is(copy w, "-perm") {
         let arg = take_arg(mut p, name)
         if p.e.error != "" {
             return -1
         }
-        var k = k_perm()
-        if name == "-user" {
-            k = k_user()
-        } else if name == "-group" {
+        let m = perm.parse(copy arg)
+        if m.error != "" {
+            return fail(mut p, m.error)
+        }
+        if m.warning != "" {
+            (mut p.e.warnings).push(m.warning)
+        }
+        let n = add(mut p, k_perm(), -1, -1, arg)
+        p.e.nodes[n].how = m.how
+        p.e.nodes[n].num = m.bits
+        return n
+    }
+    if is(copy w, "-user") || is(copy w, "-group") {
+        var arg = List[byte]()
+        if !at_end(p) {
+            arg = copy p.words[p.i]
+            p.i = p.i + 1
+        }
+        let id = owner_id(copy arg, name == "-user")
+        if id < 0 {
+            let t = text(copy arg)
+            var what = "user name or UID"
+            if name == "-group" {
+                what = "group name or GID"
+            }
+            return fail(mut p, "find: invalid {what} argument to {name}: '{t}'")
+        }
+        var k = k_user()
+        if name == "-group" {
             k = k_group()
         }
-        return add(mut p, k, -1, -1, arg)
+        let n = add(mut p, k, -1, -1, arg)
+        p.e.nodes[n].num = id
+        return n
     }
     if is(copy w, "-executable") {
         return add(mut p, k_executable(), -1, -1, List[byte]())
@@ -515,6 +585,7 @@ pub fn parse(words: List[List[byte]]) -> Expr {
             xdev: false,
             error: "",
             error2: "",
+            warnings: List[str](),
         },
         actions: 0,
         last_pred: "",

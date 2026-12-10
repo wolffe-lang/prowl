@@ -30,6 +30,9 @@ fn main() -> int {
         }
         return 1
     }
+    for line in e.warnings {
+        eprint(line)
+    }
     var w = walk.new(o.follow, e)
     if o.starts.len == 0 {
         walk.start(mut w, ".".bytes())
