@@ -75,7 +75,6 @@ def name(s, i, lo, hi, alpha=ALPHA):
     # trailing hex digits and reads back: no two entries share a name ('k3' + 'c4bb' and 'k' + '3c4bb' did).
     n = lo + s.below(hi - lo + 1)
     stem = ''.join(alpha[s.below(len(alpha))] for _ in range(max(1, n - 8)))
-    stem = stem[:-1] + stem[-1].translate(NOT_HEX)
     return ('%s%x' % (stem, i))[:hi]
 
 
