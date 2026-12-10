@@ -12,7 +12,8 @@ argv[0]; an item may be {"hex": ...} for bytes that are not UTF-8), and may give
 stdout and stderr), `hosts` (["linux"] for a Linux-only case), `fs` ("tmpfs": the tree is built under
 $PROWL_TMPFS, a tmpfs mount the caller provides; without it the case is skipped by name and counted) and `tree`: either a generator call {"gen": TREE,
 "seed": N, "set": [...], "at": DIR} (tools/mktree) or {"entries": [...]}, each {"d": PATH} | {"f": PATH,
-"size": N, "mode": "644"} | {"l": PATH, "to": TARGET} | {"p": PATH} | {"h": PATH, "of": PATH}.
+"size": N, "mode": "644"} | {"l": PATH, "to": TARGET} | {"p": PATH} | {"h": PATH, "of": PATH}; a {"d": PATH, "mode":
+"000"} takes its mode after every entry is made, so it may hold entries its mode forbids.
 
 One tree, both programs: the case's tree is built once, and GNU's program and prowl's run on that same instance,
 one after the other, so the host's directory order is the same for both. The tree is read before and after each
@@ -98,10 +99,11 @@ def make_tree(work, spec):
         if r.returncode:
             refuse('mktree: ' + (r.stdout + r.stderr).strip())
         return
+    dir_modes = []
     for e in spec.get('entries', []):
         if 'd' in e:
             (work / e['d']).mkdir(parents=True)
-            os.chmod(work / e['d'], int(e.get('mode', '755'), 8))
+            dir_modes.append((work / e['d'], int(e.get('mode', '755'), 8)))
         elif 'f' in e:
             p = work / e['f']
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -116,6 +118,10 @@ def make_tree(work, spec):
             os.link(work / e['of'], work / e['h'], follow_symlinks=False)
         else:
             refuse('a tree entry of no known kind: %s' % json.dumps(e))
+    # a directory takes its mode after every entry is made, the last made first, so one whose mode forbids
+    # entries (000, or no write) can still hold them
+    for path, mode in reversed(dir_modes):
+        os.chmod(path, mode)
 
 
 def read_tree(work):
