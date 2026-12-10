@@ -16,6 +16,10 @@ key) need python3, gpg and gpgv. python3 only otherwise; no network.
       InRelease's sha256 and Date) and one sorted deb line per package (pool path, size, sha512, all from the
       signed index); the packages file holds exactly the closure's stanzas as the index gives them; a second run
       writes the same bytes.
+  LK6 --check re-anchors a committed lock later: each deb line through the live archive's signed indexes first,
+      and through the snapshot's (at the lock's own snapshot line) for a version the live archive no longer
+      lists; a deb line no verified index lists at its size and sha512 is refused by name, and so is a packages
+      file that is not the one the lock names.
 
 Prints PASS or FAIL per row, then ORACLE-LOCK-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -33,6 +37,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import re
 import threading
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -137,21 +142,28 @@ def build_world(tmp):
     keyring = gpg(homes['ubuntu'], '--export').stdout
     archive = tmp / 'archive'
     for suite, entries in POCKETS.items():
-        d = archive / 'dists' / suite
-        (d / 'main' / 'binary-amd64').mkdir(parents=True)
-        packages = '\n'.join(t for t, _, _ in entries).encode() + b'\n'
-        xz = lzma.compress(packages)
-        (d / 'main' / 'binary-amd64' / 'Packages.xz').write_bytes(xz)
-        for _, pool, data in entries:
-            (archive / pool).parent.mkdir(parents=True, exist_ok=True)
-            (archive / pool).write_bytes(data)
-        release = ('Origin: Ubuntu\nSuite: %s\nDate: Thu, 10 Dec 2026 00:00:00 UTC\nSHA256:\n %s %d main/binary-amd64/Packages.xz\n'
-                   % (suite, hashlib.sha256(xz).hexdigest(), len(xz)))
-        signed = gpg(homes['ubuntu'], '--clearsign', '--output', '-', data=release.encode())
-        (d / 'InRelease').write_bytes(signed.stdout)
+        write_pocket(archive, homes['ubuntu'], suite, entries)
     for home in homes.values():
         subprocess.run(['gpgconf', '--homedir', str(home), '--kill', 'all'], capture_output=True)
     return homes, keyring, archive
+
+
+def write_pocket(archive, home, suite, entries):
+    d = archive / 'dists' / suite
+    (d / 'main' / 'binary-amd64').mkdir(parents=True, exist_ok=True)
+    packages = '\n'.join(t for t, _, _ in entries).encode() + b'\n'
+    xz = lzma.compress(packages)
+    (d / 'main' / 'binary-amd64' / 'Packages.xz').write_bytes(xz)
+    for _, pool, data in entries:
+        (archive / pool).parent.mkdir(parents=True, exist_ok=True)
+        (archive / pool).write_bytes(data)
+    release = ('Origin: Ubuntu\nSuite: %s\nDate: Thu, 10 Dec 2026 00:00:00 UTC\nSHA256:\n %s %d main/binary-amd64/Packages.xz\n'
+               % (suite, hashlib.sha256(xz).hexdigest(), len(xz)))
+    signed = gpg(home, '--clearsign', '--output', '-', data=release.encode())
+    if signed.returncode:
+        raise RuntimeError('gpg could not sign %s: %s' % (suite, signed.stderr.decode()[-200:]))
+    (d / 'InRelease').write_bytes(signed.stdout)
+    subprocess.run(['gpgconf', '--homedir', str(home), '--kill', 'all'], capture_output=True)
 
 
 def base_tarball(tmp, keyring, url):
@@ -252,6 +264,39 @@ try:
     rc, out = run(tree, base)
     say(rc == 1 and 'REFUSED nowhere-pkg: no signed index lists it' in out and 'deb ' not in (tree / 'ci' / 'oracle-inputs.lock').read_text(),
         'LK4 a package no index lists is refused by name and no lock is written (exit %d)' % rc)
+
+    # LK6: the lock made, the snapshot taken, then libc6 2.1 leaves the live archive
+    tree = tree_for(tmp, base)
+    rc, out = run(tree, base)
+    snap = tmp / 'snap-root'
+    shutil.copytree(archive, snap)
+    shutil.copytree(snap, archive / 'snap')
+    lockp = tree / 'ci' / 'oracle-inputs.lock'
+    made = re.sub(r'(?m)^snapshot .*$', 'snapshot %ssnap/' % srv.url, lockp.read_text())
+    lockp.write_text(made)
+    write_pocket(archive, homes['ubuntu'], 'noble-updates',
+                 [e for e in POCKETS['noble-updates'] if not e[1].endswith('/libc6_2.1_amd64.deb')])
+
+    def check():
+        r = subprocess.run([sys.executable, '-I', str(tree / 'ci' / 'oracle-lock'), '--check', '--base', str(base)],
+                           capture_output=True, text=True, timeout=120)
+        return r.returncode, r.stdout + r.stderr
+    rc_c, out_c = check()
+    ok_check = (rc == 0 and rc_c == 0 and 'ANCHOR libc6_2.1_amd64.deb snapshot noble-updates' in out_c
+                and 'ANCHOR tool_1.1_amd64.deb live noble-updates' in out_c and 'LOCK-CHECK debs=6 live=5 snapshot=1' in out_c)
+    tool_line = next(l for l in made.splitlines() if l.startswith('deb ') and '/tool_1.1_' in l)
+    lockp.write_text(made.replace(tool_line, tool_line[:-8] + '00000000'))
+    rc_d, out_d = check()
+    lockp.write_text(made)
+    pk = tree / 'ci' / 'oracle-inputs.packages'
+    pk_bytes = pk.read_bytes()
+    pk.write_bytes(pk_bytes + b'\n')
+    rc_p, out_p = check()
+    pk.write_bytes(pk_bytes)
+    say(ok_check and rc_d == 1 and 'REFUSED pool/main/t/tool/tool_1.1_amd64.deb: no verified index lists it at this size and sha512' in out_d
+        and rc_p == 1 and 'REFUSED ci/oracle-inputs.packages: not the file the lock\'s packages line names' in out_p,
+        'LK6 --check: live first, the snapshot for a superseded version, a wrong digest and a wrong packages file refused '
+        '(exit %d %d %d)%s' % (rc_c, rc_d, rc_p, '' if ok_check else ': ' + out_c.strip()[-300:]))
 except Exception as e:  # a fixture that cannot be made is a red row, never a pass
     say(False, 'the stand-in archive could not be made or read: %s: %s' % (type(e).__name__, str(e)[:200]))
 finally:
