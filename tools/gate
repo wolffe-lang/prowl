@@ -29,6 +29,7 @@ leaf oracle-image-test python3 -I ci/oracle-image-test.py
 leaf public-text-self-test python3 -I tools/check-public-text --self-test
 leaf public-text python3 -I tools/check-public-text
 leaf mktree-test python3 -I tools/mktree-test.py
+leaf m1-cases-test python3 -I tools/m1-cases-test.py
 leaf oracle-self-test python3 -I tools/oracle.py --self-test
 leaf toolchain-identity sh -c '. tools/lib-toolchain.sh && echo "toolchain: $("$WOLF" --version | head -n 1)"'
 leaf clang-identity tools/clang-identity
