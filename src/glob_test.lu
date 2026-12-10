@@ -56,4 +56,37 @@ fn main() {
     assert(m("[a-]", "-"))
     assert(m("[!]", "[!]"))
     assert(!glob.matches("[A-".bytes(), "[a-".bytes(), true))
+    // POSIX bracket classes in the C locale (the glob-cls-* rows; GNU's answers come with their first take)
+    assert(m("[[:digit:]]", "7") && !m("[[:digit:]]", "a"))
+    assert(m("[![:digit:]]", "a") && !m("[![:digit:]]", "7"))
+    assert(m("[^[:alpha:]]", "1") && !m("[^[:alpha:]]", "q"))
+    assert(m("[[:upper:]a-c]", "b") && m("[[:upper:]a-c]", "Q") && !m("[[:upper:]a-c]", "d"))
+    assert(m("[x-z[:digit:]]", "y") && m("[x-z[:digit:]]", "0") && !m("[x-z[:digit:]]", "w"))
+    assert(!m("[![:space:]0-4]", "3") && !m("[![:space:]0-4]", " ") && m("[![:space:]0-4]", "9"))
+    assert(m("[[:space:]]", " ") && m("[[:blank:]]", " ") && !m("[[:blank:]]", "b"))
+    assert(
+        m("[[:punct:]]", "!") &&
+            m("[[:punct:]]", "~") &&
+            !m("[[:punct:]]", "a") &&
+            !m("[[:punct:]]", " "),
+    )
+    assert(m("[[:graph:]]", "~") && !m("[[:graph:]]", " ") && m("[[:print:]]", " "))
+    assert(m("[[:xdigit:]]", "F") && m("[[:xdigit:]]", "e") && !m("[[:xdigit:]]", "g"))
+    assert(m("[[:alnum:]]", "Z") && m("[[:lower:]]", "z") && !m("[[:lower:]]", "Z"))
+    assert(
+        m("[[:digit:][:upper:]]", "Z") &&
+            m("[[:digit:][:upper:]]", "5") &&
+            !m("[[:digit:][:upper:]]", "z"),
+    )
+    // an unknown class, or a class as a range's start or end, makes the pattern match nothing
+    assert(!m("[[:foo:]]", "f") && !m("[[:DIGIT:]]", "1") && !m("[![:foo:]]", "x"))
+    assert(!m("[[:digit:]-z]", "z") && !m("[[:digit:]-z]", "5") && !m("[a-[:digit:]]", "a"))
+    // the other bracket forms: a collating symbol and an equivalence class of one byte
+    assert(m("[[.a.]]", "a") && m("[[=a=]]", "a") && !m("[[.a.]]", "b"))
+    // with no closing `:]` the `[` and `:` are members; a bracket that never closes leaves its `[` literal
+    assert(m("[[:digit]]", "d]") && !m("[[:digit]]", "7"))
+    assert(!m("[[:digit:]", "7") && !m("[[:digit:]", "[7") && m("[[:digit:]", "[d"))
+    // without case, a class takes a letter whose other case it holds
+    assert(glob.matches("[[:upper:]]".bytes(), "a".bytes(), true))
+    assert(glob.matches("[[:lower:]]".bytes(), "Q".bytes(), true))
 }
