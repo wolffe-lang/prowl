@@ -165,8 +165,6 @@ class Ladder:
             if served:
                 self.failures[name] = 0
                 return served
-            if absent:
-                continue
             self.failures[name] = self.failures.get(name, 0) + 1
             if self.failures[name] == DEMOTE_AFTER:
                 print('%s asked last from now on, after %d failures in a row' % (name, DEMOTE_AFTER), flush=True)
