@@ -160,6 +160,10 @@ struct P {
     e: Expr,
     actions: int,
     last_pred: str,
+    // warnings are on (stdin is a terminal, or -warn stands before this point
+    // and no -nowarn after it), and the first test or action seen
+    warn: bool,
+    first_arg: str,
 }
 
 fn is(w: List[byte], s: str) -> bool {
@@ -348,6 +352,22 @@ fn primary(mut p: P) -> int {
     }
     if name.starts_with("-") {
         p.last_pred = name
+        if p.first_arg == "" && !is_option(name) {
+            p.first_arg = name
+        }
+    }
+    if is(copy w, "-warn") {
+        p.warn = true
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-nowarn") {
+        p.warn = false
+        return add(mut p, k_true(), -1, -1, List[byte]())
+    }
+    if is(copy w, "-noleaf") {
+        // GNU's option for file systems without Unix link counts; prowl never
+        // reads link counts to skip a directory, so it changes nothing
+        return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-true") {
         return add(mut p, k_true(), -1, -1, List[byte]())
@@ -364,6 +384,12 @@ fn primary(mut p: P) -> int {
         let arg = take_arg(mut p, name)
         if p.e.error != "" {
             return -1
+        }
+        if name == "-name" && p.warn && has_slash(arg) {
+            // measured: warn-name-slash, warn-name-trailing-slash
+            (mut p.e.warnings).push(
+                "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?",
+            )
         }
         var k = k_name()
         if name == "-iname" {
@@ -450,14 +476,19 @@ fn primary(mut p: P) -> int {
         return exec(mut p, name)
     }
     if is(copy w, "-maxdepth") {
+        global_after(mut p, name)
         p.e.maxdepth = number(mut p, name)
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-mindepth") {
+        global_after(mut p, name)
         p.e.mindepth = number(mut p, name)
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-depth") || is(copy w, "-d") {
+        if name == "-depth" {
+            global_after(mut p, name)
+        }
         p.e.depth_first = true
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
@@ -466,6 +497,9 @@ fn primary(mut p: P) -> int {
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
     if is(copy w, "-xdev") || is(copy w, "-mount") {
+        if name == "-xdev" {
+            global_after(mut p, name)
+        }
         p.e.xdev = true
         return add(mut p, k_true(), -1, -1, List[byte]())
     }
@@ -473,6 +507,43 @@ fn primary(mut p: P) -> int {
         return fail(mut p, "find: unknown predicate `{name}'")
     }
     fail(mut p, "find: paths must precede expression: `{name}'")
+}
+
+// The options: they set how the walk goes and are true wherever they stand.
+fn is_option(name: str) -> bool {
+    name == "-maxdepth" ||
+        name == "-mindepth" ||
+        name == "-depth" ||
+        name == "-d" ||
+        name == "-follow" ||
+        name == "-xdev" ||
+        name == "-mount" ||
+        name == "-warn" ||
+        name == "-nowarn" ||
+        name == "-noleaf"
+}
+
+// Whether a pattern holds a `/`.
+fn has_slash(arg: List[byte]) -> bool {
+    for b in arg {
+        if b as int == 47 {
+            return true
+        }
+    }
+    false
+}
+
+// A global option after a test or action, with warnings on: GNU's warning,
+// measured for -maxdepth, -mindepth, -depth and -xdev (warn-*-after). Which
+// argument it names when several came first, and whether -d, -mount and
+// -follow warn, are not measured: the first test or action, and no.
+fn global_after(mut p: P, opt: str) {
+    if p.warn && p.first_arg != "" {
+        let a = p.first_arg
+        (mut p.e.warnings).push(
+            "find: warning: you have specified the global option {opt} after the argument {a}, but global options are not positional, i.e., {opt} affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.",
+        )
+    }
 }
 
 fn exec(mut p: P, pred: str) -> int {
@@ -572,6 +643,12 @@ fn comma(mut p: P) -> int {
 
 /// Parse `words`, the arguments after the starting points.
 pub fn parse(words: List[List[byte]]) -> Expr {
+    parse_warn(words, false)
+}
+
+/// `parse`, with warnings on from the start when `warn` (GNU's default when
+/// standard input is a terminal; measured: off otherwise, `name-slash-warning`).
+pub fn parse_warn(words: List[List[byte]], warn: bool) -> Expr {
     var p = P {
         words: copy words,
         i: 0,
@@ -589,6 +666,8 @@ pub fn parse(words: List[List[byte]]) -> Expr {
         },
         actions: 0,
         last_pred: "",
+        warn: warn,
+        first_arg: "",
     }
     if p.words.len > 0 {
         let first = text(copy p.words[0])

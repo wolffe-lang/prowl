@@ -61,4 +61,22 @@ fn main() {
     assert(m.error == "" && m.xdev)
     let n = expr.parse(a(["-print"]))
     assert(!n.xdev)
+    // warnings: off by default, on from -warn on, off again from -nowarn on
+    let q = expr.parse(a(["-name", "a", "-maxdepth", "1"]))
+    assert(q.error == "" && q.warnings.len == 0)
+    let g1 = expr.parse(a(["-warn", "-name", "a", "-type", "f", "-maxdepth", "1"]))
+    assert(
+        g1.warnings.len == 1 &&
+            g1.warnings[0].contains("option -maxdepth after the argument -name,"),
+    )
+    let g2 = expr.parse(a(["-name", "a", "-maxdepth", "1", "-warn"]))
+    assert(g2.warnings.len == 0)
+    let g3 = expr.parse_warn(a(["-name", "sub/c", "-xdev"]), true)
+    assert(
+        g3.warnings.len == 2 && g3.warnings[0].contains("'-name' matches against basenames only"),
+    )
+    let g4 = expr.parse(a(["-warn", "-nowarn", "-name", "a", "-depth"]))
+    assert(g4.warnings.len == 0 && g4.depth_first)
+    let g5 = expr.parse(a(["-warn", "-noleaf", "-name", "a"]))
+    assert(g5.error == "" && g5.warnings.len == 0)
 }

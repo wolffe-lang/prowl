@@ -8,6 +8,8 @@ use cli
 use opts
 use expr
 use walk
+use std.fs
+use std.io
 
 fn main() -> int {
     let args = env_args_bytes()
@@ -22,7 +24,9 @@ fn main() -> int {
         i = i + 1
     }
     let o = opts.parse(rest)
-    let e = expr.parse(copy o.words)
+    // GNU warns by default only when standard input is a terminal (measured)
+    let tty = io.is_terminal(fs.stdin()) else false
+    let e = expr.parse_warn(copy o.words, tty)
     if e.error != "" {
         eprint(e.error)
         if e.error2 != "" {
