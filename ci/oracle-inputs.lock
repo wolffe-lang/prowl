@@ -3,7 +3,9 @@
 # Lines:
 #   want PACKAGE...                the packages asked for (with --no-install-recommends)
 #   base FILE SIZE SHA256 URL...   the root filesystem tarball, by Canonical's published SHA256SUMS
-#   source NAME URL                a copy of every input, kept by digest, asked before the upstream sources
+#   source NAME URL                the durable copy of the base tarball and GNU's files (unmodified upstream
+#                                  files, kept by digest), asked before their upstream URLs; never for a
+#                                  package, which has the archive's pool, the librarian and the snapshot
 #   snapshot URL                   Ubuntu's snapshot of the archive at the time the closure was resolved
 #   anchor SUITE SHA256 DATE       the gpgv-verified InRelease each package's digest was read through
 #   packages SHA256                the digest of ci/oracle-inputs.packages, the closure's stanzas as indexed
@@ -13,6 +15,7 @@
 # resolved this file lists no package, and ci/oracle-inputs and ci/oracle-image refuse by name.
 want gcc make libc6-dev binutils python3 xz-utils time strace clang lld
 base ubuntu-base-24.04.4-base-amd64.tar.gz 29989394 c1e67ef7b17a6300e136118bd1dc04725009cb376c1aad10abcf8cd453628d58 https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.4/release/ubuntu-base-24.04.4-base-amd64.tar.gz https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.4-base-amd64.tar.gz
+source oracle-inputs https://raw.githubusercontent.com/wolffe-lang/prowl/oracle-inputs/
 snapshot https://snapshot.ubuntu.com/ubuntu/20261210T014505Z/
 anchor noble cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 Thu, 25 Apr 2024 15:10:33 UTC
 anchor noble-updates 8f496e64dcd18d8a5967cd2247f4dafb9d54588e99f4c9ebc9a6ff7e329b7f5e Wed, 09 Dec 2026 20:49:23 UTC
