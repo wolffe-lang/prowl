@@ -5,9 +5,36 @@ findutils 4.11.0.
 
 ## Status
 
-This is the scaffold: the toolchain and oracle pins, the offline oracle image's recipe, the tree builder, the
-byte harness and CI. `find` and `xargs` answer `--help` and `--version` and refuse everything else by name. No
-walk is implemented yet, and `tests/cases/` holds no case.
+`find` walks, with the options, tests, actions and operators its `--help` lists, and is compared with GNU's on
+every row of `tests/cases/`. `xargs` answers `--help` and `--version` and refuses everything else by name.
+
+## find
+
+- **The walk.** Each starting point as given; `-P` (the default), `-H`, `-L` and `-follow`; pre-order, or
+  post-order under `-depth`; `-mindepth`, `-maxdepth`, `-xdev` and `-mount`. A directory is read through a
+  descriptor, and every entry below a starting point is reached relative to its directory, so neither depth nor
+  path length bounds the walk. At most eight directories are held open at once; a chain of 3,000 directories
+  walks under a limit of 16 descriptors. Under `-L`, link cycles and directory cycles are reported as GNU reports
+  them, and the looping entry is not printed.
+- **Order.** Entries come in the order the file system lists them, as GNU's do, with one exception that GNU
+  makes too: a directory's listing is taken in blocks of 100,000 entries, and a block of more than 10,000 entries
+  comes in ascending inode order on file systems that sort (ext4 and overlay, measured; tmpfs does not). The
+  decision is made for each directory by the file system it is on. A file system type that was never measured is
+  treated as one that sorts.
+- **Messages.** Diagnostics are GNU's words, with standard output flushed before each, and the status is 1 after
+  any. Warnings are on when standard input is a terminal or under `-warn`, as GNU's are.
+- **Where wolf cannot yet do what GNU does, prowl refuses by name** (status 1) instead of answering differently:
+  - a name that is not UTF-8, wherever the expression needs more than the listing: its record, following it as a
+    link, entering it as a directory, or passing it to a command ([wolf-lang#687], [wolf-lang#1019]). Printing
+    and matching such names work.
+  - `-readable`, `-writable` and `-executable` on an entry whose path is longer than `PATH_MAX`
+    ([wolf-std#191]).
+
+  Each of these rows keeps GNU's outcome as its witness in `tests/upstream-blocked.json`.
+
+[wolf-lang#687]: https://github.com/wolffe-lang/wolf-lang/issues/687
+[wolf-lang#1019]: https://github.com/wolffe-lang/wolf-lang/issues/1019
+[wolf-std#191]: https://github.com/wolffe-lang/wolf-std/issues/191
 
 ## How it is checked
 

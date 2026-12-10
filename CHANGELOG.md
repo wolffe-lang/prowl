@@ -4,7 +4,21 @@
 
 - The scaffold: the pinned toolchain (wolf 0.2.45, lupin 0.1.63, wolf-std 20e8daba) and oracle (GNU findutils
   4.11.0), the offline oracle image's recipe and its fetch ladder, the seeded tree builder, the byte harness, and
-  CI. `find` and `xargs` answer `--help` and `--version`; neither does anything else yet.
+  CI. `xargs` answers `--help` and `--version` and nothing else yet.
+- `find` walks:
+  - starting points; `-P`, `-H`, `-L` and `-follow`; `-depth`, `-mindepth`, `-maxdepth`, `-xdev` and `-mount`;
+  - the tests `-name`, `-iname`, `-path`, `-ipath`, `-wholename`, `-iwholename`, `-type`, `-xtype`, `-perm`,
+    `-user`, `-group`, `-readable`, `-writable`, `-executable`, `-true` and `-false`;
+  - the actions `-print`, `-print0`, `-prune`, `-exec … ;` and `-exec … {} +`, the last in GNU's 131,072-byte
+    batches;
+  - the operators, with GNU's parse errors.
+  - It keeps GNU's order for large directories, and its diagnostics, warnings and statuses are in GNU's words.
+- The walk holds at most eight directories and reaches every entry relative to its directory: any depth, any
+  path length.
+- Names that are not UTF-8 are printed and matched as bytes. Where wolf has no call for them yet, they are
+  refused by name (wolf-lang#687, wolf-lang#1019). So are the access tests past `PATH_MAX` (wolf-std#191).
+- The harness builds trees with entries in unreadable directories, of any depth, and with names given as bytes.
+  It reads them back one directory at a time, and can run a case under a descriptor limit.
 - The oracle image's package closure, locked from Ubuntu's signed indexes (77 packages), installed by apt from a
   local repository with no network. The inputs ladder asks the archive's pool first, treats a missing file as no
   failure, and asks a failing source last instead of dropping it.
