@@ -45,7 +45,8 @@ find = "/opt/gnu/bin/find"
 xargs = "/opt/gnu/bin/xargs"
 find_sha256 = ""
 xargs_sha256 = ""
-# The image's C library, read by `ldd --version`; empty until the first build.
+# The image's C library: the first line /usr/lib/x86_64-linux-gnu/libc.so.6 prints when run (not ldd's, which
+# belongs to libc-bin, left at the base image's version); empty until the first build.
 glibc_line = ""
 
 [oracle.env]
