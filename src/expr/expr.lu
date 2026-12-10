@@ -303,7 +303,9 @@ fn primary(mut p: P) -> int {
     if is(copy w, ")") {
         return fail(mut p, "find: you have too many ')'")
     }
-    p.last_pred = name
+    if name.starts_with("-") {
+        p.last_pred = name
+    }
     if is(copy w, "-true") {
         return add(mut p, k_true(), -1, -1, List[byte]())
     }

@@ -398,7 +398,13 @@ fn node(
     var opened = true
     var c = fs.stdin()
     if by_path {
-        c = fs.open_dir(ps) else |e| match e {
+        // open_dir refuses a link; a starting point under -H or -L, and every
+        // link under -L, is opened at what it names
+        var real = fs.realpath(ps) else ""
+        if real == "" {
+            real = ps
+        }
+        c = fs.open_dir(real) else |e| match e {
             not_found => {
                 diag(mut w, path, "No such file or directory")
                 opened = false
