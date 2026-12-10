@@ -26,6 +26,8 @@ Trees and their settings (defaults in brackets):
            top), for the pattern matcher's cases
   modes    56 files of seeded modes (setuid and setgid among them, never sticky: a non-root user may not set it
            on a file everywhere) and 8 empty directories of fixed modes (sticky among them), for `-perm`
+  class-names  every byte 0x01-0x7f but `.` and `/` as a one-byte file name, for the bracket classes' cases: the
+           lowercase letters under l/, the capitals under u/ (macOS folds case), the other 73 under o/
 
 Two names in one directory that differ only in letter case are refused when the spec is made (macOS folds
 case; a case that needs both is Linux-only and says so with --set fold=allow). DIR must not exist. Output:
@@ -48,6 +50,7 @@ DEFAULTS = {
     'wide': {'files': 1000000},
     'odd-names': {},
     'modes': {},
+    'class-names': {},
 }
 ODD_SYMBOLS = ['a', 'b', '.', '*', '?', '[', ']', '!', '^', '-', '\\']
 DIR_MODES = [0o755, 0o700, 0o711, 0o1777, 0o1755, 0o2755, 0o3755, 0o1700]
@@ -168,8 +171,18 @@ def modes(s, opts):
     return out
 
 
+def class_names(s, opts):
+    lower = [chr(b) for b in range(0x61, 0x7b)]
+    upper = [chr(b) for b in range(0x41, 0x5b)]
+    other = [chr(b) for b in range(1, 0x80) if chr(b) not in lower + upper + ['.', '/']]
+    out = [('d', d, 0o755) for d in ('l', 'u', 'o')]
+    for d, names in (('l', lower), ('u', upper), ('o', other)):
+        out += [('f', d + '/' + n, (0o644, 0)) for n in names]
+    return out
+
+
 BUILDERS = {'basic': basic, 'breadth': breadth, 'chain': chain, 'large': large, 'wide': wide,
-            'odd-names': odd_names, 'modes': modes}
+            'odd-names': odd_names, 'modes': modes, 'class-names': class_names}
 
 
 def spec(tree, seed, sets):
