@@ -16,6 +16,9 @@
       of fixed modes (sticky among them), and each built entry's mode on disk is its spec's
   MK11 every link a tree holds has mode 0777 on disk, on every host (macOS gives a link the umask's mode unless
       told otherwise; Linux's are always 0777), so a test of a link's own mode answers the same on both
+  MK12 class-names holds every byte 0x01-0x7f but `.` and `/` as a one-byte file name: the lowercase letters under
+      l/, the capitals under u/ (macOS folds case), the other 73 under o/; it builds with exactly those names on
+      disk
 
 Prints PASS or FAIL per row, then MKTREE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
@@ -57,6 +60,7 @@ SMALL = {
     'wide': ['files=500'],
     'odd-names': [],
     'modes': [],
+    'class-names': [],
 }
 
 
@@ -143,6 +147,26 @@ try:
         'MK10 modes: 56 files and 8 directories as their spec says%s' % (
             ' (' + why + ')' if entries is None else ('' if shape else ' (not that shape)')
             + (': ' + '; '.join(wrong[:3]) if wrong else '')))
+
+    # MK12
+    lower = [chr(b) for b in range(0x61, 0x7b)]
+    upper = [chr(b) for b in range(0x41, 0x5b)]
+    other = [chr(b) for b in range(1, 0x80) if chr(b) not in lower + upper + ['.', '/']]
+    want = sorted(['l', 'u', 'o'] + ['l/' + c for c in lower] + ['u/' + c for c in upper] + ['o/' + c for c in other])
+    entries, why = spec_or_refusal('class-names', 7, [])
+    where = os.path.join(scratch, 'classes')
+    on_disk = []
+    if entries is not None:
+        rc, out = run('class-names', where, '--seed', '7')
+        if rc == 0:
+            for d in ('l', 'u', 'o'):
+                on_disk += [d] + [d + '/' + n for n in os.listdir(os.path.join(where, d))]
+            on_disk.sort()
+    say(entries is not None and sorted(p for _, p, _ in entries) == want and len(other) == 73
+        and all(k == 'f' for k, p, _ in entries if '/' in p) and on_disk == want,
+        'MK12 class-names: %d names wanted, %s in the spec, %d on disk%s' % (
+            len(want), len(entries) if entries is not None else 'none', len(on_disk),
+            '' if entries is not None else ' (' + why + ')'))
 
     # MK11
     where = os.path.join(scratch, 'linked')
