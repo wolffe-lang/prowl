@@ -9,14 +9,19 @@ localhost/prowl-oracle, the name tools/in-container runs. In order:
   1. the engine already holds the tag: nothing to do;
   2. --cache DIR holds KEY.tar (a saved image): it is loaded, and the tag must then be there;
   3. otherwise ci/oracle-inputs fetches the inputs into --inputs DIR (default target/oracle-inputs; a restored
-     cache there is checked by digest and kept), the build context is assembled under target/oracle-context,
-     and the image is built with `--network none` and prowl-oracle.toml's digests as build args, bounded by
-     3,600 s; with --cache, it is saved as KEY.tar for later runs.
+     cache there is checked by digest and kept), the build context is assembled under target/oracle-context
+     (the base tarball, GNU's files, and a local package repository: repo/Packages is ci/oracle-inputs.packages,
+     each package sits at its pool path, repo.sums holds their sha512 from the lock's deb lines), and the image
+     is built with `--network none`, bounded by 3,600 s, with five build args: prowl-oracle.toml's three
+     digests, the packages file's digest and the lock's want list; with --cache, it is saved as KEY.tar.
 Prints `IMAGE localhost/prowl-oracle:KEY id=ID` at the end. --key prints the key and tag only. $PROWL_ENGINE picks
 the engine (default podman). A lock that pins no package yet, or inputs no source serves, exit 75 by name (not
-run, never a verdict); a build that fails exits 1.
+run, never a verdict); a packages file that is not the one the lock names (the repository's error), and a build
+that fails, exit 1.
 """
 import hashlib
+import importlib.machinery
+import importlib.util
 import os
 import pathlib
 import shutil
@@ -39,6 +44,13 @@ def key():
 
 def engine(*args, **kw):
     return subprocess.run([os.environ.get('PROWL_ENGINE', 'podman')] + list(args), **kw)
+
+
+def inputs_module():
+    loader = importlib.machinery.SourceFileLoader('oracle_inputs', str(ROOT / 'ci' / 'oracle-inputs'))
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader('oracle_inputs', loader))
+    loader.exec_module(module)
+    return module
 
 
 def image_id(tag):
@@ -70,6 +82,13 @@ def main(argv):
         print('REFUSED ci/oracle-inputs.lock lists no package yet: the image cannot be built until the closure is '
               'resolved and committed', flush=True)
         return 75
+    mod = inputs_module()
+    lock = mod.lock_meta()
+    packages = ROOT / 'ci' / 'oracle-inputs.packages'
+    if not packages.is_file() or hashlib.sha256(packages.read_bytes()).hexdigest() != lock['packages'] or not lock['want']:
+        print('REFUSED ci/oracle-inputs.packages is not the file the lock\'s packages line names (or the lock has no '
+              'want line): run ci/oracle-lock again and commit both', flush=True)
+        return 1
     ident = image_id(tag)
     if ident is None and cache and (cache / (k + '.tar')).is_file():
         r = engine('load', '-i', str(cache / (k + '.tar')), capture_output=True, text=True)
@@ -82,21 +101,25 @@ def main(argv):
             return r.returncode
         ctx = ROOT / 'target' / 'oracle-context'
         shutil.rmtree(ctx, ignore_errors=True)
-        (ctx / 'debs').mkdir(parents=True)
-        base = [line.split()[1] for line in (ROOT / 'ci' / 'oracle-inputs.lock').read_text().splitlines()
-                if line.startswith('base ')][0]
+        (ctx / 'repo').mkdir(parents=True)
+        base, debs, _, _ = mod.parse_lock()
         shutil.copy2(ROOT / 'ci' / 'oracle.Containerfile', ctx / 'Containerfile')
-        shutil.copy2(inputs / base, ctx / base)
-        shutil.copy2(inputs / 'debs.sums', ctx / 'debs.sums')
+        shutil.copy2(inputs / base[0]['file'], ctx / base[0]['file'])
         shutil.copytree(inputs / 'gnu', ctx / 'gnu')
-        for line in (inputs / 'debs.sums').read_text().splitlines():
-            name = line.split()[1]
-            shutil.copy2(inputs / 'debs' / name, ctx / 'debs' / name)
+        shutil.copy2(packages, ctx / 'repo' / 'Packages')
+        sums = []
+        for d in debs:
+            (ctx / 'repo' / d['pool']).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(inputs / 'debs' / d['file'], ctx / 'repo' / d['pool'])
+            sums.append('%s  %s\n' % (d['hex'], d['pool']))
+        (ctx / 'repo.sums').write_text(''.join(sums))
         pin = tomllib.loads((ROOT / 'prowl-oracle.toml').read_text())['oracle']
         try:
             r = engine('build', '--network', 'none', '--build-arg', 'FINDUTILS_SHA256=' + pin['sha256'],
                        '--build-arg', 'SIG_SHA256=' + pin['sig_sha256'],
                        '--build-arg', 'SIGNING_FINGERPRINT=' + pin['signing_fingerprint'],
+                       '--build-arg', 'PACKAGES_SHA256=' + lock['packages'],
+                       '--build-arg', 'WANT=' + ' '.join(lock['want']),
                        '-t', tag, '-t', NAME, '-f', str(ctx / 'Containerfile'), str(ctx), timeout=BUILD_BOUND)
         except subprocess.TimeoutExpired:
             print('oracle-image: the build passed its %d s bound' % BUILD_BOUND, flush=True)
