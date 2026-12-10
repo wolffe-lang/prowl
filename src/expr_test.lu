@@ -79,4 +79,51 @@ fn main() {
     assert(g4.warnings.len == 0 && g4.depth_first)
     let g5 = expr.parse(a(["-warn", "-noleaf", "-name", "a"]))
     assert(g5.error == "" && g5.warnings.len == 0)
+    // measured on Linux (user-missing and the warn rows at 3858fdf)
+    let um = expr.parse(a(["-user"]))
+    assert(um.error == "find: missing argument to `-user'")
+    let gm = expr.parse(a(["-group"]))
+    assert(gm.error == "find: missing argument to `-group'")
+    // the global-option warning names the expression's first word that is not an option, `(` and `!` too
+    let w1 = expr.parse(a(["-warn", "(", "-name", "a", ")", "-maxdepth", "1"]))
+    assert(
+        w1.warnings.len == 1 && w1.warnings[0].contains("option -maxdepth after the argument (,"),
+    )
+    let w2 = expr.parse(a(["-warn", "!", "-name", "a", "-maxdepth", "1"]))
+    assert(
+        w2.warnings.len == 1 && w2.warnings[0].contains("option -maxdepth after the argument !,"),
+    )
+    // -d warns as a global option, then as deprecated; first, only as deprecated; quiet without -warn
+    let w3 = expr.parse(a(["-warn", "-name", "a", "-d"]))
+    assert(
+        w3.warnings.len == 2 &&
+            w3.warnings[0].contains("option -d after the argument -name,") &&
+            w3.warnings[1] ==
+                "find: warning: the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.",
+    )
+    let w4 = expr.parse(a(["-warn", "-d", "-name", "a"]))
+    assert(w4.warnings.len == 1 && w4.warnings[0].contains("the -d option is deprecated"))
+    let w5 = expr.parse(a(["-name", "a", "-d"]))
+    assert(w5.warnings.len == 0 && w5.depth_first)
+    let w9 = expr.parse(a(["-warn", "-d", "-d", "-name", "a"]))
+    assert(w9.warnings.len == 2)
+    // -mount warns as a global option, and is its own rule beside -xdev
+    let w6 = expr.parse(a(["-warn", "-name", "a", "-mount"]))
+    assert(
+        w6.warnings.len == 1 &&
+            w6.warnings[0].contains("option -mount after the argument -name,") &&
+            w6.mount,
+    )
+    let x2 = expr.parse(a(["-xdev"]))
+    assert(x2.xdev && !x2.mount)
+    let w7 = expr.parse(a(["-warn", "-iname", "sub/c"]))
+    assert(
+        w7.warnings.len == 1 &&
+            w7.warnings[0] ==
+                "find: warning: '-iname' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-iwholename'?",
+    )
+    let w8 = expr.parse(a(["-warn", "-name", "a", "-noleaf"]))
+    assert(
+        w8.warnings.len == 1 && w8.warnings[0].contains("option -noleaf after the argument -name,"),
+    )
 }
