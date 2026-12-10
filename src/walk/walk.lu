@@ -9,6 +9,8 @@
 use std.fs
 use order
 
+/// The walk's state: the buffered output, the status so far, the options,
+/// the file system answers by device, and under -L the open directories.
 pub struct Walker {
     out: List[byte],
     status: int,
@@ -22,6 +24,8 @@ pub struct Walker {
     anc_ino: List[int],
 }
 
+/// A walk that follows links as `follow` says (0 -P, 1 -H, 2 -L) and prints
+/// directories after their children when `depth_first`.
 pub fn new(follow: int, depth_first: bool) -> Walker {
     Walker {
         out: List[byte](),
@@ -44,7 +48,7 @@ pub fn finish(mut w: Walker) -> int {
 fn flush(mut w: Walker) {
     if w.out.len > 0 {
         var so = fs.stdout()
-        fs.write_chunk(mut so, w.out) else |_| { }
+        fs.write_chunk(mut so, w.out) else |_| {}
         (mut w.out).reset()
     }
 }
@@ -215,10 +219,10 @@ fn children(mut w: Walker, mut d: fs.File, path: List[byte]) {
         },
     }
     for k in ordered(mut w, mut d, p, es) {
-        let e = es[k]
-        let child = join(path, e.name)
+        let name = copy es[k].name
+        let child = join(path, name)
         let cs = str_from_utf8(child) else ""
-        var kind = e.kind
+        var kind = es[k].kind
         if kind == 2 && cs != "" {
             kind = kind_of(cs, false)
         }
@@ -229,7 +233,7 @@ fn children(mut w: Walker, mut d: fs.File, path: List[byte]) {
             }
         }
         if kind == 1 {
-            node(mut w, d, e.name, child, w.follow == 2)
+            node(mut w, d, name, child, w.follow == 2)
         } else {
             emit(mut w, child)
         }
@@ -305,7 +309,7 @@ fn node(mut w: Walker, parent: fs.File, name: List[byte], path: List[byte], by_p
             children(mut w, mut c, path)
             leave(mut w)
         }
-        fs.close(take c) else |_| { }
+        fs.close(take c) else |_| {}
     }
     if w.depth_first {
         emit(mut w, path)

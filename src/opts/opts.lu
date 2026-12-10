@@ -5,6 +5,9 @@
 //! `-print`). Any other expression word is GNU's "unknown predicate" for now;
 //! the expression parser replaces this when its family lands.
 
+/// What the command line asks of the walk: how links are followed, whether
+/// directories print after their children, the starting points, and the
+/// first word this build does not take (empty when none).
 pub struct Opts {
     // 0 -P (never follow), 1 -H (follow starting points), 2 -L (follow all)
     follow: int,
@@ -43,10 +46,15 @@ fn is(w: List[byte], s: str) -> bool {
 
 /// argv without argv[0].
 pub fn parse(args: List[List[byte]]) -> Opts {
-    var o = Opts { follow: 0, depth_first: false, starts: List[List[byte]](), unknown: List[byte]() }
+    var o = Opts {
+        follow: 0,
+        depth_first: false,
+        starts: List[List[byte]](),
+        unknown: List[byte](),
+    }
     var i = 0
     while i < args.len {
-        let w = args[i]
+        let w = copy args[i]
         if is(w, "-P") {
             o.follow = 0
         } else if is(w, "-H") {
@@ -58,22 +66,20 @@ pub fn parse(args: List[List[byte]]) -> Opts {
         }
         i = i + 1
     }
-    while i < args.len && !starts_expression(args[i]) {
-        (mut o.starts).push(args[i])
+    while i < args.len && !starts_expression(copy args[i]) {
+        (mut o.starts).push(copy args[i])
         i = i + 1
     }
     while i < args.len {
-        let w = args[i]
+        let w = copy args[i]
         if is(w, "-depth") || is(w, "-d") {
             o.depth_first = true
         } else if is(w, "-follow") {
             o.follow = 2
         } else if is(w, "-print") {
             // the default action, the only one this build has
-        } else {
-            if o.unknown.len == 0 {
-                o.unknown = w
-            }
+        } else if o.unknown.len == 0 {
+            o.unknown = w
         }
         i = i + 1
     }
