@@ -8,7 +8,7 @@
   OI2 ci/oracle-inputs.lock parses: one base line at Canonical's digest, every deb line a pool path, a size and a
       sha512. While it lists no package, ci/oracle-inputs and ci/oracle-image refuse by name with exit 75.
   OI4 the bounds: 30 s to connect and read, 180 s a file, 2,400 s the whole fetch, pauses of 10 and 20 s, a
-      source skipped after 2 failures in a row.
+      source asked last after 2 failures in a row.
   OI5 `lock-from` turns apt's --print-uris lines, and the same lines with a set name in front, into sorted deb
       lines; other sets and noise are dropped.
   OI6 ci/oracle-image against a stand-in engine: the key follows the recipe's three files; a cold build gets
@@ -18,7 +18,6 @@ The fetch ladder's own rows are ci/fetch-retry-test.py's inputs-* rows.
 Prints PASS or FAIL per row, then ORACLE-IMAGE-ROWS rows=N failed=M; exit 1 when any row fails.
 """
 import hashlib
-import http.server
 import importlib.machinery
 import importlib.util
 import json
@@ -29,7 +28,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -71,7 +69,7 @@ say(code.lstrip().startswith('FROM scratch\nADD %s /' % base_file)
 
 # OI2
 inputs = load(ROOT / 'ci' / 'oracle-inputs', 'oracle_inputs')
-base, debs, sources = inputs.parse_lock()
+base, debs, sources, snapshot = inputs.parse_lock()
 well = all(re.fullmatch(r'pool/\S+\.deb', d['pool']) and re.fullmatch(r'[0-9a-f]{128}', d['hex']) for d in debs)
 say(len(base) == 1 and base[0]['hex'] == 'c1e67ef7b17a6300e136118bd1dc04725009cb376c1aad10abcf8cd453628d58'
     and base[0]['size'] == 29989394 and well, 'OI2 the lock parses: the base at Canonical\'s digest, %d package line(s)' % len(debs))
@@ -179,9 +177,9 @@ finally:
     shutil.rmtree(tree, ignore_errors=True)
 
 # OI4
-say((inputs.CONNECT_READ, inputs.WHOLE_FILE, inputs.PAUSES, inputs.SKIP_AFTER) == (30, 180, (10, 20), 2)
+say((inputs.CONNECT_READ, inputs.WHOLE_FILE, inputs.PAUSES, inputs.DEMOTE_AFTER) == (30, 180, (10, 20), 2)
     and float(os.environ.get('PROWL_INPUTS_BUDGET', '2400')) == inputs.BUDGET == 2400.0,
-    'OI4 the bounds: 30 s connect and read, 180 s a file, 2,400 s in all, pauses 10 and 20 s, skip after 2')
+    'OI4 the bounds: 30 s connect and read, 180 s a file, 2,400 s in all, pauses 10 and 20 s, asked last after 2')
 
 # OI5
 apt = tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False)

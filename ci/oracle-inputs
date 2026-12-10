@@ -9,23 +9,29 @@ for anything the lock does not pin.
     python3 -I ci/oracle-inputs lock-from FILE   apt's `--print-uris` lines (or `SET URI FILE SIZE SHA512:HEX`
                                                  lines) as the lock's `deb` lines, sorted, on stdout
 
-Own code. The lock is ci/oracle-inputs.lock (`base`, `deb` and `source` lines, described there); GNU findutils'
-files and their digests are prowl-oracle.toml's. For each file the sources are tried in this order, and a file is
-accepted only when its size and digest are the pinned ones:
+Own code; the ladder's rules are those of wolffe-lang/huddle ec87fb45 ci/oracle-inputs (#5), measured against an
+archive outage on 2026-12-10. The lock is ci/oracle-inputs.lock (`base`, `deb`, `source` and `snapshot` lines,
+described there); GNU findutils' files and their digests are prowl-oracle.toml's. For each file the sources are asked
+in this order, and a file is accepted only when its size and digest are the pinned ones, whoever gives it:
   1. the file already in DIR (a restored cache), if its digest holds;
-  2. each `source` line of the lock (a copy of every input kept by digest), once per file;
-  3. upstream: the base tarball's URLs; GNU's mirrors in prowl-oracle.toml's order; for a package, Launchpad's
-     librarian by file name once (it keeps every published file), then the Ubuntu archive's pool path, three
-     times with 10 s and 20 s between.
-Every attempt is bounded: 30 s to connect and between reads, 180 s for a whole file. A source that failed two
-files in a row is skipped for the rest of the run, so a slow source costs two tries, not one per file. The whole
-fetch is bounded by 2,400 s. A file no source serves ends the run with `FETCH-FAILURE oracle-inputs: FILE:
-SOURCES TRIED` and exit 75: a named fetch failure, never a verdict. A lock that lists no package yet is refused
-the same way (exit 75), by name. The keyring GNU serves is fetched too and its digest recorded, never compared
-(GNU replaces that file); the signature is checked inside the image build at the signer's fingerprint.
+  2. each `source` line of the lock (a copy of every input kept by digest), once;
+  3. for a package: the live archive's pool path (it holds every version still current, stays fast, and answers
+     404 at once for a version since superseded), once; Launchpad's librarian by file name (it keeps every
+     version ever published), once; the snapshot's pool path (the lock's `snapshot` line), three times with 10 s
+     and 20 s between;
+     for the base tarball and GNU's files: their URLs, in order, once each.
+A source that answers 404 does not hold the file: that is no failure. A source that fails two files in a row (an
+error, a timeout, wrong bytes) is asked last from then on, until it gives a file again: it costs nothing while
+another source gives, and is still asked for a file no other source holds. Every attempt is bounded: 30 s to
+connect and between reads, 180 s for a whole file; the whole fetch, 2,400 s. A file no source gives ends the run
+with `FETCH-FAILURE oracle-inputs: FILE: THE SOURCES ASKED` and exit 75: a named fetch failure, never a verdict. A
+lock that lists no package yet is refused the same way (exit 75), by name; a lock that cannot be read as one exits
+1 (the repository's error). The keyring GNU serves is fetched too and its digest recorded, never compared (GNU
+replaces that file); the signature is checked inside the image build at the signer's fingerprint.
 
-Test hooks (ci/oracle-image-test.py only): PROWL_INPUTS_LIBRARIAN and PROWL_INPUTS_ARCHIVE replace the two package
-sources' base URLs, PROWL_INPUTS_PAUSE scales the pauses (0 for none), PROWL_INPUTS_BUDGET the whole bound.
+Test hooks (ci/fetch-retry-test.py and ci/oracle-image-test.py only): PROWL_INPUTS_LIBRARIAN and
+PROWL_INPUTS_ARCHIVE replace the two package sources' base URLs, PROWL_INPUTS_PAUSE scales the pauses (0 for none),
+PROWL_INPUTS_BUDGET the whole bound.
 """
 import hashlib
 import os
@@ -44,7 +50,7 @@ WHOLE_FILE = 180
 BUDGET = float(os.environ.get('PROWL_INPUTS_BUDGET', '2400'))
 PAUSES = (10, 20)
 PAUSE_SCALE = float(os.environ.get('PROWL_INPUTS_PAUSE', '1'))
-SKIP_AFTER = 2
+DEMOTE_AFTER = 2
 
 
 class NotRun(Exception):
@@ -52,7 +58,8 @@ class NotRun(Exception):
 
 
 def parse_lock(path=LOCK):
-    base, debs, sources = [], [], []
+    """-> (base, debs, sources, snapshot): the lock's lines; snapshot is the snapshot's base URL, or None."""
+    base, debs, sources, snapshot = [], [], [], None
     for n, line in enumerate(pathlib.Path(path).read_text().splitlines(), 1):
         w = line.split()
         if not w or w[0].startswith('#'):
@@ -64,9 +71,11 @@ def parse_lock(path=LOCK):
                              where='debs/'))
         elif w[0] == 'source' and len(w) == 3:
             sources.append((w[1], w[2].rstrip('/') + '/'))
+        elif w[0] == 'snapshot' and len(w) == 2 and snapshot is None:
+            snapshot = w[1].rstrip('/') + '/'
         else:
             raise SystemExit('oracle-inputs: %s:%d is not a lock line: %s' % (path, n, line))
-    return base, debs, sources
+    return base, debs, sources, snapshot
 
 
 def gnu_files():
@@ -96,26 +105,31 @@ def get(url, deadline):
 
 
 class Ladder:
-    def __init__(self, sources):
+    def __init__(self, sources, snapshot):
         self.sources = sources
+        self.snapshot = snapshot
         self.failures = {}
         self.end = time.monotonic() + BUDGET
 
     def tries(self, item):
+        """(source, url, pauses) in the order they are asked; a source that failed two files in a row goes last."""
         out = [(name, base + item['file'], (0,)) for name, base in self.sources]
         if 'pool' in item:
+            out.append(('archive', ARCHIVE + item['pool'], (0,)))
             out.append(('librarian', LIBRARIAN + item['file'], (0,)))
-            out.append(('archive', ARCHIVE + item['pool'], PAUSES + (0,)))
+            if self.snapshot:
+                out.append(('snapshot', self.snapshot + item['pool'], PAUSES + (0,)))
         else:
             out += [('upstream', u, (0,)) for u in item['urls']]
+        out.sort(key=lambda t: self.failures.get(t[0], 0) >= DEMOTE_AFTER)
         return out
 
     def fetch(self, item):
-        tried = []
+        asked = []
         for name, url, pauses in self.tries(item):
-            if self.failures.get(name, 0) >= SKIP_AFTER and name != 'upstream' and name != 'archive':
-                continue
+            asked.append(name)
             served = None
+            absent = False
             for attempt, pause in enumerate(pauses, 1):
                 if time.monotonic() > self.end:
                     raise NotRun('FETCH-FAILURE oracle-inputs: %s: the fetch outran its %d s bound' % (item['file'], BUDGET))
@@ -123,6 +137,9 @@ class Ladder:
                     data, final = get(url, min(time.monotonic() + WHOLE_FILE, self.end))
                 except Exception as e:  # every failure is bounded and named; the ladder goes on
                     print('try %s %s attempt %d: %s' % (name, item['file'], attempt, e), flush=True)
+                    if getattr(e, 'code', None) == 404:
+                        absent = True  # the source does not hold this file: no failure, the next is asked
+                        break
                     time.sleep(pause * PAUSE_SCALE)
                     continue
                 if good(data, item):
@@ -133,21 +150,22 @@ class Ladder:
             if served:
                 self.failures[name] = 0
                 return served
-            tried.append(name)
+            if absent:
+                continue
             self.failures[name] = self.failures.get(name, 0) + 1
-            if self.failures[name] == SKIP_AFTER and name not in ('upstream', 'archive'):
-                print('%s skipped for the rest of the run after %d failures in a row' % (name, SKIP_AFTER), flush=True)
-        raise NotRun('FETCH-FAILURE oracle-inputs: %s: %s' % (item['file'], ', '.join(tried) or 'no source to try'))
+            if self.failures[name] == DEMOTE_AFTER:
+                print('%s asked last from now on, after %d failures in a row' % (name, DEMOTE_AFTER), flush=True)
+        raise NotRun('FETCH-FAILURE oracle-inputs: %s: %s' % (item['file'], ', '.join(dict.fromkeys(asked)) or 'no source'))
 
 
 def items():
-    base, debs, sources = parse_lock()
+    base, debs, sources, snapshot = parse_lock()
     if not debs:
         raise NotRun('REFUSED ci/oracle-inputs.lock lists no package yet: the closure is resolved by hand '
                      '(ci/oracle-lock) and committed before the image can be built')
     if len(base) != 1:
         raise NotRun('REFUSED ci/oracle-inputs.lock needs exactly one base line')
-    return base + gnu_files() + debs, sources
+    return base + gnu_files() + debs, (sources, snapshot)
 
 
 def fetch(directory):
@@ -155,7 +173,7 @@ def fetch(directory):
     d = pathlib.Path(directory)
     (d / 'debs').mkdir(parents=True, exist_ok=True)
     (d / 'gnu').mkdir(exist_ok=True)
-    ladder = Ladder(sources)
+    ladder = Ladder(*sources)
     lines, sums = [], []
     for item in todo:
         path = d / item['where'] / item['file']

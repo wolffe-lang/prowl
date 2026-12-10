@@ -3,7 +3,8 @@
 # Lines:
 #   base FILE SIZE SHA256 URL...   the root filesystem tarball, by Canonical's published SHA256SUMS
 #   deb PATH SIZE SHA512           one package of the closure; PATH is its pool path in the Ubuntu archive
-#   source NAME URL                a copy of every input, kept by digest, tried before the upstream sources
+#   source NAME URL                a copy of every input, kept by digest, asked before the upstream sources
+#   snapshot URL                   Ubuntu's snapshot of the archive at a time that holds every version locked
 # The package closure (gcc make libc6-dev binutils python3 xz-utils time strace clang lld, with
 # --no-install-recommends) is resolved once by hand, never in a job: ci/oracle-lock in a container of the base
 # tarball, then `ci/oracle-inputs lock-from`. Changing it is a deliberate commit, like a toolchain bump. Until it
