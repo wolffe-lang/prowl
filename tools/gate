@@ -1,0 +1,42 @@
+#!/bin/bash
+# The whole local gate, in the oracle image (shape of wolffe-lang/molt 81fa259f tools/gate, scent bc3be25a's).
+# Every leaf runs and prints `START <leaf>` and `END <leaf> exit=N`; the gate exits with the worst. The toolchain
+# is staged beforehand on the host (tools/fetch-toolchain): the container has no network, and the leaf here only
+# checks the staged pin's identity.
+#   tools/in-container tools/gate
+set -uo pipefail
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$root"
+export PROWL_ROOT=$root
+if [ "${PROWL_IN_CONTAINER:-}" != 1 ]; then
+    echo "STOP: run tools/gate inside the oracle image (tools/in-container tools/gate)" >&2
+    exit 2
+fi
+ulimit -c 0
+worst=0
+leaf() {
+    local name=$1 rc
+    shift
+    echo "START $name"
+    "$@"
+    rc=$?
+    echo "END $name exit=$rc"
+    [ "$rc" -le "$worst" ] || worst=$rc
+}
+leaf tiers-test python3 -I ci/tiers-test.py
+leaf fetch-retry-test python3 -I ci/fetch-retry-test.py
+leaf oracle-image-test python3 -I ci/oracle-image-test.py
+leaf public-text-self-test python3 -I tools/check-public-text --self-test
+leaf public-text python3 -I tools/check-public-text
+leaf mktree-test python3 -I tools/mktree-test.py
+leaf oracle-self-test python3 -I tools/oracle.py --self-test
+leaf toolchain-identity sh -c '. tools/lib-toolchain.sh && echo "toolchain: $("$WOLF" --version | head -n 1)"'
+leaf clang-identity tools/clang-identity
+leaf check-fmt tools/check-fmt
+leaf build tools/build --all
+leaf check-test tools/check-test
+leaf check-programs python3 -I tools/check-programs
+leaf oracle-native tools/oracle --bin target/native
+leaf oracle-release tools/oracle --bin target/release
+echo "GATE worst=$worst"
+exit "$worst"
