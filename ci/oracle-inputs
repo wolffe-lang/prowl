@@ -12,7 +12,8 @@ archive outage on 2026-12-10. The lock is ci/oracle-inputs.lock (described there
 Ubuntu's signed indexes, and only its `base`, `deb`, `source` and `snapshot` lines matter here); GNU findutils' files and their digests are prowl-oracle.toml's. For each file the sources are asked
 in this order, and a file is accepted only when its size and digest are the pinned ones, whoever gives it:
   1. the file already in DIR (a restored cache), if its digest holds;
-  2. each `source` line of the lock (a copy of every input kept by digest), once;
+  2. for the base tarball and GNU's files only: each `source` line of the lock (the durable copy of the inputs
+     that have no other durable source), once; a package is never asked of it;
   3. for a package: the live archive's pool path (it holds every version still current, stays fast, and answers
      404 at once for a version since superseded), once; Launchpad's librarian by file name (it keeps every
      version ever published), once; the snapshot's pool path (the lock's `snapshot` line), three times with 10 s
@@ -126,13 +127,14 @@ class Ladder:
 
     def tries(self, item):
         """(source, url, pauses) in the order they are asked; a source that failed two files in a row goes last."""
-        out = [(name, base + item['file'], (0,)) for name, base in self.sources]
+        out = []
         if 'pool' in item:
             out.append(('archive', ARCHIVE + item['pool'], (0,)))
             out.append(('librarian', LIBRARIAN + item['file'], (0,)))
             if self.snapshot:
                 out.append(('snapshot', self.snapshot + item['pool'], PAUSES + (0,)))
         else:
+            out += [(name, base + item['file'], (0,)) for name, base in self.sources]
             out += [('upstream', u, (0,)) for u in item['urls']]
         out.sort(key=lambda t: self.failures.get(t[0], 0) >= DEMOTE_AFTER)
         return out
