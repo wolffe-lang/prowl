@@ -1,0 +1,11 @@
+{"name": "xdev-dev", "prog": "find", "argv": ["/dev", "-xdev"], "hosts": ["linux"]}
+{"name": "xdev-mount", "prog": "find", "argv": ["/dev", "-mount"], "hosts": ["linux"]}
+{"name": "xdev-dev-control", "prog": "find", "argv": ["/dev"], "hosts": ["linux"]}
+{"name": "xdev-start-mount", "prog": "find", "argv": ["/dev/pts", "-xdev"], "hosts": ["linux"]}
+{"name": "xdev-two-starts", "prog": "find", "argv": ["/dev/pts", "/dev", "-xdev"], "hosts": ["linux"]}
+{"name": "xdev-depth", "prog": "find", "argv": ["/dev", "-xdev", "-depth"], "hosts": ["linux"]}
+{"name": "xdev-after-test", "prog": "find", "argv": ["/dev", "-name", "pt*", "-xdev"], "hosts": ["linux"]}
+{"name": "xdev-maxdepth", "prog": "find", "argv": ["/dev", "-maxdepth", "1", "-xdev", "-type", "d"], "hosts": ["linux"]}
+{"name": "xdev-L-links", "prog": "find", "argv": ["-L", "t", "-xdev"], "hosts": ["linux"], "tree": {"entries": [{"d": "t"}, {"l": "t/pts", "to": "/dev/pts"}, {"l": "t/shm", "to": "/dev/shm"}]}}
+{"name": "xdev-H-start", "prog": "find", "argv": ["-H", "t/pts", "-xdev"], "hosts": ["linux"], "tree": {"entries": [{"d": "t"}, {"l": "t/pts", "to": "/dev/pts"}, {"l": "t/shm", "to": "/dev/shm"}]}}
+{"name": "xdev-tree", "prog": "find", "argv": ["t", "-xdev"], "tree": {"gen": "basic", "seed": 7, "at": "t"}}
