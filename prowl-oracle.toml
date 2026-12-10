@@ -48,7 +48,7 @@ find_sha256 = "38d7dca8ec28ea85c6bfba137581f9dea6dc2a9e5c58b293e04b02f3a730b691"
 xargs_sha256 = "80b5c5cad7e6753b627c73039ad930cd8b9ca75d1954a035e91e2ca94cd64005"
 # The image's C library: the first line /usr/lib/x86_64-linux-gnu/libc.so.6 prints when run (not ldd's, which
 # belongs to libc-bin, left at the base image's version).
-glibc_line = "GNU C Library (Ubuntu GLIBC 2.39-0ubuntu8.13) stable release version 2.39."
+glibc_line = "GNU C Library (Ubuntu GLIBC 2.39-0ubuntu8.7) stable release version 2.39."
 
 [oracle.env]
 LC_ALL = "C"
