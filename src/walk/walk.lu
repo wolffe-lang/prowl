@@ -6,7 +6,9 @@
 //! a descriptor and every entry below a starting point is reached relative
 //! to its held directory, so no path length bounds the walk; at most
 //! `budget()` directories are held, the shallowest let go and opened again
-//! through `..` on the way back. Diagnostics are GNU's words, the output
+//! through `..` on the way back. The walk is a loop over levels, not a
+//! recursion, and the path is one shared buffer, so depth costs neither
+//! stack nor a path per level. Diagnostics are GNU's words, the output
 //! flushed first; the status becomes 1 at the first.
 
 use std.fs
@@ -42,6 +44,14 @@ pub struct Walker {
     // starting point, which goes by its path) and its name there
     at_dir: int,
     at_name: str,
+    // the path of the entry at hand, one buffer for the whole walk, and per
+    // level being read: its entries, their order, the next to take and the
+    // length of its directory's path
+    path: List[byte],
+    f_entries: List[List[fs.Entry]],
+    f_order: List[List[int]],
+    f_pos: List[int],
+    f_len: List[int],
     // -xdev: enter no directory whose device is not the starting point's
     xdev: bool,
     start_dev: int,
@@ -78,6 +88,11 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         start_at: "",
         at_dir: -1,
         at_name: "",
+        path: List[byte](),
+        f_entries: List[List[fs.Entry]](),
+        f_order: List[List[int]](),
+        f_pos: List[int](),
+        f_len: List[int](),
         xdev: xdev,
         start_dev: -1,
         e: copy e,
@@ -475,20 +490,6 @@ fn visit(mut w: Walker, path: List[byte], kind: int, depth: int) {
     }
 }
 
-fn join(path: List[byte], name: List[byte]) -> List[byte] {
-    var out = List[byte]()
-    for b in path {
-        (mut out).push(b)
-    }
-    if path.len == 0 || path[path.len - 1] as int != 47 {
-        (mut out).push(47 as byte)
-    }
-    for b in name {
-        (mut out).push(b)
-    }
-    out
-}
-
 // The kind of `path`: its own (a link is 3) unless `follow`; -1 missing,
 // -2 denied, -3 another error.
 fn kind_of(path: str, follow: bool) -> int {
@@ -852,55 +853,21 @@ fn open_level(mut w: Walker, path: List[byte], ns: str, depth: int) -> int {
     c.fd
 }
 
-// The directory `path` at level `depth`, held: its children, each printed
-// and, if a directory, entered.
-fn children(mut w: Walker, path: List[byte], depth: int) {
-    let p = str_from_utf8(copy path) else ""
-    var d = view(w.held[depth])
-    let es = fs.entries_at(mut d) else |e| match e {
-        denied => {
-            diag(mut w, path, "Permission denied")
-            return
-        },
-        not_found => {
-            diag(mut w, path, "No such file or directory")
-            return
-        },
-        invalid => {
-            diag(mut w, path, "Not a directory")
-            return
-        },
-        unsupported => {
-            diag(mut w, path, "Operation not supported")
-            return
-        },
-        io => {
-            let why = host_why("Input/output error")
-            diag(mut w, path, why)
-            return
-        },
+// Cuts the shared path back to its first `n` bytes.
+fn cut_path(mut w: Walker, n: int) {
+    while w.path.len > n {
+        let b = (mut w.path).pop() else |_| { return }
     }
-    for k in ordered(mut w, mut d, p, es) {
-        let name = copy es[k].name
-        let child = join(path, name)
-        let ns = str_from_utf8(copy name) else ""
-        // a directory entered below may have let this one go and opened it
-        // again under another number
-        let here = w.held[depth]
-        var kind = es[k].kind
-        if kind == 2 && ns != "" {
-            kind = kind_at(here, copy ns, false)
-        }
-        if kind == 3 && w.follow == 2 && ns != "" {
-            kind = followed(mut w, copy child, here, copy ns)
-        }
-        if kind == 1 {
-            node(mut w, name, child, depth + 1)
-        } else if kind != -9 {
-            w.at_dir = here
-            w.at_name = ns
-            visit(mut w, child, kind, depth + 1)
-        }
+}
+
+// Appends `name` to the shared path, after a slash unless it already ends
+// in one (a starting point given as `t/` or `/`).
+fn add_name(mut w: Walker, name: List[byte]) {
+    if w.path.len == 0 || w.path[w.path.len - 1] as int != 47 {
+        (mut w.path).push(47 as byte)
+    }
+    for b in name {
+        (mut w.path).push(b)
     }
 }
 
@@ -912,58 +879,140 @@ fn above(w: Walker, depth: int) -> int {
     w.held[depth - 1]
 }
 
-// A directory reached as `name` at `depth` (a starting point by its path):
-// printed before or after its children, and entered.
-fn node(mut w: Walker, name: List[byte], path: List[byte], depth: int) {
+// Under -depth, the directory at the shared path, reached as `ns` at
+// `depth`, evaluated once its children are done (or it was not entered).
+fn post(mut w: Walker, ns: str, depth: int) {
+    if w.depth_first {
+        w.at_dir = above(w, depth)
+        w.at_name = ns
+        visit(mut w, copy w.path, 1, depth)
+    }
+}
+
+// The directory at the shared path, reached as `name` at `depth`: printed
+// first (unless -depth), then opened and its entries read into a new level.
+// Whether a level was pushed; when not, the directory is done here.
+fn enter(mut w: Walker, name: List[byte], depth: int) -> bool {
     let ns = str_from_utf8(copy name) else ""
     if !w.depth_first {
         w.pruned = false
         w.at_dir = above(w, depth)
         w.at_name = copy ns
-        visit(mut w, copy path, 1, depth)
-    }
-    if w.pruned && !w.depth_first {
-        return
+        visit(mut w, copy w.path, 1, depth)
+        if w.pruned {
+            return false
+        }
     }
     if w.e.maxdepth >= 0 && depth >= w.e.maxdepth {
-        if w.depth_first {
-            w.at_dir = above(w, depth)
-            w.at_name = copy ns
-            visit(mut w, copy path, 1, depth)
-        }
-        return
+        post(mut w, ns, depth)
+        return false
     }
-    let fd = open_level(mut w, copy path, copy ns, depth)
-    if fd >= 0 {
-        let id = ident(fd)
-        if w.xdev && depth == 0 {
-            w.start_dev = id[0]
-        }
-        var other_fs = false
-        if w.xdev && depth > 0 && id[0] >= 0 && w.start_dev >= 0 && id[0] != w.start_dev {
-            other_fs = true
-        }
-        if other_fs {
-            // -xdev: a directory on another file system is printed, not entered
-            var g = view(fd)
-            fs.close(take g) else |_| {}
-        } else if w.follow == 2 && id[0] >= 0 && is_open(w, id[0], id[1]) {
-            loop_found(mut w, copy path)
-            var g = view(fd)
-            fs.close(take g) else |_| {}
+    let fd = open_level(mut w, copy w.path, copy ns, depth)
+    if fd < 0 {
+        post(mut w, ns, depth)
+        return false
+    }
+    let id = ident(fd)
+    if w.xdev && depth == 0 {
+        w.start_dev = id[0]
+    }
+    if w.xdev && depth > 0 && id[0] >= 0 && w.start_dev >= 0 && id[0] != w.start_dev {
+        // -xdev: a directory on another file system is printed, not entered
+        var g = view(fd)
+        fs.close(take g) else |_| {}
+        post(mut w, ns, depth)
+        return false
+    }
+    if w.follow == 2 && id[0] >= 0 && is_open(w, id[0], id[1]) {
+        loop_found(mut w, copy w.path)
+        var g = view(fd)
+        fs.close(take g) else |_| {}
+        post(mut w, ns, depth)
+        return false
+    }
+    hold(mut w, fd, id[0], id[1], copy ns)
+    var d = view(fd)
+    let p = str_from_utf8(copy w.path) else ""
+    var es = fs.entries_at(mut d) else |e| match e {
+        denied => {
+            diag(mut w, copy w.path, "Permission denied")
+            List[fs.Entry]()
+        },
+        not_found => {
+            diag(mut w, copy w.path, "No such file or directory")
+            List[fs.Entry]()
+        },
+        invalid => {
+            diag(mut w, copy w.path, "Not a directory")
+            List[fs.Entry]()
+        },
+        unsupported => {
+            diag(mut w, copy w.path, "Operation not supported")
+            List[fs.Entry]()
+        },
+        io => {
+            let why = host_why("Input/output error")
+            diag(mut w, copy w.path, why)
+            List[fs.Entry]()
+        },
+    }
+    let order_of = ordered(mut w, mut d, p, es)
+    (mut w.f_entries).push(es)
+    (mut w.f_order).push(order_of)
+    (mut w.f_pos).push(0)
+    (mut w.f_len).push(w.path.len)
+    true
+}
+
+// The level `top` read to its end: the level above opened again if it was
+// let go, this one let go, and under -depth its directory evaluated.
+fn finish_level(mut w: Walker, top: int) {
+    cut_path(mut w, w.f_len[top])
+    if top > 0 && w.held[top - 1] < 0 {
+        reacquire(mut w, top - 1, copy w.path)
+    }
+    let ns = copy w.held_name[top]
+    release(mut w)
+    let a = (mut w.f_entries).pop() else |_| { return }
+    let b = (mut w.f_order).pop() else |_| { return }
+    let c = (mut w.f_pos).pop() else |_| { return }
+    let d = (mut w.f_len).pop() else |_| { return }
+    post(mut w, ns, top)
+}
+
+// Every level from the starting point down, each entry printed and, if a
+// directory, entered, until the starting point's level is done.
+fn walk_levels(mut w: Walker) {
+    while w.f_pos.len > 0 {
+        let top = w.f_pos.len - 1
+        let k = w.f_pos[top]
+        if k >= w.f_order[top].len {
+            finish_level(mut w, top)
         } else {
-            hold(mut w, fd, id[0], id[1], copy ns)
-            children(mut w, copy path, depth)
-            if depth > 0 && w.held[depth - 1] < 0 {
-                reacquire(mut w, depth - 1, copy path)
+            w.f_pos[top] = k + 1
+            let i = w.f_order[top][k]
+            let name = copy w.f_entries[top][i].name
+            var kind = w.f_entries[top][i].kind
+            cut_path(mut w, w.f_len[top])
+            add_name(mut w, copy name)
+            let ns = str_from_utf8(copy name) else ""
+            // a directory entered below may have let this one go and opened
+            // it again under another number
+            let here = w.held[top]
+            if kind == 2 && ns != "" {
+                kind = kind_at(here, copy ns, false)
             }
-            release(mut w)
+            if kind == 3 && w.follow == 2 && ns != "" {
+                kind = followed(mut w, copy w.path, here, copy ns)
+            }
+            if kind == 1 {
+                let pushed = enter(mut w, name, top + 1)
+            } else if kind != -9 {
+                w.at_dir = here
+                w.at_name = ns
+                visit(mut w, copy w.path, kind, top + 1)
+            }
         }
-    }
-    if w.depth_first {
-        w.at_dir = above(w, depth)
-        w.at_name = ns
-        visit(mut w, path, 1, depth)
     }
 }
 
@@ -1004,5 +1053,8 @@ pub fn start(mut w: Walker, path: List[byte]) {
         visit(mut w, path, kind, 0)
         return
     }
-    node(mut w, copy path, path, 0)
+    w.path = copy path
+    if enter(mut w, path, 0) {
+        walk_levels(mut w)
+    }
 }
