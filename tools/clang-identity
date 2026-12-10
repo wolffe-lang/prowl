@@ -1,0 +1,33 @@
+#!/bin/sh
+# clang-identity — the clang wolf's release tier compiles through, named and held to its floor.
+#
+#   tools/clang-identity
+#
+# wolf 0.2.45's release tier hands its IR to the clang on PATH (or $WOLF_CLANG)
+# and wants clang 15 or newer. A build that runs on a CI runner rather than in
+# the oracle image uses the runner's clang, which nothing here pins. So the
+# release tier's identity line is printed, `IDENTITY clang <its first --version
+# line>`, and a clang that is missing or below 15 is refused by name before the
+# build: `REFUSED clang <major> is below 15, the release tier's floor`, exit 75
+# (not run, never a verdict). $CLANG_FLOOR overrides the floor, for this
+# script's own rows only.
+set -eu
+floor=${CLANG_FLOOR:-15}
+clang=${WOLF_CLANG:-clang}
+if ! command -v "$clang" >/dev/null 2>&1; then
+    echo "REFUSED clang: no $clang on PATH; the release tier needs clang $floor or newer" >&2
+    exit 75
+fi
+line=$("$clang" --version 2>/dev/null | head -n 1)
+echo "IDENTITY clang $line"
+major=$(printf '%s\n' "$line" | sed -n 's/.*clang version \([0-9][0-9]*\)\..*/\1/p')
+case "$major" in
+'' | *[!0-9]*)
+    echo "REFUSED clang: no version number in \"$line\"" >&2
+    exit 75
+    ;;
+esac
+if [ "$major" -lt "$floor" ]; then
+    echo "REFUSED clang $major is below $floor, the release tier's floor" >&2
+    exit 75
+fi

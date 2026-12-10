@@ -1,0 +1,58 @@
+#!/bin/sh
+# Adapted from wolffe-lang/molt 81fa259f tools/build (scent bc3be25a's, itself aspen 476edee3's); own code.
+# build — compile prowl's two programs on one tier or both.
+#
+# The programs are `src/find.lu` and `src/xargs.lu` (each marked
+# `//! member: false`) over the modules under `src/`, with the manifest
+# `src/wolf.pkg` beside them.
+#   tools/build [--native|--release|--all|--static]
+#   --native   the fast default backend  -> target/native/{find,xargs}
+#   --release  LLVM with the mid-end on  -> target/release/{find,xargs}
+#   --all      both (the default)
+#   --static   the release tier linked with `cc -static` (linux)
+#                                        -> target/static/{find,xargs}
+#              wolf has no `--static`, so a `cc` that adds the flag is put
+#              first on PATH for the link. Build it on a baseline x86-64
+#              glibc (the CI runner's Ubuntu, or an Ubuntu container).
+# The release tier compiles through the clang on PATH (wolf 0.2.45 wants
+# clang 15 or newer): its first --version line is printed before the build,
+# and a clang below 15 is refused by name.
+# Every build denies warnings.
+set -eu
+PROWL_ROOT=$(cd "$(dirname "$0")/.." && pwd)
+export PROWL_ROOT
+cd "$PROWL_ROOT"
+. tools/lib-toolchain.sh
+
+tiers="native release"
+case "${1:-}" in
+--native) tiers=native ;;
+--release) tiers=release ;;
+--all | "") ;;
+--static) tiers=static ;;
+*)
+    echo "build: unknown option $1" >&2
+    exit 2
+    ;;
+esac
+
+case " $tiers " in *" native "*) ;; *) tools/clang-identity ;; esac
+
+for tier in $tiers; do
+    mkdir -p "target/$tier"
+    for prog in find xargs; do
+        if [ "$tier" = static ]; then
+            real=$(command -v cc)
+            mkdir -p target/static/bin
+            printf '#!/bin/sh\nexec %s -static "$@"\n' "$real" >target/static/bin/cc
+            chmod +x target/static/bin/cc
+            PATH="$PROWL_ROOT/target/static/bin:$PATH" \
+                "$WOLF" build --release --no-cache --deny-warnings "src/$prog.lu" -o "target/static/$prog"
+        elif [ "$tier" = release ]; then
+            "$WOLF" build --release --deny-warnings "src/$prog.lu" -o "target/$tier/$prog"
+        else
+            "$WOLF" build --deny-warnings "src/$prog.lu" -o "target/$tier/$prog"
+        fi
+        echo "build: target/$tier/$prog"
+    done
+done
