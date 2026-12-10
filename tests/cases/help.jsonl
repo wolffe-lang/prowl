@@ -1,0 +1,2 @@
+{"name": "help-find", "prog": "find", "argv": ["--help"]}
+{"name": "version-find", "prog": "find", "argv": ["--version"]}
