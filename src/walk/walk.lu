@@ -58,7 +58,7 @@ pub struct Walker {
     path: List[byte],
     names: List[byte],
     name_at: List[int],
-    kinds: List[int],
+    kinds: List[byte],
     order: List[int],
     lvl_names: List[int],
     lvl_first: List[int],
@@ -110,7 +110,7 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         path: List[byte](),
         names: List[byte](),
         name_at: List[int](),
-        kinds: List[int](),
+        kinds: List[byte](),
         order: List[int](),
         lvl_names: List[int](),
         lvl_first: List[int](),
@@ -708,6 +708,7 @@ fn sorts_here(mut w: Walker, mut d: fs.File, p: str) -> bool {
 fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[int] {
     let n = es.len
     var out = List[int]()
+    (mut out).reserve(n)
     var known = false
     var fs_sorts = false
     for s in order.block_starts(n) {
@@ -722,6 +723,7 @@ fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[in
         }
         if sorted {
             var inodes = List[int]()
+            (mut inodes).reserve(len)
             var i = 0
             while i < len {
                 // each record is read in a region of its own, so a
@@ -1142,7 +1144,19 @@ fn read_level(mut w: Walker, fd: int) {
             },
         }
         let order_of = ordered(mut w, mut d, p, es)
+        // the lasting lists sized once for the listing, so they do not grow
+        // a step at a time (each step leaves its old storage behind)
+        var bytes = 0
         var i = 0
+        while i < es.len {
+            bytes = bytes + es[i].name.len
+            i = i + 1
+        }
+        (mut w.names).reserve(w.names.len + bytes)
+        (mut w.name_at).reserve(w.name_at.len + es.len)
+        (mut w.kinds).reserve(w.kinds.len + es.len)
+        (mut w.order).reserve(w.order.len + order_of.len)
+        i = 0
         while i < es.len {
             (mut w.name_at).push(w.names.len)
             var j = 0
@@ -1150,7 +1164,7 @@ fn read_level(mut w: Walker, fd: int) {
                 (mut w.names).push(es[i].name[j])
                 j = j + 1
             }
-            (mut w.kinds).push(es[i].kind)
+            (mut w.kinds).push(es[i].kind as byte)
             i = i + 1
         }
         var k = 0
@@ -1237,7 +1251,7 @@ fn step(mut w: Walker, top: int) {
     w.f_pos[top] = k + 1
     let j = w.lvl_first[top] + w.order[w.lvl_first[top] + k]
     let name = listed_name(w, j)
-    var kind = w.kinds[j]
+    var kind = w.kinds[j] as int
     cut_path(mut w, w.f_len[top])
     add_name(mut w, copy name)
     let from = w.path.len - name.len
