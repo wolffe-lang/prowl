@@ -31,20 +31,23 @@ pub struct Walker {
     devs: List[int],
     dev_sorts: List[bool],
     // the directories from the starting point down to the one being read,
-    // one per level: its descriptor (-1 once let go), device, inode and the
-    // name it was opened by; the top `low` levels are let go, `open` held;
-    // `start_at` is the path the starting point was opened by
+    // one per level: its descriptor (-1 once let go), device, inode and
+    // where the name it was opened by starts in the shared path (it ends
+    // where the level's path does); the top `low` levels are let go, `open`
+    // held; `start_at` is the path the starting point was opened by
     held: List[int],
     held_dev: List[int],
     held_ino: List[int],
-    held_name: List[str],
+    held_from: List[int],
     low: int,
     open: int,
-    start_at: str,
+    start_at: List[byte],
     // the entry being evaluated: its directory's descriptor (-1 for a
-    // starting point, which goes by its path) and its name there
+    // starting point, which goes by its path), its name there, and whether
+    // that name is text (UTF-8)
     at_dir: int,
-    at_name: str,
+    at_name: List[byte],
+    at_text: bool,
     // the path of the entry at hand, one buffer for the whole walk, and per
     // level being read: its entries, their order, the next to take and the
     // length of its directory's path
@@ -86,12 +89,13 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         held: List[int](),
         held_dev: List[int](),
         held_ino: List[int](),
-        held_name: List[str](),
+        held_from: List[int](),
         low: 0,
         open: 0,
-        start_at: "",
+        start_at: List[byte](),
         at_dir: -1,
-        at_name: "",
+        at_name: List[byte](),
+        at_text: false,
         path: List[byte](),
         f_entries: List[List[fs.Entry]](),
         f_order: List[List[int]](),
@@ -391,8 +395,8 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
         }
         let ps = str_from_utf8(copy path) else ""
         var other = kind_of(ps, w.follow != 2)
-        if w.at_dir >= 0 && w.at_name != "" {
-            other = kind_at(w.at_dir, copy w.at_name, w.follow != 2)
+        if w.at_dir >= 0 && w.at_text {
+            other = kind_at(w.at_dir, at_str(w), w.follow != 2)
         }
         if other < 0 {
             other = kind
@@ -504,7 +508,37 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
 // point its name in its directory is then empty (the listing gives bytes, and
 // no path call takes bytes yet: wolf-lang#687).
 fn byte_named(w: Walker) -> bool {
-    w.at_dir >= 0 && w.at_name == ""
+    w.at_dir >= 0 && !w.at_text
+}
+
+// Takes the entry at hand as the one in the held directory `dir` (-1 for a
+// starting point) whose name starts at `from` in the shared path; `text`
+// says whether that name is UTF-8.
+fn set_at(mut w: Walker, dir: int, from: int, text: bool) {
+    w.at_dir = dir
+    (mut w.at_name).reset()
+    var i = from
+    while i < w.path.len {
+        (mut w.at_name).push(w.path[i])
+        i = i + 1
+    }
+    w.at_text = text
+}
+
+// The name of the entry at hand as text ("" when it is not UTF-8).
+fn at_str(w: Walker) -> str {
+    str_from_utf8(copy w.at_name) else ""
+}
+
+// The name level `k` was opened by, as text: its span of the shared path.
+fn level_name(w: Walker, k: int) -> str {
+    var b = List[byte]()
+    var i = w.held_from[k]
+    while i < w.f_len[k] {
+        (mut b).push(w.path[i])
+        i = i + 1
+    }
+    str_from_utf8(b) else ""
 }
 
 // An entry whose name is not UTF-8 where the expression needs more than the
@@ -520,13 +554,14 @@ fn refuse_bytes(mut w: Walker, path: List[byte], why: str) -> bool {
 // when the host gives none. Below a starting point it is read relative to
 // the entry's held directory, so no path length bounds it.
 fn record(w: Walker, ps: str, follow: bool) -> List[int] {
-    if w.at_dir >= 0 && w.at_name != "" {
+    if w.at_dir >= 0 && w.at_text {
         let d = view(w.at_dir)
+        let n = at_str(w)
         if follow {
-            let i = fs.stat_at(d, copy w.at_name) else |_| { return List[int]() }
+            let i = fs.stat_at(d, n) else |_| { return List[int]() }
             return [i.mode, i.uid, i.gid, i.kind]
         }
-        let i = fs.lstat_at(d, copy w.at_name) else |_| { return List[int]() }
+        let i = fs.lstat_at(d, n) else |_| { return List[int]() }
         return [i.mode, i.uid, i.gid, i.kind]
     }
     if ps == "" {
@@ -748,13 +783,14 @@ fn followed(mut w: Walker, child: List[byte], dir: int, name: str) -> int {
     i.kind
 }
 
-// Holds the directory just opened (its descriptor, device, inode and name)
-// as the deepest level; past the budget, lets go of the shallowest held.
-fn hold(mut w: Walker, fd: int, dev: int, ino: int, name: str) {
+// Holds the directory just opened (its descriptor, device, inode and where
+// its name starts in the shared path) as the deepest level; past the
+// budget, lets go of the shallowest held.
+fn hold(mut w: Walker, fd: int, dev: int, ino: int, from: int) {
     (mut w.held).push(fd)
     (mut w.held_dev).push(dev)
     (mut w.held_ino).push(ino)
-    (mut w.held_name).push(name)
+    (mut w.held_from).push(from)
     w.open = w.open + 1
     if w.open > budget() && w.low < w.held.len - 1 {
         var g = view(w.held[w.low])
@@ -770,7 +806,7 @@ fn release(mut w: Walker) {
     let fd = (mut w.held).pop() else |_| { return }
     let dev = (mut w.held_dev).pop() else |_| { return }
     let ino = (mut w.held_ino).pop() else |_| { return }
-    let name = (mut w.held_name).pop() else |_| { return }
+    let from = (mut w.held_from).pop() else |_| { return }
     if fd >= 0 {
         var g = view(fd)
         fs.close(take g) else |_| {}
@@ -812,7 +848,8 @@ fn reacquire(mut w: Walker, k: int, path: List[byte]) {
 // the names held, each level checked by device and inode; -1 when one is
 // not the same directory or cannot be opened.
 fn from_top(w: Walker, k: int) -> int {
-    var cur = fs.open_dir(copy w.start_at) else |_| { return -1 }
+    let top = str_from_utf8(copy w.start_at) else ""
+    var cur = fs.open_dir(top) else |_| { return -1 }
     var i = 0
     while i <= k {
         let id = ident(cur.fd)
@@ -825,9 +862,9 @@ fn from_top(w: Walker, k: int) -> int {
         }
         var next = view(-1)
         if w.follow == 2 {
-            next = fs.open_at(cur, copy w.held_name[i + 1], fs.DIRECTORY, 0) else |_| { view(-1) }
+            next = fs.open_at(cur, level_name(w, i + 1), fs.DIRECTORY, 0) else |_| { view(-1) }
         } else {
-            next = fs.open_dir_at(cur, copy w.held_name[i + 1]) else |_| { view(-1) }
+            next = fs.open_dir_at(cur, level_name(w, i + 1)) else |_| { view(-1) }
         }
         fs.close(take cur) else |_| {}
         if next.fd < 0 {
@@ -850,7 +887,10 @@ fn open_level(mut w: Walker, path: List[byte], ns: str, depth: int) -> int {
         if real == "" {
             real = ps
         }
-        w.start_at = copy real
+        (mut w.start_at).reset()
+        for b in real.bytes() {
+            (mut w.start_at).push(b)
+        }
         var c = fs.open_dir(real) else |e| match e {
             not_found => {
                 diag(mut w, path, "No such file or directory")
@@ -955,43 +995,44 @@ fn above(w: Walker, depth: int) -> int {
     w.held[depth - 1]
 }
 
-// Under -depth, the directory at the shared path, reached as `ns` at
-// `depth`, evaluated once its children are done (or it was not entered).
-fn post(mut w: Walker, ns: str, depth: int) {
+// Under -depth, the directory at the shared path, its name there starting
+// at `from` (text or not as `text` says), reached at `depth`, evaluated once
+// its children are done (or it was not entered).
+fn post(mut w: Walker, from: int, text: bool, depth: int) {
     if w.depth_first {
-        w.at_dir = above(w, depth)
-        w.at_name = ns
+        set_at(mut w, above(w, depth), from, text)
         visit(mut w, copy w.path, 1, depth)
     }
 }
 
-// The directory at the shared path, reached as `name` at `depth`: printed
-// first (unless -depth), then opened and its entries read into a new level.
-// Whether a level was pushed; when not, the directory is done here.
-fn enter(mut w: Walker, name: List[byte], depth: int) -> bool {
+// The directory at the shared path, reached as `name` (from `from` in the
+// path) at `depth`: printed first (unless -depth), then opened and its
+// entries read into a new level. Whether a level was pushed; when not, the
+// directory is done here.
+fn enter(mut w: Walker, name: List[byte], from: int, depth: int) -> bool {
     let ns = str_from_utf8(copy name) else ""
+    let text = ns != ""
     if !w.depth_first {
         w.pruned = false
-        w.at_dir = above(w, depth)
-        w.at_name = copy ns
+        set_at(mut w, above(w, depth), from, text)
         visit(mut w, copy w.path, 1, depth)
         if w.pruned {
             return false
         }
     }
     if w.e.maxdepth >= 0 && depth >= w.e.maxdepth {
-        post(mut w, ns, depth)
+        post(mut w, from, text, depth)
         return false
     }
     if depth > 0 && ns == "" {
         // no call opens a name given as bytes yet (wolf-lang#687)
         diag(mut w, copy w.path, "cannot enter a directory whose name is not UTF-8 yet")
-        post(mut w, ns, depth)
+        post(mut w, from, text, depth)
         return false
     }
     let fd = open_level(mut w, copy w.path, copy ns, depth)
     if fd < 0 {
-        post(mut w, ns, depth)
+        post(mut w, from, text, depth)
         return false
     }
     let id = ident(fd)
@@ -1002,17 +1043,17 @@ fn enter(mut w: Walker, name: List[byte], depth: int) -> bool {
         // -xdev: a directory on another file system is printed, not entered
         var g = view(fd)
         fs.close(take g) else |_| {}
-        post(mut w, ns, depth)
+        post(mut w, from, text, depth)
         return false
     }
     if w.follow == 2 && id[0] >= 0 && is_open(w, id[0], id[1]) {
         loop_found(mut w, copy w.path)
         var g = view(fd)
         fs.close(take g) else |_| {}
-        post(mut w, ns, depth)
+        post(mut w, from, text, depth)
         return false
     }
-    hold(mut w, fd, id[0], id[1], copy ns)
+    hold(mut w, fd, id[0], id[1], from)
     var d = view(fd)
     let p = str_from_utf8(copy w.path) else ""
     var es = fs.entries_at(mut d) else |e| match e {
@@ -1053,13 +1094,13 @@ fn finish_level(mut w: Walker, top: int) {
     if top > 0 && w.held[top - 1] < 0 {
         reacquire(mut w, top - 1, copy w.path)
     }
-    let ns = copy w.held_name[top]
+    let from = w.held_from[top]
     release(mut w)
     let a = (mut w.f_entries).pop() else |_| { return }
     let b = (mut w.f_order).pop() else |_| { return }
     let c = (mut w.f_pos).pop() else |_| { return }
     let d = (mut w.f_len).pop() else |_| { return }
-    post(mut w, ns, top)
+    post(mut w, from, true, top)
 }
 
 // Every level from the starting point down, each entry printed and, if a
@@ -1077,6 +1118,7 @@ fn walk_levels(mut w: Walker) {
             var kind = w.f_entries[top][i].kind
             cut_path(mut w, w.f_len[top])
             add_name(mut w, copy name)
+            let from = w.path.len - name.len
             let ns = str_from_utf8(copy name) else ""
             // a directory entered below may have let this one go and opened
             // it again under another number
@@ -1103,10 +1145,9 @@ fn walk_levels(mut w: Walker) {
                 }
             }
             if kind == 1 {
-                let pushed = enter(mut w, name, top + 1)
+                let pushed = enter(mut w, name, from, top + 1)
             } else if kind != -9 {
-                w.at_dir = here
-                w.at_name = ns
+                set_at(mut w, here, from, ns != "")
                 visit(mut w, copy w.path, kind, top + 1)
             }
         }
@@ -1116,7 +1157,8 @@ fn walk_levels(mut w: Walker) {
 /// One starting point, as given.
 pub fn start(mut w: Walker, path: List[byte]) {
     w.at_dir = -1
-    w.at_name = ""
+    (mut w.at_name).reset()
+    w.at_text = false
     if path.len == 0 {
         diag(mut w, path, "No such file or directory")
         return
@@ -1151,7 +1193,7 @@ pub fn start(mut w: Walker, path: List[byte]) {
         return
     }
     w.path = copy path
-    if enter(mut w, path, 0) {
+    if enter(mut w, path, 0, 0) {
         walk_levels(mut w)
     }
 }
