@@ -724,7 +724,13 @@ fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[fs.Entry]) -> List[in
             var inodes = List[int]()
             var i = 0
             while i < len {
-                (mut inodes).push(ino_at(d, es[s + i].name))
+                // each record is read in a region of its own, so a
+                // block's inode reads do not pile up in the listing's
+                var ino = 0
+                region inode {
+                    ino = ino_at(d, es[s + i].name)
+                }
+                (mut inodes).push(ino)
                 i = i + 1
             }
             for k in order.block_order(inodes) {
@@ -1097,48 +1103,66 @@ fn enter(mut w: Walker, name: List[byte], from: int, depth: int) -> bool {
         return false
     }
     hold(mut w, fd, id[0], id[1], from)
-    var d = view(fd)
-    let p = str_from_utf8(copy w.path) else ""
-    var es = fs.entries_at(mut d) else |e| match e {
-        denied => {
-            diag(mut w, copy w.path, "Permission denied")
-            List[fs.Entry]()
-        },
-        not_found => {
-            diag(mut w, copy w.path, "No such file or directory")
-            List[fs.Entry]()
-        },
-        invalid => {
-            diag(mut w, copy w.path, "Not a directory")
-            List[fs.Entry]()
-        },
-        unsupported => {
-            diag(mut w, copy w.path, "Operation not supported")
-            List[fs.Entry]()
-        },
-        io => {
-            let why = host_why("Input/output error")
-            diag(mut w, copy w.path, why)
-            List[fs.Entry]()
-        },
-    }
-    let order_of = ordered(mut w, mut d, p, es)
+    read_level(mut w, fd)
+    true
+}
+
+// The listing of the directory just held in `fd`, read in a region of its
+// own: its names, kinds and the order they are printed in are copied to the
+// ends of the lasting lists and a level is pushed; the listing itself, and
+// what was read to order it, are freed at the region's end.
+fn read_level(mut w: Walker, fd: int) {
     (mut w.lvl_names).push(w.names.len)
     (mut w.lvl_first).push(w.name_at.len)
-    (mut w.lvl_count).push(es.len)
-    for en in es {
-        (mut w.name_at).push(w.names.len)
-        for b in en.name {
-            (mut w.names).push(b)
+    var count = 0
+    region listing {
+        var d = view(fd)
+        let p = str_from_utf8(copy w.path) else ""
+        var es = fs.entries_at(mut d) else |e| match e {
+            denied => {
+                diag(mut w, copy w.path, "Permission denied")
+                List[fs.Entry]()
+            },
+            not_found => {
+                diag(mut w, copy w.path, "No such file or directory")
+                List[fs.Entry]()
+            },
+            invalid => {
+                diag(mut w, copy w.path, "Not a directory")
+                List[fs.Entry]()
+            },
+            unsupported => {
+                diag(mut w, copy w.path, "Operation not supported")
+                List[fs.Entry]()
+            },
+            io => {
+                let why = host_why("Input/output error")
+                diag(mut w, copy w.path, why)
+                List[fs.Entry]()
+            },
         }
-        (mut w.kinds).push(en.kind)
+        let order_of = ordered(mut w, mut d, p, es)
+        var i = 0
+        while i < es.len {
+            (mut w.name_at).push(w.names.len)
+            var j = 0
+            while j < es[i].name.len {
+                (mut w.names).push(es[i].name[j])
+                j = j + 1
+            }
+            (mut w.kinds).push(es[i].kind)
+            i = i + 1
+        }
+        var k = 0
+        while k < order_of.len {
+            (mut w.order).push(order_of[k])
+            k = k + 1
+        }
+        count = es.len
     }
-    for k in order_of {
-        (mut w.order).push(k)
-    }
+    (mut w.lvl_count).push(count)
     (mut w.f_pos).push(0)
     (mut w.f_len).push(w.path.len)
-    true
 }
 
 // The deepest level's listing cut from the lists, and the level dropped.
