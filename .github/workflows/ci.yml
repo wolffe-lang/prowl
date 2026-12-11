@@ -99,6 +99,8 @@ jobs:
         run: python3 -I tools/oracle.py --self-test
       - name: the replay's own rows (tools/replay --self-test, tools/record-table --self-test)
         run: python3 -I tools/replay.py --self-test && python3 -I tools/record-table.py --self-test
+      - name: the memory rows' own rows, with a fake time and fake finds (tools/memory.py --self-test)
+        run: python3 -I tools/memory.py --self-test
   linux:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
@@ -129,6 +131,9 @@ jobs:
       - name: GNU's recorded results replayed (tools/replay; the table from a run of the oracle image)
         if: ${{ !cancelled() }}
         run: python3 -I tools/replay.py --bin target/native
+      - name: Peak memory as the tree grows, both tiers (tools/memory.py)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/memory.py --bin-root target
       - name: Retain the unit rows
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -154,6 +159,8 @@ jobs:
       - run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
       - name: GNU's recorded results replayed where Linux's result is macOS's bar (tools/replay)
         run: python3 -I tools/replay.py --bin target/native
+      - name: Peak memory as the tree grows, both tiers (tools/memory.py)
+        run: python3 -I tools/memory.py --bin-root target
   tier:
     name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}
