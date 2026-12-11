@@ -58,6 +58,7 @@ pub fn needs_inodes(len: int, fs_sorts: bool) -> bool {
 pub fn block_order(inodes: List[int]) -> List[int] {
     let n = inodes.len
     var src = List[int]()
+    (mut src).reserve(n)
     var i = 0
     while i < n {
         (mut src).push(i)
@@ -72,6 +73,7 @@ pub fn block_order(inodes: List[int]) -> List[int] {
         // pass is copied back, so a large block costs two lists, not one a pass
         region pass {
             var out = List[int]()
+            (mut out).reserve(n)
             var lo = 0
             while lo < n {
                 var mid = lo + width
