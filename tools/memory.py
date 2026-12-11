@@ -27,7 +27,8 @@ The peak comes from /usr/bin/time, a small parent, so it is the program's own (a
 `exec`: a large parent would hide a small program's growth). GNU's time is read with `-f %M` (KiB), the BSD one
 with `-l` (bytes); which one is probed, not assumed. The floor, `time true`'s peak, is printed and not gated.
 Output: `TIME ...`, `FLOOR ...`, one `TREE` line per tree, one `MEM` line per run, one `ROW` line per row and tier
-(`GREEN` or `RED` with the reasons), then `MEMORY-SUMMARY rows=N green=G red=R`. Exit 0 when every row is green,
+(`GREEN` or `RED` with the reasons), then `MEMORY-SUMMARY rows=N green=G red=R` and `MEMORY-TIME ...`, the seconds
+spent building the trees, in the runs and removing the trees. Exit 0 when every row is green,
 1 when any is red, 2 when the rows cannot run (no time program, no find, a tree that does not build).
 
 --scale N divides every size by N and counts each added entry N times in the per-entry figure (the self-test's
@@ -41,6 +42,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MKTREE = os.path.join(ROOT, 'tools', 'mktree')
@@ -191,6 +193,8 @@ def run_rows(a):
     os.makedirs(work, exist_ok=True)
     trees = {}
     made = []
+    t0 = time.time()
+    t_trees = t_runs = None
     try:
         for (_, shape, small, large, _, _, _, _) in ROWS:
             for size, settings in (('small', small), ('large', large)):
@@ -209,6 +213,7 @@ def run_rows(a):
                     files, uexec = counts(where)
                 trees[key] = (where, entries, files, uexec)
                 print('TREE %s size=%s %s' % (shape, size, line[len('TREE '):]), flush=True)
+        t_trees = time.time()
         green = red = 0
         for t in tiers:
             for (name, shape, _, _, args, rec, bound_kind, bound) in ROWS:
@@ -258,6 +263,7 @@ def run_rows(a):
                 else:
                     green += 1
                     print('%s GREEN' % line, flush=True)
+        t_runs = time.time()
         print('MEMORY-SUMMARY rows=%d green=%d red=%d' % (green + red, green, red), flush=True)
         return 1 if red else 0
     finally:
@@ -266,6 +272,10 @@ def run_rows(a):
                 remove_tree(where)
             if not a.work:
                 shutil.rmtree(work, ignore_errors=True)
+        t_end = time.time()
+        if t_runs is not None:
+            print('MEMORY-TIME trees_secs=%d runs_secs=%d removal_secs=%d' % (
+                t_trees - t0, t_runs - t_trees, t_end - t_runs), flush=True)
 
 
 # ---- self-test: fakes for time and find, rows that must pass and rows that must fail ----
@@ -416,6 +426,8 @@ def self_test():
         say('TIME program=%s kind=gnu' % ft in out and 'FLOOR time-true peak_kib=1280' in out
             and out.count('TREE ') == 6 and out.count('MEM row=') == 24,
             'S3 the time program, its floor, six trees and 24 runs are printed')
+        say('MEMORY-TIME trees_secs=' in out and ' runs_secs=' in out and ' removal_secs=' in out,
+            'S3 the seconds spent on the trees, the runs and the removal are printed')
         rc, out = run({'FAKE_PER_ENTRY': '680'})
         say(rc == 1 and rows(out, 'RED') == allrows and 'MEMORY-SUMMARY rows=12 green=0 red=12' in out,
             'S4 680 bytes kept per entry (the walk at trunk): all six rows red by name, exit 1')
