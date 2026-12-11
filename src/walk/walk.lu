@@ -48,12 +48,21 @@ pub struct Walker {
     at_dir: int,
     at_name: List[byte],
     at_text: bool,
-    // the path of the entry at hand, one buffer for the whole walk, and per
-    // level being read: its entries, their order, the next to take and the
-    // length of its directory's path
+    // the path of the entry at hand, one buffer for the whole walk; the
+    // listings of the levels being read, end to end: every name's bytes
+    // (`names`), where each starts, its kind, and per level the positions
+    // in the order they are printed (`order`, relative to the level's
+    // first); per level: where its names start, its first entry, how many,
+    // the next to take and the length of its directory's path. Entering a
+    // directory appends its listing; finishing it cuts the lists back.
     path: List[byte],
-    f_entries: List[List[fs.Entry]],
-    f_order: List[List[int]],
+    names: List[byte],
+    name_at: List[int],
+    kinds: List[int],
+    order: List[int],
+    lvl_names: List[int],
+    lvl_first: List[int],
+    lvl_count: List[int],
     f_pos: List[int],
     f_len: List[int],
     // -xdev: enter no directory whose device is not the starting point's
@@ -97,8 +106,13 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         at_name: List[byte](),
         at_text: false,
         path: List[byte](),
-        f_entries: List[List[fs.Entry]](),
-        f_order: List[List[int]](),
+        names: List[byte](),
+        name_at: List[int](),
+        kinds: List[int](),
+        order: List[int](),
+        lvl_names: List[int](),
+        lvl_first: List[int](),
+        lvl_count: List[int](),
         f_pos: List[int](),
         f_len: List[int](),
         xdev: xdev,
@@ -1080,11 +1094,56 @@ fn enter(mut w: Walker, name: List[byte], from: int, depth: int) -> bool {
         },
     }
     let order_of = ordered(mut w, mut d, p, es)
-    (mut w.f_entries).push(es)
-    (mut w.f_order).push(order_of)
+    (mut w.lvl_names).push(w.names.len)
+    (mut w.lvl_first).push(w.name_at.len)
+    (mut w.lvl_count).push(es.len)
+    for en in es {
+        (mut w.name_at).push(w.names.len)
+        for b in en.name {
+            (mut w.names).push(b)
+        }
+        (mut w.kinds).push(en.kind)
+    }
+    for k in order_of {
+        (mut w.order).push(k)
+    }
     (mut w.f_pos).push(0)
     (mut w.f_len).push(w.path.len)
     true
+}
+
+// The deepest level's listing cut from the lists, and the level dropped.
+fn drop_level(mut w: Walker) {
+    let keep = (mut w.lvl_names).pop() else |_| { return }
+    let first = (mut w.lvl_first).pop() else |_| { return }
+    let count = (mut w.lvl_count).pop() else |_| { return }
+    while w.names.len > keep {
+        let b = (mut w.names).pop() else |_| { return }
+    }
+    while w.name_at.len > first {
+        let a = (mut w.name_at).pop() else |_| { return }
+        let k = (mut w.kinds).pop() else |_| { return }
+        let o = (mut w.order).pop() else |_| { return }
+    }
+    let c = (mut w.f_pos).pop() else |_| { return }
+    let d = (mut w.f_len).pop() else |_| { return }
+}
+
+// The name of the listed entry `j`, as bytes: its span of `names`, which
+// ends where the next entry's starts (the next level's first, if `j` is
+// its level's last) or at the end.
+fn listed_name(w: Walker, j: int) -> List[byte] {
+    var end = w.names.len
+    if j + 1 < w.name_at.len {
+        end = w.name_at[j + 1]
+    }
+    var out = List[byte]()
+    var i = w.name_at[j]
+    while i < end {
+        (mut out).push(w.names[i])
+        i = i + 1
+    }
+    out
 }
 
 // The level `top` read to its end: the level above opened again if it was
@@ -1096,10 +1155,7 @@ fn finish_level(mut w: Walker, top: int) {
     }
     let from = w.held_from[top]
     release(mut w)
-    let a = (mut w.f_entries).pop() else |_| { return }
-    let b = (mut w.f_order).pop() else |_| { return }
-    let c = (mut w.f_pos).pop() else |_| { return }
-    let d = (mut w.f_len).pop() else |_| { return }
+    drop_level(mut w)
     post(mut w, from, true, top)
 }
 
@@ -1109,13 +1165,13 @@ fn walk_levels(mut w: Walker) {
     while w.f_pos.len > 0 {
         let top = w.f_pos.len - 1
         let k = w.f_pos[top]
-        if k >= w.f_order[top].len {
+        if k >= w.lvl_count[top] {
             finish_level(mut w, top)
         } else {
             w.f_pos[top] = k + 1
-            let i = w.f_order[top][k]
-            let name = copy w.f_entries[top][i].name
-            var kind = w.f_entries[top][i].kind
+            let j = w.lvl_first[top] + w.order[w.lvl_first[top] + k]
+            let name = listed_name(w, j)
+            var kind = w.kinds[j]
             cut_path(mut w, w.f_len[top])
             add_name(mut w, copy name)
             let from = w.path.len - name.len
