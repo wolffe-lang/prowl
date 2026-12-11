@@ -1217,65 +1217,88 @@ fn finish_level(mut w: Walker, top: int) {
 fn walk_levels(mut w: Walker) {
     while w.f_pos.len > 0 {
         let top = w.f_pos.len - 1
-        let k = w.f_pos[top]
-        if k >= w.lvl_count[top] {
-            finish_level(mut w, top)
+        if w.f_pos[top] >= w.lvl_count[top] {
+            region level_end {
+                finish_level(mut w, top)
+            }
         } else {
-            w.f_pos[top] = k + 1
-            let j = w.lvl_first[top] + w.order[w.lvl_first[top] + k]
-            let name = listed_name(w, j)
-            var kind = w.kinds[j]
-            cut_path(mut w, w.f_len[top])
-            add_name(mut w, copy name)
-            let from = w.path.len - name.len
-            let ns = str_from_utf8(copy name) else ""
-            // a directory entered below may have let this one go and opened
-            // it again under another number
-            let here = w.held[top]
-            if ns == "" && (kind == 2 || kind == 3 && w.follow == 2) {
-                // its kind, or under -L what it names, needs a call that takes
-                // the name as text (wolf-lang#687): refused by name, skipped
-                diag(mut w, copy w.path, "a name that is not UTF-8 cannot be examined yet")
-                kind = -9
-            }
-            if kind == 2 && ns != "" {
-                kind = kind_at(here, copy ns, false)
-            }
-            if kind == 3 && w.follow == 2 && ns != "" {
-                kind = followed(mut w, copy w.path, here, copy ns)
-            }
-            if kind != -9 && w.e.mount && w.start_dev >= 0 && ns != "" {
-                // -mount: an entry on another device than its starting
-                // point's is neither evaluated nor entered (measured:
-                // xdev-mount); under -L a followed link's is its target's
-                let dv = dev_at(here, copy ns, w.follow == 2 && kind != 3)
-                if dv >= 0 && dv != w.start_dev {
-                    kind = -9
-                }
-            }
-            if kind == 1 {
-                let pushed = enter(mut w, name, from, top + 1)
-            } else if kind != -9 {
-                set_at(mut w, here, from, ns != "")
-                visit(mut w, copy w.path, kind, top + 1)
+            region entry {
+                step(mut w, top)
             }
         }
     }
 }
 
+// The next entry of level `top`, in a region of its own (everything made
+// for it is freed when it is done; walk_levels opens it): printed and, if a
+// directory, entered.
+fn step(mut w: Walker, top: int) {
+    let k = w.f_pos[top]
+    w.f_pos[top] = k + 1
+    let j = w.lvl_first[top] + w.order[w.lvl_first[top] + k]
+    let name = listed_name(w, j)
+    var kind = w.kinds[j]
+    cut_path(mut w, w.f_len[top])
+    add_name(mut w, copy name)
+    let from = w.path.len - name.len
+    let ns = str_from_utf8(copy name) else ""
+    // a directory entered below may have let this one go and opened
+    // it again under another number
+    let here = w.held[top]
+    if ns == "" && (kind == 2 || kind == 3 && w.follow == 2) {
+        // its kind, or under -L what it names, needs a call that takes
+        // the name as text (wolf-lang#687): refused by name, skipped
+        diag(mut w, copy w.path, "a name that is not UTF-8 cannot be examined yet")
+        kind = -9
+    }
+    if kind == 2 && ns != "" {
+        kind = kind_at(here, copy ns, false)
+    }
+    if kind == 3 && w.follow == 2 && ns != "" {
+        kind = followed(mut w, copy w.path, here, copy ns)
+    }
+    if kind != -9 && w.e.mount && w.start_dev >= 0 && ns != "" {
+        // -mount: an entry on another device than its starting
+        // point's is neither evaluated nor entered (measured:
+        // xdev-mount); under -L a followed link's is its target's
+        let dv = dev_at(here, copy ns, w.follow == 2 && kind != 3)
+        if dv >= 0 && dv != w.start_dev {
+            kind = -9
+        }
+    }
+    if kind == 1 {
+        let pushed = enter(mut w, name, from, top + 1)
+    } else if kind != -9 {
+        set_at(mut w, here, from, ns != "")
+        visit(mut w, copy w.path, kind, top + 1)
+    }
+}
+
 /// One starting point, as given.
 pub fn start(mut w: Walker, path: List[byte]) {
+    var pushed = false
+    region starting {
+        pushed = begin(mut w, path)
+    }
+    if pushed {
+        walk_levels(mut w)
+    }
+}
+
+// A starting point evaluated and, if a directory, entered; whether a level
+// was pushed.
+fn begin(mut w: Walker, path: List[byte]) -> bool {
     w.at_dir = -1
     (mut w.at_name).reset()
     w.at_text = false
     if path.len == 0 {
         diag(mut w, path, "No such file or directory")
-        return
+        return false
     }
     let p = str_from_utf8(copy path) else ""
     if p == "" {
         diag(mut w, path, "a name that is not UTF-8 cannot be examined yet")
-        return
+        return false
     }
     var kind = kind_of(p, w.follow >= 1)
     if kind == -1 && w.follow >= 1 {
@@ -1284,25 +1307,26 @@ pub fn start(mut w: Walker, path: List[byte]) {
     }
     if kind == -1 {
         diag(mut w, path, "No such file or directory")
-        return
+        return false
     }
     if kind == -2 {
         diag(mut w, path, "Permission denied")
-        return
+        return false
     }
     if kind == -3 {
         // a link cycle as a start under -H or -L is the host's ELOOP, in its
         // words (measured: loop-H-l1)
         let why = host_why("Input/output error")
         diag(mut w, path, why)
-        return
+        return false
     }
     if kind != 1 {
         visit(mut w, path, kind, 0)
-        return
+        return false
     }
-    w.path = copy path
-    if enter(mut w, path, 0, 0) {
-        walk_levels(mut w)
+    (mut w.path).reset()
+    for b in path {
+        (mut w.path).push(b)
     }
+    enter(mut w, path, 0, 0)
 }
