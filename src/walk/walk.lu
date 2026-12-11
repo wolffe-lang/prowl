@@ -74,8 +74,10 @@ pub struct Walker {
     // the entry at hand was refused (a name that is not UTF-8 where the
     // expression needs more than the listing): the rest of it is skipped
     skip: bool,
-    // -exec ... {} +: the paths waiting in each node's batch, and their bytes
-    batches: List[List[List[byte]]],
+    // -exec ... {} +: per node, the paths waiting in its batch end to end,
+    // where each starts, and the bytes they take in a command
+    batch: List[List[byte]],
+    batch_at: List[List[int]],
     batch_bytes: List[int],
 }
 
@@ -120,16 +122,27 @@ pub fn new(follow: int, e: expr.Expr) -> Walker {
         e: copy e,
         pruned: false,
         skip: false,
-        batches: empty_batches(e.nodes.len),
+        batch: empty_bytes(e.nodes.len),
+        batch_at: empty_ints(e.nodes.len),
         batch_bytes: zeros(e.nodes.len),
     }
 }
 
-fn empty_batches(n: int) -> List[List[List[byte]]] {
-    var out = List[List[List[byte]]]()
+fn empty_bytes(n: int) -> List[List[byte]] {
+    var out = List[List[byte]]()
     var i = 0
     while i < n {
-        (mut out).push(List[List[byte]]())
+        (mut out).push(List[byte]())
+        i = i + 1
+    }
+    out
+}
+
+fn empty_ints(n: int) -> List[List[int]] {
+    var out = List[List[int]]()
+    var i = 0
+    while i < n {
+        (mut out).push(List[int]())
         i = i + 1
     }
     out
@@ -149,8 +162,8 @@ fn zeros(n: int) -> List[int] {
 /// status the program exits with.
 pub fn finish(mut w: Walker) -> int {
     var n = 0
-    while n < w.batches.len {
-        if w.batches[n].len > 0 {
+    while n < w.batch_at.len {
+        if w.batch_at[n].len > 0 {
             run_batch(mut w, n)
         }
         n = n + 1
@@ -243,10 +256,23 @@ fn run_batch(mut w: Walker, n: int) {
         (mut argv).push(copy words[i])
         i = i + 1
     }
-    for p in w.batches[n] {
-        (mut argv).push(copy p)
+    var k = 0
+    while k < w.batch_at[n].len {
+        var end = w.batch[n].len
+        if k + 1 < w.batch_at[n].len {
+            end = w.batch_at[n][k + 1]
+        }
+        var p = List[byte]()
+        var j = w.batch_at[n][k]
+        while j < end {
+            (mut p).push(w.batch[n][j])
+            j = j + 1
+        }
+        (mut argv).push(p)
+        k = k + 1
     }
-    (mut w.batches[n]).reset()
+    (mut w.batch[n]).reset()
+    (mut w.batch_at[n]).reset()
     w.batch_bytes[n] = 0
     let st = run(mut w, argv)
     if st != 0 {
@@ -508,10 +534,13 @@ fn eval(mut w: Walker, n: int, path: List[byte], kind: int) -> bool {
             )
         }
         let need = path.len + 1
-        if w.batches[n].len > 0 && fixed_bytes(w, n) + w.batch_bytes[n] + need > batch_limit() {
+        if w.batch_at[n].len > 0 && fixed_bytes(w, n) + w.batch_bytes[n] + need > batch_limit() {
             run_batch(mut w, n)
         }
-        (mut w.batches[n]).push(copy path)
+        (mut w.batch_at[n]).push(w.batch[n].len)
+        for b in path {
+            (mut w.batch[n]).push(b)
+        }
         w.batch_bytes[n] = w.batch_bytes[n] + need
         return true
     }
