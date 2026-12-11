@@ -31,7 +31,7 @@ Output: `TIME ...`, `FLOOR ...`, one `TREE` line per tree, one `MEM` line per ru
 spent building the trees, in the runs and removing the trees. Exit 0 when every row is green,
 1 when any is red, 2 when the rows cannot run (no time program, no find, a tree that does not build).
 
---scale N divides every size by N and counts each added entry N times in the per-entry figure (the self-test's
+--rows NAME,... runs only the rows named (each still on both of its sizes). --scale N divides every size by N and counts each added entry N times in the per-entry figure (the self-test's
 fakes, which report N times the growth; bounds unchanged). MEMORY_TIME names another program for /usr/bin/time (the
 self-test's fake; never in a job).
 """
@@ -191,12 +191,20 @@ def run_rows(a):
     print('FLOOR time-true peak_kib=%d' % floor, flush=True)
     work = a.work or tempfile.mkdtemp(prefix='prowl-memory-')
     os.makedirs(work, exist_ok=True)
+    rows = ROWS
+    if a.rows:
+        want = a.rows.split(',')
+        unknown = [r for r in want if r not in [x[0] for x in ROWS]]
+        if unknown:
+            print('MEMORY REFUSED: no row named %s' % ','.join(unknown), flush=True)
+            return 2
+        rows = [r for r in ROWS if r[0] in want]
     trees = {}
     made = []
     t0 = time.time()
     t_trees = t_runs = None
     try:
-        for (_, shape, small, large, _, _, _, _) in ROWS:
+        for (_, shape, small, large, _, _, _, _) in rows:
             for size, settings in (('small', small), ('large', large)):
                 key = (shape, size)
                 if key in trees:
@@ -216,7 +224,7 @@ def run_rows(a):
         t_trees = time.time()
         green = red = 0
         for t in tiers:
-            for (name, shape, _, _, args, rec, bound_kind, bound) in ROWS:
+            for (name, shape, _, _, args, rec, bound_kind, bound) in rows:
                 peaks = {}
                 why = []
                 for size in ('small', 'large'):
@@ -407,11 +415,12 @@ def self_test():
                 f.write('#!%s\n%s' % (sys.executable, FAKE_FIND))
             os.chmod(ff, 0o755)
 
-        def run(env, time=ft):
+        def run(env, time=ft, extra=()):
             e = dict(os.environ, MEMORY_TIME=time, FAKE_SCALE='100')
             e.update(env)
             p = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--bin-root',
-                                os.path.join(tmp, 'bin'), '--scale', '100', '--work', os.path.join(tmp, 'work')],
+                                os.path.join(tmp, 'bin'), '--scale', '100', '--work', os.path.join(tmp, 'work')]
+                               + list(extra),
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=e, timeout=600)
             return p.returncode, p.stdout.decode('utf-8', 'replace')
 
@@ -438,6 +447,11 @@ def self_test():
         rc, out = run({'FAKE_PER_ENTRY': '300'})
         say(rc == 1 and 'mem-wide-entry' in rows(out, 'RED') and 'bytes_per_entry=300.' in out,
             'S5 300 bytes per entry: the wide row is red against 200')
+        rc, out = run({'FAKE_PER_ENTRY': '680'}, extra=['--rows', 'mem-flat-walk,mem-chain-step'])
+        say(rc == 1 and rows(out, 'RED') == ['mem-chain-step', 'mem-flat-walk'] and out.count('TREE ') == 4
+            and 'mem-wide-entry' not in out, 'S5 --rows runs the rows named alone, on their trees alone')
+        rc, out = run({}, extra=['--rows', 'mem-nothing'])
+        say(rc == 2 and 'no row named mem-nothing' in out, 'S5 --rows refuses a row that does not exist')
         rc, out = run({'FAKE_STATUS': '1'})
         say(rc == 1 and rows(out, 'RED') == allrows and 'status-small=1' in out,
             'S6 a find that ends 1: every row red, the status named')
@@ -471,6 +485,7 @@ def main():
     ap.add_argument('--work')
     ap.add_argument('--keep', action='store_true')
     ap.add_argument('--scale', type=int, default=1)
+    ap.add_argument('--rows')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
