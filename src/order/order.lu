@@ -68,39 +68,47 @@ pub fn block_order(inodes: List[int]) -> List[int] {
     }
     var width = 1
     while width < n {
-        var out = List[int]()
-        var lo = 0
-        while lo < n {
-            var mid = lo + width
-            if mid > n {
-                mid = n
-            }
-            var end = mid + width
-            if end > n {
-                end = n
-            }
-            var a = lo
-            var b = mid
-            while a < mid {
-                var take_right = false
-                if b < end {
-                    take_right = inodes[src[b]] < inodes[src[a]]
+        // each pass merges into a list of its own, in a region freed once the
+        // pass is copied back, so a large block costs two lists, not one a pass
+        region pass {
+            var out = List[int]()
+            var lo = 0
+            while lo < n {
+                var mid = lo + width
+                if mid > n {
+                    mid = n
                 }
-                if take_right {
+                var end = mid + width
+                if end > n {
+                    end = n
+                }
+                var a = lo
+                var b = mid
+                while a < mid {
+                    var take_right = false
+                    if b < end {
+                        take_right = inodes[src[b]] < inodes[src[a]]
+                    }
+                    if take_right {
+                        (mut out).push(src[b])
+                        b = b + 1
+                    } else {
+                        (mut out).push(src[a])
+                        a = a + 1
+                    }
+                }
+                while b < end {
                     (mut out).push(src[b])
                     b = b + 1
-                } else {
-                    (mut out).push(src[a])
-                    a = a + 1
                 }
+                lo = end
             }
-            while b < end {
-                (mut out).push(src[b])
-                b = b + 1
+            var k = 0
+            while k < n {
+                src[k] = out[k]
+                k = k + 1
             }
-            lo = end
         }
-        src = out
         width = width * 2
     }
     src
