@@ -1144,18 +1144,25 @@ fn read_level(mut w: Walker, fd: int) {
             },
         }
         let order_of = ordered(mut w, mut d, p, es)
-        // the lasting lists sized once for the listing, so they do not grow
-        // a step at a time (each step leaves its old storage behind)
+        // a listing larger than what the lasting lists hold sizes them once
+        // for itself, so they do not grow a step at a time (each step leaves
+        // its old storage behind); a smaller one lets them grow as they do,
+        // since sizing exactly on every level of a deep path would leave a
+        // whole list behind at each
         var bytes = 0
         var i = 0
         while i < es.len {
             bytes = bytes + es[i].name.len
             i = i + 1
         }
-        (mut w.names).reserve(w.names.len + bytes)
-        (mut w.name_at).reserve(w.name_at.len + es.len)
-        (mut w.kinds).reserve(w.kinds.len + es.len)
-        (mut w.order).reserve(w.order.len + order_of.len)
+        if bytes > w.names.len {
+            (mut w.names).reserve(w.names.len + bytes)
+        }
+        if es.len > w.name_at.len {
+            (mut w.name_at).reserve(w.name_at.len + es.len)
+            (mut w.kinds).reserve(w.kinds.len + es.len)
+            (mut w.order).reserve(w.order.len + order_of.len)
+        }
         i = 0
         while i < es.len {
             (mut w.name_at).push(w.names.len)
