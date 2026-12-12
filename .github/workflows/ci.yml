@@ -101,6 +101,8 @@ jobs:
         run: python3 -I tools/replay.py --self-test && python3 -I tools/record-table.py --self-test
       - name: the memory rows' own rows, with a fake time and fake finds (tools/memory.py --self-test)
         run: python3 -I tools/memory.py --self-test
+      - name: tools/build names and holds the release tier's clang on every tier that builds it (ci/build-test.py)
+        run: python3 -I ci/build-test.py
   linux:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
