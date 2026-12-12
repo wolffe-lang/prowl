@@ -7,6 +7,8 @@ findutils 4.11.0.
 
 `find` walks, with the options, tests, actions and operators its `--help` lists, and is compared with GNU's on
 every row of `tests/cases/`. `xargs` answers `--help` and `--version` and refuses everything else by name.
+Its [ordered oracle transport](tests/xargs/README.md) is checked independently, including argument vectors
+and both compiled tiers; the behavior corpus is staged but has not yet been observed or activated.
 
 ## find
 
@@ -136,6 +138,8 @@ read.
     python3 -I tools/memory.py --bin-root target   # peak memory as the tree grows, both tiers
     python3 -I tools/mktree-test.py
     python3 -I tools/oracle.py --self-test
+    python3 -I tools/xargs-oracle.py generate --check  # staged inputs, no GNU answers
+    sh tools/check-xargs               # ordered transport on both tiers, infrastructure only
     tools/in-container tools/gate      # every leaf, in the oracle image
 
 The release tier compiles through the `clang` on `PATH`, which must be clang 15 or newer; `tools/clang-identity`
