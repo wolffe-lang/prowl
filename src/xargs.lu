@@ -5,7 +5,14 @@
 // black-box runs of the pinned build. No findutils, gnulib, busybox, toybox,
 // BSD or fd source is read.
 use cli
+use xopts
+use xrun
 
 fn main() -> int {
-    cli.run("xargs")
+    let args = env_args_bytes()
+    let what = cli.action(args)
+    if what == "help" || what == "version" { return cli.run("xargs") }
+    let o = xopts.parse(args)
+    if o.error != "" { eprint(o.error); return 1 }
+    xrun.run(o)
 }
