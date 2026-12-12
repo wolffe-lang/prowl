@@ -13,8 +13,15 @@ pub struct Parser {
 
 /// Construct an empty tokenizer.
 pub fn new() -> Parser {
-    Parser { item: List[byte](), active: false, quoted: 0, escaped: false,
-        nul: false, warned: false, error: 0 }
+    Parser {
+        item: List[byte](),
+        active: false,
+        quoted: 0,
+        escaped: false,
+        nul: false,
+        warned: false,
+        error: 0,
+    }
 }
 
 fn append(mut p: Parser, c: int, limit: int) {
@@ -70,8 +77,16 @@ pub fn feed(mut p: Parser, c: int, null_mode: bool, limit: int) -> bool {
         }
         return false
     }
-    if c == 39 { p.quoted = 1; p.active = true; return false }
-    if c == 34 { p.quoted = 2; p.active = true; return false }
+    if c == 39 {
+        p.quoted = 1
+        p.active = true
+        return false
+    }
+    if c == 34 {
+        p.quoted = 2
+        p.active = true
+        return false
+    }
     if c == 92 { p.escaped = true; return false }
     if c == 32 || c == 9 || c == 10 { return p.active }
     append(mut p, c, limit)

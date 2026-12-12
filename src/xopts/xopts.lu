@@ -38,8 +38,18 @@ fn tail(raw: List[byte], start: int) -> List[byte] {
 
 /// Parse raw argv including argv[0]. Unknown and later-stage options refuse by name.
 pub fn parse(args: List[List[byte]]) -> Options {
-    var o = Options { null_mode: false, no_empty: false, max_args: 2147483647, max_bytes: 131072,
-        strict: false, trace: false, eof: "", words: List[str](), fixed_bytes: 0, error: "" }
+    var o = Options {
+        null_mode: false,
+        no_empty: false,
+        max_args: 2147483647,
+        max_bytes: 131072,
+        strict: false,
+        trace: false,
+        eof: "",
+        words: List[str](),
+        fixed_bytes: 0,
+        error: "",
+    }
     var i = 1
     while i < args.len {
         let raw = copy args[i]
@@ -54,11 +64,15 @@ pub fn parse(args: List[List[byte]]) -> Options {
         var j = 1
         while j < raw.len {
             let c = raw[j] as int
-            if c == 48 { o.null_mode = true }
-            else if c == 114 { o.no_empty = true }
-            else if c == 120 { o.strict = true }
-            else if c == 116 { o.trace = true }
-            else if c == 110 || c == 115 || c == 69 {
+            if c == 48 {
+                o.null_mode = true
+            } else if c == 114 {
+                o.no_empty = true
+            } else if c == 120 {
+                o.strict = true
+            } else if c == 116 {
+                o.trace = true
+            } else if c == 110 || c == 115 || c == 69 {
                 var value = tail(raw, j + 1)
                 if value.len == 0 {
                     i = i + 1
@@ -74,15 +88,17 @@ pub fn parse(args: List[List[byte]]) -> Options {
                     o.error = "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet"
                     return o
                 }
-                if c == 69 { o.eof = v }
-                else {
+                if c == 69 {
+                    o.eof = v
+                } else {
                     let n = number(value)
                     if n < 1 {
                         o.error = "xargs: invalid number '{v}' for option '{text}'"
                         return o
                     }
-                    if c == 110 { o.max_args = n }
-                    else {
+                    if c == 110 {
+                        o.max_args = n
+                    } else {
                         if n > 131072 {
                             o.error = "xargs: requested size '{v}' exceeds this build's supported buffer limit of 131072"
                             return o

@@ -1,4 +1,5 @@
 //! member: false
+
 use xparse
 
 fn token(data: str, want: str, null_mode: bool) {

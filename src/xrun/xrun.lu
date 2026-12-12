@@ -1,4 +1,5 @@
 //! Sequential xargs execution, with one reusable read buffer, token and flat batch.
+
 use std.fs
 use std.process
 use xparse
@@ -15,8 +16,15 @@ struct Batch {
 }
 
 fn new() -> Batch {
-    Batch { bytes: List[byte](), at: List[int](), lengths: List[int](), used: 0,
-        status: 0, stopped: false, ran: false }
+    Batch {
+        bytes: List[byte](),
+        at: List[int](),
+        lengths: List[int](),
+        used: 0,
+        status: 0,
+        stopped: false,
+        ran: false,
+    }
 }
 
 fn fail(mut b: Batch, message: str, status: int) {
@@ -45,9 +53,23 @@ fn trace(argv: List[str]) -> bool {
         var quoted = bytes.len == 0
         for raw in bytes {
             let c = raw as int
-            if !(c >= 48 && c <= 57 || c >= 65 && c <= 90 || c >= 97 && c <= 122 ||
-                c == 47 || c == 46 || c == 95 || c == 45 || c == 43 || c == 61 ||
-                c == 44 || c == 58 || c == 64 || c == 37) { quoted = true }
+            if !(
+                c >= 48 && c <= 57 ||
+                    c >= 65 && c <= 90 ||
+                    c >= 97 && c <= 122 ||
+                    c == 47 ||
+                    c == 46 ||
+                    c == 95 ||
+                    c == 45 ||
+                    c == 43 ||
+                    c == 61 ||
+                    c == 44 ||
+                    c == 58 ||
+                    c == 64 ||
+                    c == 37
+            ) {
+                quoted = true
+            }
         }
         if quoted { (mut out).push(39 as byte) }
         for raw in bytes {
@@ -80,7 +102,11 @@ fn dispatch(mut b: Batch, o: xopts.Options) {
                 ""
             }
             if !valid {
-                fail(mut b, "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet", 1)
+                fail(
+                    mut b,
+                    "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet",
+                    1,
+                )
                 break
             }
             (mut argv).push(text)
@@ -195,9 +221,16 @@ pub fn run(o: xopts.Options) -> int {
         var i = 0
         while i < n && !done && !b.stopped {
             let warned = p.warned
-            let ready = xparse.feed(mut p, buf[i] as int, o.null_mode, o.max_bytes - o.fixed_bytes - 1)
+            let ready = xparse.feed(
+                mut p,
+                buf[i] as int,
+                o.null_mode,
+                o.max_bytes - o.fixed_bytes - 1,
+            )
             if p.warned && !warned {
-                eprint("xargs: WARNING: a NUL character occurred in the input.  It cannot be passed through in the argument list.  Did you mean to use the --null option?")
+                eprint(
+                    "xargs: WARNING: a NUL character occurred in the input.  It cannot be passed through in the argument list.  Did you mean to use the --null option?",
+                )
             }
             if ready {
                 done = item(mut b, p, o)
@@ -219,7 +252,11 @@ pub fn run(o: xopts.Options) -> int {
             } else {
                 var kind = "single"
                 if p.error == 2 { kind = "double" }
-                fail(mut b, "xargs: unmatched {kind} quote; by default quotes are special to xargs unless you use the -0 option", 1)
+                fail(
+                    mut b,
+                    "xargs: unmatched {kind} quote; by default quotes are special to xargs unless you use the -0 option",
+                    1,
+                )
             }
         }
     }
