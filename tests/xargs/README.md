@@ -1,8 +1,23 @@
 # The ordered xargs oracle transport
 
 This is test infrastructure, not an xargs implementation. The command still supports only its
-existing help/version scaffold. No GNU observation table is committed here yet, and the active
-infrastructure checks do not claim GNU behavior parity.
+existing help/version scaffold. A verified GNU observation table is committed here; the active
+infrastructure checks do not yet claim GNU behavior parity.
+
+## Committed observation
+
+`gnu-record.jsonl` is the byte-identical GNU 4.11.0 result with one provenance header and 1,194
+observations. SHA-256: `7d9be918441ed6d3f4a7d4675b01cd19092322bd2f7e426b4f6ede3ab485bcec`.
+Source commit: `3685ca25e1ea24b8a905bc1777443e1f51edd6ee`. Recorded UTC:
+`2026-12-12T22:37:05.100359+00:00`. The header records immutable image, binary, libc, helper,
+transport, environment and case identities. All nine source inputs matched, all five observation
+phases ended with status zero, and every row was checked against returned raw streams and framed
+child vectors. The record is not candidate output and must never be refreshed from prowl.
+
+`x-line-posix2024`, using `-L1` and `a b\nc d\n`, records exactly these child vectors in order:
+`["./xprobe", "ok", "a", "b"]`, `["./xprobe", "ok", "c", "d"]`. GNU splits each logical line into
+words, not one whole-line argument. The `-L` and `-I` rows belong to a later implementation stage.
+This is behavioral evidence, not a performance result; no peak-RSS measurement was returned.
 
 ## Inputs and comparison
 
