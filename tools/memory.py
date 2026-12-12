@@ -507,8 +507,13 @@ def self_test():
             'S12 --half, 300 bytes per entry: the wide row red at 300, the figure from the entries the trees hold '
             '(a halving counted as a factor reads 150)')
         rc, out = run({'FAKE_PER_ENTRY': '680'}, extra=['--half'])
+        say(rc == 1 and rows(out, 'GREEN') == ['mem-chain-step']
+            and rows(out, 'RED') == sorted(set(allrows) - set(['mem-chain-step'])),
+            'S12 --half, 680 bytes per entry: five rows red by name; the chain holds (2,000 added levels at 680 bytes '
+            'is 1.3 MiB, inside its 2 MiB)')
+        rc, out = run({'FAKE_PER_ENTRY': '1100'}, extra=['--half'])
         say(rc == 1 and rows(out, 'RED') == allrows and 'MEMORY-SUMMARY rows=12 green=0 red=12' in out,
-            'S12 --half, 680 bytes per entry: all six rows red by name on both tiers')
+            'S12 --half, 1,100 bytes per entry: all six rows red by name on both tiers')
         rc, out = run({'FAKE_PER_ENTRY': '120'}, extra=['--half'])
         say(rc == 1 and rows(out, 'GREEN') == ['mem-chain-step', 'mem-wide-entry']
             and rows(out, 'RED') == ['mem-flat-exec', 'mem-flat-perm', 'mem-flat-print0', 'mem-flat-walk'],
