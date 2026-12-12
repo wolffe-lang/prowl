@@ -6,4 +6,6 @@ cd "$root"
 sh tools/build-xprobe
 python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
 python3 -I ci/xargs-first-light.py
-exec python3 -I ci/xargs-integration.py
+python3 -I ci/xargs-integration.py
+python3 -I ci/xargs-supplemental.py
+exec python3 -I ci/xargs-e2e.py

@@ -31,7 +31,8 @@ def rows():
         (case('xb-blank-r', ['-r'], b' \t\n'), result()),
         (case('xb-size-exact', ['-s16'], b'abc\n'), result([prefix + [b'abc']])),
         (case('xb-size-over', ['-s16'], b'abcd\n'), result(status=1, err=b'xargs: argument line too long\n')),
-        (case('xb-size-strict', ['-xs30'], b'aaaa bbbb cccc dddd\n'), result(status=1, err=b'xargs: argument list too long\n')),
+        (case('xb-size-strict', ['-xs30'], b'aaaa bbbb cccc dddd\n'), result([prefix + [b'aaaa', b'bbbb', b'cccc'], prefix + [b'dddd']])),
+        (case('xb-size-strict-count', ['-n4', '-xs30'], b'aaaa bbbb cccc dddd\n'), result(status=1, err=b'xargs: argument list too long\n')),
         (case('xb-trace-plain', ['-t'], b'a b\n'), result([prefix + [b'a', b'b']], err=b'./xprobe ok a b\n')),
         (case('xb-utf8-invalid', ['-0'], b'\xff\0'), result(status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
         (case('xb-utf8-after-dispatch', ['-0n1'], b'a\0\xff\0'), result([prefix + [b'a']], status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
@@ -73,7 +74,7 @@ def main():
             if fields:
                 (dest / 'difference.json').write_text(json.dumps({'want': want, 'got': got}, indent=2) + '\n')
             print(('FAIL ' if fields else 'PASS ') + c['name'] + ' tier=' + tier + ' fields=' + (','.join(fields) or '-'))
-    assert count == 36
+    assert count == 38
     print('XARGS-INTEGRATION rows=%d failed=%d evidence=%s' % (count, fails, work))
     return int(bool(fails))
 

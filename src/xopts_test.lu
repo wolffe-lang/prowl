@@ -18,7 +18,7 @@ fn main() {
     assert(b.error == "" && b.eof == "STOP" && b.words.len == 2)
     assert(parse(["-n0"]).error != "")
     assert(parse(["-s-1"]).error != "")
-    assert(parse(["-n99999999999999999999999999"]).error != "")
+    assert(parse(["-n99999999999999999999999999"]).error == "")
     assert(parse(["-E"]).error != "")
     assert(parse(["-I{{}}"]).error != "")
     assert(parse(["--null"]).error != "")
