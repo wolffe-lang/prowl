@@ -1,0 +1,84 @@
+//! member: false
+
+// lupin-declines: `fs_read_dir_entries_at` resolves relative to a held directory
+
+// The runtime's rows, read as `dirlist` reads them, against the standard
+// library's own reading of the same call (`fs.entries_at`), entry by entry,
+// on a directory holding a file, a directory and a link: the same number of
+// entries, and for each row an entry of the same name and kind. A change in
+// the rows' shape at a new toolchain pin fails here by name. lupin declines
+// the call by name (wolf-interp#321), so there this file checks the decline.
+
+use std.fs
+use dirlist
+
+fn same_bytes(a: List[byte], b: List[byte]) -> bool {
+    if a.len != b.len {
+        return false
+    }
+    var i = 0
+    while i < a.len {
+        if a[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+// The name of `row`, as `dirlist` reads it.
+fn row_name(row: List[byte]) -> List[byte] {
+    var out = List[byte]()
+    var i = dirlist.name_start()
+    while i < row.len {
+        (mut out).push(row[i])
+        i = i + 1
+    }
+    out
+}
+
+// The kind of the entry named `name` in `es`, or -1 when none is.
+fn kind_of(es: List[fs.Entry], name: List[byte]) -> int {
+    for e in es {
+        if same_bytes(e.name, name) {
+            return e.kind
+        }
+    }
+    0 - 1
+}
+
+fn main() {
+    let dir = "target/tests/dirlist-test.tmp"
+    fs.remove_dir_all(dir) else |_| {}
+    var made = true
+    fs.create_dir_all("{dir}/sub") else |_| { made = false }
+    fs.write_text("{dir}/a-file", "x") else |_| { made = false }
+    fs.symlink("a-file", "{dir}/a-link") else |_| { made = false }
+    assert(made)
+    var held = true
+    var d = fs.open_dir(dir) else |_| {
+        held = false
+        fs.stdin()
+    }
+    assert(held)
+    var rows_read = true
+    let rows = dirlist.rows(d.fd) else |_| {
+        rows_read = false
+        List[List[byte]]()
+    }
+    var entries_read = true
+    let es = fs.entries_at(mut d) else |_| {
+        entries_read = false
+        List[fs.Entry]()
+    }
+    fs.close(take d) else |_| {}
+    fs.remove_dir_all(dir) else |_| {}
+    assert(rows_read && entries_read)
+    assert(rows.len == 3 && es.len == 3)
+    for row in rows {
+        assert(dirlist.kind(row) == kind_of(es, row_name(row)))
+    }
+    assert(kind_of(es, "a-file".bytes()) == 0)
+    assert(kind_of(es, "sub".bytes()) == 1)
+    assert(kind_of(es, "a-link".bytes()) == 3)
+}
