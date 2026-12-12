@@ -13,6 +13,7 @@
 //! flushed first; the status becomes 1 at the first.
 
 use std.fs
+use dirlist
 use order
 use expr
 use glob
@@ -730,7 +731,7 @@ fn ordered(mut w: Walker, mut d: fs.File, p: str, es: List[List[byte]]) -> List[
                 // block's inode reads do not pile up in the listing's
                 var ino = 0
                 region inode {
-                    ino = ino_at(d, es[s + i][1..])
+                    ino = ino_at(d, es[s + i][dirlist.name_start()..])
                 }
                 (mut inodes).push(ino)
                 i = i + 1
@@ -1120,7 +1121,7 @@ fn read_level(mut w: Walker, fd: int) {
     region listing {
         var d = view(fd)
         let p = str_from_utf8(copy w.path) else ""
-        var es = fs_read_dir_entries_at(fd) else |e| match e {
+        var es = dirlist.rows(fd) else |e| match e {
             denied => {
                 diag(mut w, copy w.path, "Permission denied")
                 List[List[byte]]()
@@ -1152,7 +1153,7 @@ fn read_level(mut w: Walker, fd: int) {
         var bytes = 0
         var i = 0
         while i < es.len {
-            bytes = bytes + es[i].len - 1
+            bytes = bytes + es[i].len - dirlist.name_start()
             i = i + 1
         }
         if bytes > w.names.len {
@@ -1166,12 +1167,12 @@ fn read_level(mut w: Walker, fd: int) {
         i = 0
         while i < es.len {
             (mut w.name_at).push(w.names.len)
-            var j = 1
+            var j = dirlist.name_start()
             while j < es[i].len {
                 (mut w.names).push(es[i][j])
                 j = j + 1
             }
-            (mut w.kinds).push(es[i][0])
+            (mut w.kinds).push(dirlist.kind(es[i]) as byte)
             i = i + 1
         }
         var k = 0

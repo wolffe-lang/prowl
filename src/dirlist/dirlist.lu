@@ -1,0 +1,31 @@
+//! A held directory's listing as the runtime answers it, read without the
+//! standard library's `Entry` list. `rows` is the runtime's
+//! `fs_read_dir_entries_at`: one byte list per entry, in the host's order,
+//! no `.` or `..`, byte 0 the entry's kind (the codes of `fs.Entry.kind`:
+//! 0 a file, 1 a directory, 3 a link, never what it names) and the rest its
+//! name's bytes. `fs.entries_at` wraps the same call and builds an `Entry`
+//! from each row, which more than doubles what a large directory costs while
+//! it is held; the call itself is outside the standard library's documented
+//! surface, so its shape is held by the toolchain pin and checked against
+//! `fs.entries_at`, entry by entry, by `src/dirlist_test.lu`. prowl goes back
+//! to the documented listing once the standard library has one that does not
+//! make a list per entry.
+
+/// What reading a held directory can answer instead of its rows: the
+/// runtime call's own row, as `fs.entries_at` spells it.
+pub error ListingErrors = {denied, invalid, io, not_found, unsupported}
+
+/// The rows of the directory held in `fd`.
+pub fn rows(fd: int) -> List[List[byte]] ! ListingErrors {
+    fs_read_dir_entries_at(fd)?
+}
+
+/// A row's kind, as `fs.Entry.kind`.
+pub fn kind(row: List[byte]) -> int {
+    row[0] as int
+}
+
+/// Where a row's name starts: it runs from here to the row's end.
+pub fn name_start() -> int {
+    1
+}
