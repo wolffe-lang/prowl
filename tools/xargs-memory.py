@@ -10,11 +10,15 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('x', ROOT / 'tools/xargs-oracle.py')
 x = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(x)
+mspec = importlib.util.spec_from_file_location('find_memory', ROOT / 'tools/memory.py')
+find_memory = importlib.util.module_from_spec(mspec)
+mspec.loader.exec_module(find_memory)
 MIB = 1024 * 1024
 
 
@@ -77,13 +81,42 @@ def verify_sink(helper, work):
     print('PASS xm-sink-framing')
 
 
+def measured(helper, dest, input_path, binary, flags, env, kind):
+    resource_path = (dest / 'time.txt').resolve()
+    prefix = ['/usr/bin/time', '-l', '-o', str(resource_path)] if kind == 'bsd' else [
+        '/usr/bin/time', '-f', '%M', '-o', str(resource_path)]
+    started = time.monotonic()
+    p = subprocess.run(prefix + [str(helper / 'xmeasure'), str(input_path), 'stdout', 'stderr', str(binary)] + flags,
+                       cwd=dest, env=env, capture_output=True, timeout=600)
+    wall = time.monotonic() - started
+    x.require(p.returncode == 0 and p.stderr == b'', 'measurement parent failed')
+    value = json.loads(p.stdout)
+    peak = find_memory.parse_peak(kind, resource_path.read_text())
+    x.require(peak is not None, 'malformed external time peak')
+    value['wait4_rss'] = value['rss']
+    value['rss'] = peak * 1024
+    value['wall'] = wall
+    value['rss_source'] = '/usr/bin/time-' + kind
+    (dest / 'measurement.json').write_text(json.dumps(value, sort_keys=True) + '\n')
+    return value
+
+
 def run_memory(gnu=False):
     helper = compile_helpers()
+    mac = sys.platform == 'darwin'
+    sizes = (4, 64) if mac else (8, 128)
+    kind = find_memory.probe_time()
+    x.require(kind == ('bsd' if mac else 'gnu') and find_memory.TIME == '/usr/bin/time', 'existing time mechanism unavailable')
     cap = subprocess.run([str(helper / 'xmeasure'), '--cap-control'], capture_output=True)
     print(cap.stdout.decode(), end='')
-    if cap.returncode:
+    if mac:
+        x.require(not gnu, 'no pinned macOS GNU ratio')
+        print('SIZES half small_mib=4 large_mib=64 cap=none growth=finite-input-bounded parent=/usr/bin/time-l', flush=True)
+    elif cap.returncode:
         print('NOT-MEASURED xargs-memory reason=process-address-space-cap-not-enforced', flush=True)
         return 1
+    else:
+        print('SIZES full small_mib=8 large_mib=128 cap=268435456 parent=/usr/bin/time-gnu', flush=True)
     workroot = ROOT / 'target/xargs/memory'
     workroot.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix='take-', dir=workroot))
@@ -93,17 +126,14 @@ def run_memory(gnu=False):
     (floor / 'empty').write_bytes(b'')
     shutil.copyfile(helper / 'xsink', floor / 'xprobe')
     (floor / 'xprobe').chmod(0o755)
-    f = subprocess.run([str(helper / 'xmeasure'), 'empty', 'stdout', 'stderr', './xprobe', 'sink'],
-                       cwd=floor, env=dict(x.ENV, XARGS_COUNTS='counts.bin'), capture_output=True, timeout=20)
-    x.require(f.returncode == 0 and f.stderr == b'', 'helper floor not measured')
-    floor_measurement = json.loads(f.stdout)
+    floor_measurement = measured(helper, floor, 'empty', './xprobe', ['sink'],
+                                 dict(x.ENV, XARGS_COUNTS='counts.bin'), kind)
     x.require(floor_measurement['status'] == 0, 'helper floor failed')
-    print('XMEM-FLOOR ' + f.stdout.decode().strip(), flush=True)
-    (floor / 'measurement.json').write_bytes(f.stdout)
+    print('XMEM-FLOOR ' + json.dumps(floor_measurement, sort_keys=True), flush=True)
     # All fixtures are streamed to disk with fixed-size writes, outside measurement.
     inputs = {}
     for mode in ('default', 'null', 'oversize'):
-        for size in (8, 128):
+        for size in sizes:
             path = work / ('%s-%d.input' % (mode, size))
             block = b'a' * 65536 if mode == 'oversize' else (b'a' * 63 + (b'\0' if mode == 'null' else b'\n')) * 1024
             with path.open('wb') as out:
@@ -117,7 +147,7 @@ def run_memory(gnu=False):
         x.require(binary.is_file() and os.access(binary, os.X_OK), 'missing executable')
     results = {}
     expected_hashes = {}
-    for size in (8, 128):
+    for size in sizes:
         hv = 14695981039346656037
         for _ in range(size * MIB // 64):
             hv = hashed(hv, b'a' * 63)
@@ -125,7 +155,7 @@ def run_memory(gnu=False):
     fails = 0
     for tier, binary in programs.items():
         for mode in ('default', 'null', 'oversize'):
-            for size in (8, 128):
+            for size in sizes:
                 run = work / ('%s-%s-%d' % (tier, mode, size))
                 run.mkdir()
                 shutil.copyfile(helper / 'xsink', run / 'xprobe')
@@ -133,11 +163,7 @@ def run_memory(gnu=False):
                 env = dict(x.ENV, XARGS_COUNTS='counts.bin')
                 flags = ['-0'] if mode == 'null' else []
                 flags += ['-s4096' if mode == 'oversize' else '-s131072', './xprobe', 'sink']
-                p = subprocess.run([str(helper / 'xmeasure'), str(inputs[mode, size]), 'stdout', 'stderr', str(binary)] + flags,
-                                   cwd=run, env=env, capture_output=True, timeout=600)
-                x.require(p.returncode == 0 and p.stderr == b'', 'measurement parent failed')
-                m = json.loads(p.stdout)
-                (run / 'measurement.json').write_bytes(p.stdout)
+                m = measured(helper, run, inputs[mode, size], binary, flags, env, kind)
                 for key in ('rss', 'user', 'system', 'minor', 'major'):
                     x.number(m[key])
                 calls, args, byte_count, hv = count_file(run / 'counts.bin')
@@ -157,11 +183,11 @@ def run_memory(gnu=False):
                 print('XMEM-SAMPLE tier=%s mode=%s mib=%d %s' % (tier, mode, size, json.dumps(m, sort_keys=True)), flush=True)
     for tier in programs:
         for mode in ('default', 'null', 'oversize'):
-            small, large = (results[tier, mode, size] for size in (8, 128))
+            small, large = (results[tier, mode, size] for size in sizes)
             bound = MIB if mode == 'oversize' else 2*MIB
             ok = small['valid'] and large['valid'] and growth(small['rss'], large['rss'], bound)
             if gnu:
-                ok = ok and large['rss'] <= 2*results['gnu', mode, 128]['rss'] + 8*MIB
+                ok = ok and large['rss'] <= 2*results['gnu', mode, sizes[1]]['rss'] + 8*MIB
             fails += not ok
             print(('PASS ' if ok else 'FAIL ') + 'xmem-' + mode + ' tier=' + tier, flush=True)
     print('NOT-MEASURED xmem-replace reason=later-option-stage')

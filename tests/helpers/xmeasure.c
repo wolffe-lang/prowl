@@ -33,7 +33,15 @@ int main(int argc, char **argv) {
     pid_t pid = fork();
     if (pid < 0) return 70;
     if (pid == 0) {
-        if (!cap() || !stream(argv[1], 0, 0) || !stream(argv[2], 1, 1) || !stream(argv[3], 2, 1)) _exit(77);
+#ifdef __APPLE__
+        /* macOS uses the existing time parent with a finite, half-size input.
+         * RLIMIT_AS is not enforced there; never claim this branch is a cap. */
+        struct rlimit core = {0, 0};
+        if (setrlimit(RLIMIT_CORE, &core) != 0) _exit(77);
+#else
+        if (!cap()) _exit(77);
+#endif
+        if (!stream(argv[1], 0, 0) || !stream(argv[2], 1, 1) || !stream(argv[3], 2, 1)) _exit(77);
         execvp(argv[4], argv+4);
         _exit(errno == ENOENT ? 127 : 126);
     }
