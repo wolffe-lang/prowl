@@ -27,5 +27,5 @@ pub fn kind(row: List[byte]) -> int {
 
 /// Where a row's name starts: it runs from here to the row's end.
 pub fn name_start() -> int {
-    1
+    2
 }
