@@ -111,7 +111,7 @@ def check_result(result):
 
 
 def command_vectors(commands):
-    return [sorted(command) for command in commands]
+    return commands
 
 
 def different(want, got):
@@ -308,13 +308,14 @@ def scaling_ok(small, large):
     return number(large) <= 2.5 * max(number(small), .05)
 
 
-def transport_tests(helper, bin_root=None):
-    """Implemented with the native helper integration rows, never a GNU substitute."""
-    raise Refused('helper integration not staged yet')
-
-
 def read_jsonl(path):
-    return [json.loads(line) for line in pathlib.Path(path).read_text().splitlines() if line.strip()]
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+    return [json.loads(line, object_pairs_hook=unique) for line in pathlib.Path(path).read_text().splitlines() if line.strip()]
 
 
 def main():
