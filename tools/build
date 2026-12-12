@@ -36,7 +36,7 @@ case "${1:-}" in
     ;;
 esac
 
-case " $tiers " in *" release "* | *" static "*) tools/clang-identity ;; esac
+case " $tiers " in *" native "*) ;; *) tools/clang-identity ;; esac
 
 for tier in $tiers; do
     mkdir -p "target/$tier"
