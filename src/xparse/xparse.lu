@@ -17,13 +17,64 @@ pub fn new() -> Parser {
         nul: false, warned: false, error: 0 }
 }
 
+fn append(mut p: Parser, c: int, limit: int) {
+    p.active = true
+    if c == 0 {
+        p.nul = true
+        p.warned = true
+        return
+    }
+    if !p.nul {
+        if p.item.len >= limit {
+            p.error = 3
+        } else {
+            (mut p.item).push(c as byte)
+        }
+    }
+}
+
 /// Feed a byte (or -1 for EOF). A completed item is held until clear().
 /// Error codes: 1/2 unmatched single/double quote; 3 oversized decoded item.
 pub fn feed(mut p: Parser, c: int, null_mode: bool, limit: int) -> bool {
-    let _ = p.active
-    let _ = c
-    let _ = null_mode
-    let _ = limit
+    if p.error != 0 { return false }
+    if null_mode {
+        if c == 0 { return true }
+        if c < 0 { return p.active }
+        p.active = true
+        if p.item.len >= limit { p.error = 3; return false }
+        (mut p.item).push(c as byte)
+        return false
+    }
+    if c < 0 {
+        // GNU ignores a final quote/backslash with no decoded bytes. Empty
+        // quoted arguments followed by a separator still count as arguments.
+        if p.item.len == 0 && !p.nul { return false }
+        if p.quoted != 0 {
+            p.error = p.quoted
+            return false
+        }
+        return true
+    }
+    if p.escaped {
+        p.escaped = false
+        append(mut p, c, limit)
+        return false
+    }
+    if p.quoted != 0 {
+        if c == 10 { p.error = p.quoted; return false }
+        if p.quoted == 1 && c == 39 || p.quoted == 2 && c == 34 {
+            p.quoted = 0
+            p.active = true
+        } else {
+            append(mut p, c, limit)
+        }
+        return false
+    }
+    if c == 39 { p.quoted = 1; p.active = true; return false }
+    if c == 34 { p.quoted = 2; p.active = true; return false }
+    if c == 92 { p.escaped = true; return false }
+    if c == 32 || c == 9 || c == 10 { return p.active }
+    append(mut p, c, limit)
     false
 }
 

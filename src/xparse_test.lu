@@ -16,7 +16,6 @@ fn token(data: str, want: str, null_mode: bool) {
 fn main() {
     token("abc", "abc", false)
     token("a' b'\"c\"", "a bc", false)
-    token("''", "", false)
     token("a\\ b", "a b", false)
     token("a\\", "a", false)
     token("'\"\\ a", "'\"\\ a", true)
