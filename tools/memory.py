@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """memory: find's peak memory held as the tree grows, on both tiers.
 
-    python3 -I tools/memory.py [--bin-root target] [--tiers native,release] [--work DIR] [--keep]
+    python3 -I tools/memory.py [--bin-root target] [--tiers native,release] [--work DIR] [--keep] [--half]
     python3 -I tools/memory.py --self-test
 
 Own code. Each row runs `BIN-ROOT/TIER/find` over a tree from tools/mktree at two sizes and reads the peak
@@ -30,6 +30,11 @@ Output: `TIME ...`, `FLOOR ...`, one `TREE` line per tree, one `MEM` line per ru
 (`GREEN` or `RED` with the reasons), then `MEMORY-SUMMARY rows=N green=G red=R` and `MEMORY-TIME ...`, the seconds
 spent building the trees, in the runs and removing the trees. Exit 0 when every row is green,
 1 when any is red, 2 when the rows cannot run (no time program, no find, a tree that does not build).
+
+--half halves every size (large 10,000 and 100,000 entries, chain 500 and 2,500 levels, wide 5,000 and 50,000
+files) and keeps every bound; the per-entry figure still comes from the entries the two trees hold. macOS's job
+passes it: there the chain of 5,000 levels takes over a minute to build and longer to remove. A `SIZES full` or
+`SIZES half` line says which ran.
 
 --rows NAME,... runs only the rows named (each still on both of its sizes). --scale N divides every size by N and counts each added entry N times in the per-entry figure (the self-test's
 fakes, which report N times the growth; bounds unchanged). MEMORY_TIME names another program for /usr/bin/time (the
@@ -72,6 +77,11 @@ ROWS = [
 
 def scaled(settings, scale):
     return dict((k, max(1, v // scale)) for k, v in settings.items())
+
+
+def sized(settings, half, scale):
+    """A tree's settings as a run builds them: halved under --half, then divided by --scale."""
+    return scaled(scaled(settings, 2) if half else settings, scale)
 
 
 def probe_time():
@@ -189,6 +199,7 @@ def run_rows(a):
         print('MEMORY REFUSED: time true gave status %d peak %r' % (rc, floor), flush=True)
         return 2
     print('FLOOR time-true peak_kib=%d' % floor, flush=True)
+    print('SIZES %s' % ('half' if a.half else 'full'), flush=True)
     work = a.work or tempfile.mkdtemp(prefix='prowl-memory-')
     os.makedirs(work, exist_ok=True)
     rows = ROWS
@@ -212,7 +223,7 @@ def run_rows(a):
                 where = os.path.join(work, '%s-%s' % (shape, size))
                 remove_tree(where)
                 made.append(where)
-                entries, line = build_tree(shape, scaled(settings, a.scale), where)
+                entries, line = build_tree(shape, sized(settings, a.half, a.scale), where)
                 if entries is None:
                     print('MEMORY REFUSED: tree %s %s did not build: %s' % (shape, size, line), flush=True)
                     return 2
@@ -516,6 +527,7 @@ def main():
     ap.add_argument('--work')
     ap.add_argument('--keep', action='store_true')
     ap.add_argument('--scale', type=int, default=1)
+    ap.add_argument('--half', action='store_true')
     ap.add_argument('--rows')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
