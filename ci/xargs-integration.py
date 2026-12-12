@@ -50,8 +50,12 @@ def main():
         for c, want in rows():
             dest = work / tier / c['name']
             dest.mkdir(parents=True)
-            got = x.run_case(ROOT / 'target' / tier / 'xargs', ROOT / 'target/helpers/xprobe', c, dest)
-            fields = x.different(want, got)
+            try:
+                got = x.run_case(ROOT / 'target' / tier / 'xargs', ROOT / 'target/helpers/xprobe', c, dest)
+                fields = x.different(want, got)
+            except x.Refused as error:
+                got = {'harness_error': str(error)}
+                fields = ['unclassified-or-invalid-result']
             count += 1
             fails += bool(fields)
             if fields:

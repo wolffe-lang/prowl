@@ -53,6 +53,30 @@ def count_file(path):
     return struct.unpack('=4Q', path.read_bytes()) if path.exists() else (0, 0, 0, 14695981039346656037)
 
 
+def verify_sink(helper, work):
+    """Compare the sink's constant record to the independently framed argv witness."""
+    subprocess.run(['sh', str(ROOT / 'tools/build-xprobe')], cwd=ROOT, check=True)
+    dest = work / 'sink-control'
+    dest.mkdir()
+    shutil.copyfile(helper / 'xsink', dest / 'xprobe')
+    (dest / 'xprobe').chmod(0o755)
+    env = dict(x.ENV, XARGS_COUNTS='counts.bin')
+    groups = [[b'', bytes(range(1, 256)), b'a\nb', b'a', b'a'], [b'z']]
+    for group in groups:
+        argv = [b'./xprobe', b'sink'] + group
+        sink = subprocess.run(argv, cwd=dest, env=env, capture_output=True, timeout=10)
+        framed = subprocess.run(argv, executable=str(helper / 'xprobe'), cwd=dest, env=env,
+                                capture_output=True, timeout=10)
+        x.require(sink.returncode == 0 and framed.returncode == 126, 'sink/full-frame control failed')
+    vectors = x.decode_commands((dest / 'argv.bin').read_bytes())
+    words = [bytes.fromhex(a) for cmd in vectors for a in cmd[2:]]
+    hv = 14695981039346656037
+    for word in words:
+        hv = hashed(hv, word)
+    x.require(count_file(dest / 'counts.bin') == (2, len(words), sum(map(len, words)), hv), 'sink counts/hash differ from full framing')
+    print('PASS xm-sink-framing')
+
+
 def run_memory(gnu=False):
     helper = compile_helpers()
     cap = subprocess.run([str(helper / 'xmeasure'), '--cap-control'], capture_output=True)
@@ -63,6 +87,19 @@ def run_memory(gnu=False):
     workroot = ROOT / 'target/xargs/memory'
     workroot.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix='take-', dir=workroot))
+    verify_sink(helper, work)
+    floor = work / 'floor'
+    floor.mkdir()
+    (floor / 'empty').write_bytes(b'')
+    shutil.copyfile(helper / 'xsink', floor / 'xprobe')
+    (floor / 'xprobe').chmod(0o755)
+    f = subprocess.run([str(helper / 'xmeasure'), 'empty', 'stdout', 'stderr', './xprobe', 'sink'],
+                       cwd=floor, env=dict(x.ENV, XARGS_COUNTS='counts.bin'), capture_output=True, timeout=20)
+    x.require(f.returncode == 0 and f.stderr == b'', 'helper floor not measured')
+    floor_measurement = json.loads(f.stdout)
+    x.require(floor_measurement['status'] == 0, 'helper floor failed')
+    print('XMEM-FLOOR ' + f.stdout.decode().strip(), flush=True)
+    (floor / 'measurement.json').write_bytes(f.stdout)
     # All fixtures are streamed to disk with fixed-size writes, outside measurement.
     inputs = {}
     for mode in ('default', 'null', 'oversize'):
