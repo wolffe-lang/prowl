@@ -139,7 +139,8 @@ read.
     tools/in-container tools/gate      # every leaf, in the oracle image
 
 The release tier compiles through the `clang` on `PATH`, which must be clang 15 or newer; `tools/clang-identity`
-names it and refuses an older one. `tools/in-container` runs a command in the oracle image as the calling user
+names it and refuses an older one, and `tools/build` runs it first whenever it builds the release or the static
+tier (`--all`, the default, included). `tools/in-container` runs a command in the oracle image as the calling user
 (podman by default; `PROWL_ENGINE=docker` for docker).
 
 ## On PAX
