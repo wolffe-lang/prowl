@@ -13,7 +13,11 @@
 #    (`wolf conform-run FILE --checked --json`) and must exit 0 there;
 #    a refusal there is printed and counted, never passed over.
 # 2. Each test file built on the native tier and run from the root.
-# 3. Each test file on lupin, the reference interpreter.
+# 3. Each test file on lupin, the reference interpreter. A file whose header
+#    has `// lupin-declines: TEXT` must instead end non-zero on lupin with
+#    TEXT in its output (lupin declining a call by name); a pass there, or
+#    any other failure, is a FAILED row, so the line goes when lupin serves
+#    the call.
 # Every row is printed; exit 1 when any is not a pass.
 set -u
 PROWL_ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -76,8 +80,16 @@ for f in src/*_test.lu; do
         echo "check-test: $f [native] does not build"
         fail=1
     fi
+    declines=$(sed -n 's|^// lupin-declines: ||p' "$f" | head -n 1)
     if LUPIN_STD="$WOLF_STD" "$LUPIN" run "$f" >"target/tests/$name.lupin" 2>&1; then
-        echo "check-test: $f [lupin] ok"
+        if [ -n "$declines" ]; then
+            echo "check-test: $f [lupin] FAILED: it passed, but its header says lupin declines: $declines"
+            fail=1
+        else
+            echo "check-test: $f [lupin] ok"
+        fi
+    elif [ -n "$declines" ] && grep -qF -- "$declines" "target/tests/$name.lupin"; then
+        echo "check-test: $f [lupin] declined, as its header says: $declines"
     else
         echo "check-test: $f [lupin] FAILED: $(head -c 300 "target/tests/$name.lupin")"
         fail=1
