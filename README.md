@@ -103,6 +103,13 @@ row's bound.
 On Linux (x86_64, in the oracle image) the flat rows grow by at most 0.6 MiB, the chain by about 1.2 MiB, and one
 directory by about 125 bytes an added entry; before, the flat walk grew by about 700 bytes an entry.
 
+On macOS the job runs every size halved (`tools/memory.py --half`): 10,000 and 100,000 entries, 500 and 2,500
+levels, 5,000 and 50,000 in one directory, with the same bounds. There a chain of 5,000 levels takes over a minute
+to build and longer to remove, and the full sizes added more than four minutes to the job. At half size the flat
+rows catch a walk that keeps more than about 12 bytes an entry (about 6 at full size) and the chain one that keeps
+more than about 1 KiB a level (about 512 bytes); the wide row's bound is per entry, so it catches the same at
+either size.
+
 A directory's listing is read as the runtime answers it, one row of bytes per entry (`src/dirlist/`), not through
 the standard library's `fs.entries_at`, which builds a second list per entry and so more than doubles what a large
 directory costs while it is held. That call is outside the standard library's documented surface: its shape is
