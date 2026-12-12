@@ -428,6 +428,15 @@ def self_test():
             return sorted(set(ln.split()[1] for ln in out.splitlines()
                               if ln.startswith('ROW ') and (' %s' % verdict) in ln))
 
+        def trees(out):
+            got = {}
+            for ln in out.splitlines():
+                if ln.startswith('TREE '):
+                    w = ln.split()
+                    n = [x for x in w if x.startswith('entries=')]
+                    got[(w[1], w[2])] = int(n[0][len('entries='):]) if n else None
+            return got
+
         allrows = sorted(names)
         rc, out = run({'FAKE_PER_ENTRY': '0'})
         say(rc == 0 and rows(out, 'GREEN') == allrows and 'MEMORY-SUMMARY rows=12 green=12 red=0' in out,
@@ -437,6 +446,8 @@ def self_test():
             'S3 the time program, its floor, six trees and 24 runs are printed')
         say('MEMORY-TIME trees_secs=' in out and ' runs_secs=' in out and ' removal_secs=' in out,
             'S3 the seconds spent on the trees, the runs and the removal are printed')
+        say('SIZES full' in out, 'S3 a run at full size says so: SIZES full')
+        full = trees(out)
         rc, out = run({'FAKE_PER_ENTRY': '680'})
         say(rc == 1 and rows(out, 'RED') == allrows and 'MEMORY-SUMMARY rows=12 green=0 red=12' in out,
             'S4 680 bytes kept per entry (the walk at trunk): all six rows red by name, exit 1')
@@ -471,6 +482,26 @@ def self_test():
         rc, out = run({})
         say(rc == 2 and 'no find at' in out, 'S9 a tier without find: refused, exit 2')
         say(not os.path.exists(os.path.join(tmp, 'work', 'large-large')), 'S10 the trees are removed after a run')
+        os.symlink(os.path.join(tmp, 'bin', 'native', 'find'), os.path.join(tmp, 'bin', 'release', 'find'))
+        rc, out = run({'FAKE_PER_ENTRY': '0'}, extra=['--half'])
+        half = trees(out)
+        say(rc == 0 and rows(out, 'GREEN') == allrows and 'MEMORY-SUMMARY rows=12 green=12 red=0' in out
+            and 'SIZES half' in out,
+            'S11 --half, a walk that keeps nothing per entry: every row green on both tiers, SIZES half, exit 0')
+        say(len(full) == 6 and sorted(half) == sorted(full)
+            and all(full[k] is not None and half[k] is not None and abs(2 * half[k] - full[k]) <= 2 for k in full),
+            "S11 --half: each of the six trees holds half the entries of the full run's tree (within 1)")
+        rc, out = run({'FAKE_PER_ENTRY': '300'}, extra=['--half'])
+        say(rc == 1 and 'mem-wide-entry' in rows(out, 'RED') and 'bytes_per_entry=300.' in out,
+            'S12 --half, 300 bytes per entry: the wide row red at 300, the figure from the entries the trees hold '
+            '(a halving counted as a factor reads 150)')
+        rc, out = run({'FAKE_PER_ENTRY': '680'}, extra=['--half'])
+        say(rc == 1 and rows(out, 'RED') == allrows and 'MEMORY-SUMMARY rows=12 green=0 red=12' in out,
+            'S12 --half, 680 bytes per entry: all six rows red by name on both tiers')
+        rc, out = run({'FAKE_PER_ENTRY': '120'}, extra=['--half'])
+        say(rc == 1 and rows(out, 'GREEN') == ['mem-chain-step', 'mem-wide-entry']
+            and rows(out, 'RED') == ['mem-flat-exec', 'mem-flat-perm', 'mem-flat-print0', 'mem-flat-walk'],
+            'S12 --half, 120 bytes per entry: the four flat rows red, the wide and chain rows hold')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     failed = results.count(False)
