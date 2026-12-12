@@ -10,6 +10,7 @@ never a table made from the candidate. Infrastructure tests use explicitly tagge
 which the public replay entry point rejects. Commands, arguments and both streams retain byte order.
 """
 import argparse
+import contextlib
 import datetime
 import hashlib
 import itertools
@@ -69,11 +70,19 @@ def diagnostics(data):
     """Classes complement exact bytes, never replace them or ignore a diagnostic's operand."""
     result = []
     for line in data.splitlines(keepends=True):
-        if not line.startswith(b'xargs:'):
-            kind = 'trace' if line.startswith((b'./xprobe ', b'xprobe ')) else 'child'
+        if line == b'helper-stderr\n':
+            kind = 'child'
+        elif line.startswith((b'./xprobe ', b'xprobe ')):
+            kind = 'trace'
+        elif line.startswith(b"Try 'xargs --help'"):
+            kind = 'option'
+        elif line == b'\n':
+            kind = 'warning'
+        elif not line.startswith(b'xargs:'):
+            raise Refused('unclassified stderr segment: ' + repr(line))
         elif b'not implemented' in line:
             kind = 'unsupported'  # infrastructure stub witness only
-        elif b'unmatched' in line or b'null character' in line or b'backslash' in line:
+        elif b'unmatched' in line or b'null character' in line or b'NUL character' in line or b'backslash' in line:
             kind = 'input'
         elif b'warning:' in line:
             kind = 'warning'
@@ -217,6 +226,7 @@ def validate_table(table, cases, fixture=False):
     validate_cases(cases)
     require(isinstance(table, list) and len(table) == len(cases) + 1, 'missing/duplicate/extra record rows')
     header = table[0]
+    require(isinstance(header, dict), 'record header must be an object')
     require(header.get('schema') == 'prowl-xargs-v1', 'wrong table schema')
     require(header.get('origin') == ('fixture' if fixture else 'gnu'), 'fixture records cannot seed GNU replay')
     require(header.get('helper_sha256') == file_sha(HELPER), 'stale helper digest')
@@ -228,11 +238,15 @@ def validate_table(table, cases, fixture=False):
         require(header.get('version_line') == p['xargs_version_line'] and header.get('libc') == p['glibc_line'], 'oracle runtime identity differs')
         require(re.fullmatch(r'(?:sha256:)?[0-9a-f]{64}', header.get('image', '')) is not None, 'missing immutable image id')
         require(re.fullmatch(r'[0-9a-f]{40}', header.get('commit', '')) is not None, 'missing source commit')
-        require(bool(header.get('recorded')), 'missing record time')
+        require(re.fullmatch(r'[0-9a-f]{64}', header.get('helper_binary_sha256', '')) is not None, 'missing recorded helper binary digest')
+        require(isinstance(header.get('recorded'), str) and header['recorded'].endswith('+00:00'), 'missing UTC record time')
+        datetime.datetime.fromisoformat(header['recorded'])
     for case, row in zip(cases, table[1:]):
-        require(set(row) == {'name', 'case_sha256', 'result'}, 'record row fields')
+        require(isinstance(row, dict) and set(row) == {'name', 'case_sha256', 'result'}, 'record row fields')
         require(row['name'] == case['name'] and row['case_sha256'] == digest(case), 'stale/misordered case row')
         check_result(row['result'])
+        if not fixture:
+            require(not any(d['class'] == 'unsupported' for d in row['result']['diagnostics']), 'candidate scaffold is not a GNU result')
 
 
 def run_case(binary, helper, case, scratch):
@@ -327,6 +341,7 @@ def main():
     ap.add_argument('--table', type=pathlib.Path)
     ap.add_argument('--commit')
     ap.add_argument('--bin-root', type=pathlib.Path, default=ROOT / 'target')
+    ap.add_argument('--evidence', type=pathlib.Path, default=ROOT / 'target/xargs')
     a = ap.parse_args()
     if a.mode == 'generate':
         data = ''.join(json.dumps(c, sort_keys=True) + '\n' for c in all_cases())
@@ -340,7 +355,13 @@ def main():
     require(a.helper is not None and a.helper.is_file(), '--helper required')
     cases = read_jsonl(CASES)
     validate_cases(cases)
-    with tempfile.TemporaryDirectory(prefix='xargs-', dir=os.environ.get('TMPDIR')) as scratch:
+    require(cases == all_cases(), 'case corpus is not the frozen generation')
+    if a.mode == 'record':
+        require(a.out is not None and a.commit is not None and re.fullmatch(r'[0-9a-f]{40}', a.commit) is not None, 'record needs --out and a full --commit')
+        require(re.fullmatch(r'(?:sha256:)?[0-9a-f]{64}', os.environ.get('PROWL_IMAGE', '')) is not None, 'record needs immutable PROWL_IMAGE id')
+    a.evidence.mkdir(parents=True, exist_ok=True)
+    with contextlib.nullcontext(tempfile.mkdtemp(prefix=a.mode + '-', dir=a.evidence.resolve())) as scratch:
+        print('XARGS-EVIDENCE ' + str(scratch), flush=True)
         if a.mode == 'replay':
             require(a.table is not None, '--table required; no implicit empty replay')
             return int(replay(read_jsonl(a.table), cases, {t: (a.bin_root / t / 'xargs').resolve() for t in ('native', 'release')}, a.helper.resolve(), scratch))
@@ -348,6 +369,7 @@ def main():
         binary = verify_oracle()
         header = dict(fixture_header(cases), origin='gnu', commit=a.commit,
                       image=os.environ.get('PROWL_IMAGE', ''), recorded=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                      helper_binary_sha256=file_sha(a.helper),
                       xargs_sha256=pin()['xargs_sha256'], version_line=pin()['xargs_version_line'], libc=pin()['glibc_line'])
         table = [header]
         for case in cases:

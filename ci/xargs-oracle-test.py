@@ -5,7 +5,9 @@ import contextlib
 import copy
 import importlib.util
 import io
+import os
 import pathlib
+import re
 import shutil
 import signal
 import subprocess
@@ -25,6 +27,32 @@ def outcome(argv=None, status=0, out=b'', err=b''):
 
 def core():
     tests = []
+
+    def wiring(workflow, checker, gate):
+        for job in ('linux', 'macos'):
+            block = re.search(r'^  ' + job + r':\n(.*?)(?=^  [a-z-]+:|\Z)', workflow, re.M | re.S)
+            if not block or 'run: sh tools/check-xargs' not in block[1]:
+                return False
+        return ('--helper target/helpers/xprobe --bin-root target' in checker
+                and 'leaf xargs-transport sh tools/check-xargs' in gate)
+
+    def record_guard():
+        old = os.environ.get('PROWL_IN_CONTAINER')
+        os.environ['PROWL_IN_CONTAINER'] = '0'
+        try:
+            return refused(x.verify_oracle)
+        finally:
+            if old is None:
+                os.environ.pop('PROWL_IN_CONTAINER', None)
+            else:
+                os.environ['PROWL_IN_CONTAINER'] = old
+
+    def duplicate_json():
+        at = ROOT / 'target/xargs/core'
+        at.mkdir(parents=True, exist_ok=True)
+        path = at / 'duplicate.jsonl'
+        path.write_text('{"a": 1, "a": 2}\n')
+        return refused(lambda: x.read_jsonl(path))
 
     def row(name, check):
         tests.append((name, check))
@@ -95,6 +123,17 @@ def core():
     row('xh-diagnostic-order', lambda: rejects(outcome(err=b'xargs: unknown a\nxargs: unknown b\n'), outcome(err=b'xargs: unknown b\nxargs: unknown a\n'), 'diagnostics'))
     row('xh-child-stderr', lambda: x.diagnostics(b'helper-stderr\n')[0]['class'] == 'child')
     row('xh-invalid-class', lambda: refused(lambda: x.check_result(dict(base, diagnostics=[] if base['stderr'] else [{'class': 'bogus', 'bytes': ''}]))))
+    row('xh-duplicate-json', duplicate_json)
+    row('xh-record-guard', record_guard)
+    row('xh-unknown-diagnostic', lambda: refused(lambda: x.diagnostics(b'xargs: undocumented surprise\n')))
+    row('xh-nul-diagnostic', lambda: x.diagnostics(b'xargs: WARNING: a NUL character occurred\n')[0]['class'] == 'input')
+    workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+    checker = (ROOT / 'tools/check-xargs').read_text()
+    gate = (ROOT / 'tools/gate').read_text()
+    row('xh-ci-wiring', lambda: wiring(workflow, checker, gate))
+    row('xh-ci-wiring-red', lambda: not wiring(workflow.replace('run: sh tools/check-xargs', 'run: true', 1), checker, gate))
+    row('xh-ci-tier-argument-red', lambda: not wiring(workflow, checker.replace('--bin-root target', ''), gate))
+    row('xh-local-gate-red', lambda: not wiring(workflow, checker, gate.replace('leaf xargs-transport sh tools/check-xargs', '')))
     failed = []
     for name, check in tests:
         try:
@@ -119,16 +158,25 @@ def process_rows(helper, bin_root):
         failed += not ok
         print(('PASS ' if ok else 'FAIL ') + name)
 
-    with tempfile.TemporaryDirectory(prefix='xargs-helper-') as tmp:
+    evidence = ROOT / 'target/xargs'
+    evidence.mkdir(parents=True, exist_ok=True)
+    with contextlib.nullcontext(tempfile.mkdtemp(prefix='helper-', dir=evidence)) as tmp:
         work = pathlib.Path(tmp)
+        calls = 0
         (work / 'home').mkdir()
         (work / 'tmp').mkdir()
         shutil.copyfile(helper, work / 'xprobe')
         (work / 'xprobe').chmod(0o755)
 
         def call(mode, extra=(), data=b''):
-            return subprocess.run([b'./xprobe', mode] + list(extra), cwd=work, env=x.ENV.copy(),
-                                  input=data, capture_output=True, timeout=10)
+            nonlocal calls
+            r = subprocess.run([b'./xprobe', mode] + list(extra), cwd=work, env=x.ENV.copy(),
+                               input=data, capture_output=True, timeout=10)
+            (work / ('direct-%d.stdout' % calls)).write_bytes(r.stdout)
+            (work / ('direct-%d.stderr' % calls)).write_bytes(r.stderr)
+            (work / ('direct-%d.status' % calls)).write_text(str(r.returncode) + '\n')
+            calls += 1
+            return r
 
         raw = [b'', bytes(range(1, 256)), b'a\nb', b"';$HOME", b'a', b'a']
         r = call(b'ok', raw)
