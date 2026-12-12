@@ -103,6 +103,10 @@ jobs:
         run: python3 -I tools/memory.py --self-test
       - name: tools/build names and holds the release tier's clang on every tier that builds it (ci/build-test.py)
         run: python3 -I ci/build-test.py
+      - name: xargs ordered comparator, framing and stale-record controls (infrastructure only)
+        run: python3 -I ci/xargs-oracle-test.py
+      - name: the frozen xargs inputs (not a GNU observation table)
+        run: python3 -I tools/xargs-oracle.py generate --check
   linux:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
@@ -127,6 +131,9 @@ jobs:
       - name: Both programs on both tiers (tools/check-programs)
         if: ${{ !cancelled() }}
         run: python3 -I tools/check-programs
+      - name: xargs transport through both compiled tiers (infrastructure only, no GNU parity claim)
+        if: ${{ !cancelled() }}
+        run: sh tools/check-xargs
       - name: The tree builder's rows and the harness's own rows
         if: ${{ !cancelled() }}
         run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
@@ -144,6 +151,7 @@ jobs:
           include-hidden-files: true
           path: |
             target/tests
+            target/xargs
   macos:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'macos')) }}
@@ -158,11 +166,19 @@ jobs:
       - run: tools/build --all
       - run: tools/check-test
       - run: python3 -I tools/check-programs
+      - name: xargs transport through both compiled tiers (infrastructure only, no GNU parity claim)
+        run: sh tools/check-xargs
       - run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
       - name: GNU's recorded results replayed where Linux's result is macOS's bar (tools/replay)
         run: python3 -I tools/replay.py --bin target/native
       - name: Peak memory as the tree grows, both tiers, every size halved (tools/memory.py --half)
         run: python3 -I tools/memory.py --bin-root target --half
+      - name: Retain xargs transport evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-xargs-evidence
+          path: target/xargs
   tier:
     name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}
