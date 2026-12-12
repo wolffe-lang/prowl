@@ -1,0 +1,193 @@
+//! Sequential xargs execution, with one reusable read buffer, token and flat batch.
+use std.fs
+use std.process
+use xparse
+use xopts
+
+struct Batch {
+    bytes: List[byte],
+    at: List[int],
+    lengths: List[int],
+    used: int,
+    status: int,
+    stopped: bool,
+    ran: bool,
+}
+
+fn new() -> Batch {
+    Batch { bytes: List[byte](), at: List[int](), lengths: List[int](), used: 0,
+        status: 0, stopped: false, ran: false }
+}
+
+fn fail(mut b: Batch, message: str, status: int) {
+    eprint(message)
+    b.status = status
+    b.stopped = true
+}
+
+fn word(raw: List[byte], start: int, len: int) -> str ! {utf8} {
+    var bytes = List[byte]()
+    var i = 0
+    while i < len {
+        (mut bytes).push(raw[start + i])
+        i = i + 1
+    }
+    str_from_utf8(bytes)?
+}
+
+// Everything made for an invocation dies after the child has been reaped.
+fn dispatch(mut b: Batch, o: xopts.Options) {
+    if b.stopped { return }
+    region invocation {
+        var argv = copy o.words
+        var i = 0
+        while i < b.at.len {
+            var valid = true
+            let text = word(b.bytes, b.at[i], b.lengths[i]) else {
+                valid = false
+                ""
+            }
+            if !valid {
+                fail(mut b, "xargs: cannot pass an argument that is not UTF-8 to a command yet", 1)
+                break
+            }
+            (mut argv).push(text)
+            i = i + 1
+        }
+        if !b.stopped {
+            let program = copy o.words[0]
+            var started = true
+            var child = process.start(process.from_argv(copy argv)) else |e| match e {
+                not_found => {
+                    fail(mut b, "xargs: {program}: No such file or directory", 127)
+                    started = false
+                    process.Child { slot: -1 }
+                },
+                denied => {
+                    fail(mut b, "xargs: {program}: Permission denied", 126)
+                    started = false
+                    process.Child { slot: -1 }
+                },
+                invalid => {
+                    fail(mut b, "xargs: {program}: Invalid argument", 126)
+                    started = false
+                    process.Child { slot: -1 }
+                },
+                unsupported => {
+                    fail(mut b, "xargs: {program}: Operation not supported", 1)
+                    started = false
+                    process.Child { slot: -1 }
+                },
+                io => {
+                    fail(mut b, "xargs: {program}: Input/output error", 1)
+                    started = false
+                    process.Child { slot: -1 }
+                },
+            }
+            if started {
+                b.ran = true
+                var waited = true
+                let st = process.wait_status(take child) else {
+                    waited = false
+                    0
+                }
+                if !waited {
+                    fail(mut b, "xargs: error waiting for child", 1)
+                } else if st == 255 {
+                    fail(mut b, "xargs: {program}: exited with status 255; aborting", 124)
+                } else if st < 0 {
+                    let sig = 0 - st
+                    fail(mut b, "xargs: {program}: terminated by signal {sig}", 125)
+                } else if st != 0 {
+                    b.status = 123
+                }
+            }
+        }
+    }
+    (mut b.bytes).reset()
+    (mut b.at).reset()
+    (mut b.lengths).reset()
+    b.used = 0
+}
+
+// A finished item is either consumed, recognized as EOF, or rejected as a whole.
+fn item(mut b: Batch, p: xparse.Parser, o: xopts.Options) -> bool {
+    if o.eof != "" {
+        region marker {
+            let t = str_from_utf8(copy p.item) else ""
+            if t == o.eof { return true }
+        }
+    }
+    let size = p.item.len + 1
+    if size > o.max_bytes - o.fixed_bytes {
+        fail(mut b, "xargs: argument line too long", 1)
+        return true
+    }
+    if size > o.max_bytes - o.fixed_bytes - b.used {
+        if o.strict {
+            fail(mut b, "xargs: argument list too long", 1)
+            return true
+        }
+        dispatch(mut b, o)
+    }
+    if b.stopped { return true }
+    (mut b.at).push(b.bytes.len)
+    (mut b.lengths).push(p.item.len)
+    for c in p.item { (mut b.bytes).push(c) }
+    b.used = b.used + size
+    if b.at.len >= o.max_args { dispatch(mut b, o) }
+    b.stopped
+}
+
+/// Run a parsed, validated command with bounded input allocations.
+pub fn run(o: xopts.Options) -> int {
+    var b = new()
+    var p = xparse.new()
+    var buf = List[byte]()
+    var input = fs.stdin()
+    var done = false
+    while !done && !b.stopped {
+        var ended = false
+        var bad = false
+        let n = fs.read_into(mut input, mut buf, 65536) else |e| match e {
+            eof => { ended = true; 0 },
+            io => { bad = true; 0 },
+        }
+        if bad {
+            fail(mut b, "xargs: error reading input", 1)
+            break
+        }
+        var i = 0
+        while i < n && !done && !b.stopped {
+            let warned = p.warned
+            let ready = xparse.feed(mut p, buf[i] as int, o.null_mode, o.max_bytes - o.fixed_bytes - 1)
+            if p.warned && !warned {
+                eprint("xargs: WARNING: a NUL character occurred in the input.  It cannot be passed through in the argument list.  Did you mean to use the --null option?")
+            }
+            if ready {
+                done = item(mut b, p, o)
+                xparse.clear(mut p)
+            }
+            if p.error != 0 { break }
+            i = i + 1
+        }
+        if ended && !done && !b.stopped {
+            if xparse.feed(mut p, -1, o.null_mode, o.max_bytes - o.fixed_bytes - 1) {
+                done = item(mut b, p, o)
+                xparse.clear(mut p)
+            }
+            done = true
+        }
+        if p.error != 0 {
+            if p.error == 3 {
+                fail(mut b, "xargs: argument line too long", 1)
+            } else {
+                var kind = "single"
+                if p.error == 2 { kind = "double" }
+                fail(mut b, "xargs: unmatched {kind} quote; by default quotes are special to xargs unless you use the -0 option", 1)
+            }
+        }
+    }
+    if !b.stopped && (b.at.len > 0 || !b.ran && !o.no_empty) { dispatch(mut b, o) }
+    b.status
+}
