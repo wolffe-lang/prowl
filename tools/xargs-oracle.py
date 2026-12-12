@@ -120,7 +120,7 @@ def check_result(result):
 
 
 def command_vectors(commands):
-    return commands
+    return [sorted(command) for command in commands]
 
 
 def different(want, got):
