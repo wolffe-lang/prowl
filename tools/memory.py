@@ -270,7 +270,7 @@ def run_rows(a):
                         if growth > bound:
                             why.append('growth')
                     else:
-                        added = (el - es) * a.scale
+                        added = (el - es) * a.scale * (2 if a.half else 1)
                         per = growth * 1024.0 / added if added > 0 else float('inf')
                         line = ('ROW %s tier=%s growth_kib=%d added=%d bytes_per_entry=%.1f bound_bytes=%d'
                                 % (name, t, growth, added, per, bound))
