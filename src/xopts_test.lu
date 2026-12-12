@@ -19,7 +19,7 @@ fn main() {
     assert(parse(["-s-1"]).error != "")
     assert(parse(["-n99999999999999999999999999"]).error != "")
     assert(parse(["-E"]).error != "")
-    assert(parse(["-I{}"]).error != "")
+    assert(parse(["-I{{}}"]).error != "")
     assert(parse(["--null"]).error != "")
     assert(parse([]).words[0] == "echo")
 }

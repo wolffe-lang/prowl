@@ -22,6 +22,7 @@ fn main() {
     token("'\"\\ a", "'\"\\ a", true)
     var p = xparse.new()
     assert(!xparse.feed(mut p, 39, false, 64))
+    assert(!xparse.feed(mut p, 97, false, 64))
     assert(!xparse.feed(mut p, -1, false, 64))
     assert(p.error == 1)
     var q = xparse.new()
