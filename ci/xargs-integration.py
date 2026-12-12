@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 
@@ -38,6 +39,11 @@ def rows():
         (case('xb-signal', ['-n1'], b'a b\n', mode='signal'), result([[b'./xprobe', b'signal', b'a']], status=125, err=b'xargs: ./xprobe: terminated by signal 15\n')),
         ({'name': 'xb-real-utility', 'argv': ['/bin/echo'], 'stdin': b'hi\n'.hex()}, result(out=b'hi\n')),
         ({'name': 'xb-path-search', 'argv': ['xprobe', 'ok'], 'stdin': b'a\n'.hex()}, result([[b'xprobe', b'ok', b'a']])),
+        ({'name': 'xb-default-echo', 'argv': [], 'stdin': b'ok a\n'.hex()}, result([[b'echo', b'ok', b'a']])),
+        ({'name': 'xb-initial-utf8', 'argv': ['./xprobe', 'ok', {'hex': 'ff'}], 'stdin': b'a\n'.hex()}, result(status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
+        (case('xb-invalid-whole-batch', ['-0n2'], b'a\0\xff\0'), result(status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
+        ({'name': 'xb-missing', 'argv': ['./missing'], 'stdin': b'a\n'.hex()}, result(status=127, err=b'xargs: ./missing: No such file or directory\n')),
+        ({'name': 'xb-denied', 'argv': ['./denied'], 'stdin': b'a\n'.hex()}, result(status=126, err=b'xargs: ./denied: Permission denied\n')),
     ]
 
 
@@ -50,6 +56,12 @@ def main():
         for c, want in rows():
             dest = work / tier / c['name']
             dest.mkdir(parents=True)
+            if c['name'] == 'xb-default-echo':
+                shutil.copyfile(ROOT / 'target/helpers/xprobe', dest / 'echo')
+                (dest / 'echo').chmod(0o755)
+            if c['name'] == 'xb-denied':
+                (dest / 'denied').write_bytes(b'not executable\n')
+                (dest / 'denied').chmod(0o600)
             try:
                 got = x.run_case(ROOT / 'target' / tier / 'xargs', ROOT / 'target/helpers/xprobe', c, dest)
                 fields = x.different(want, got)
@@ -61,7 +73,7 @@ def main():
             if fields:
                 (dest / 'difference.json').write_text(json.dumps({'want': want, 'got': got}, indent=2) + '\n')
             print(('FAIL ' if fields else 'PASS ') + c['name'] + ' tier=' + tier + ' fields=' + (','.join(fields) or '-'))
-    assert count == 26
+    assert count == 36
     print('XARGS-INTEGRATION rows=%d failed=%d evidence=%s' % (count, fails, work))
     return int(bool(fails))
 
