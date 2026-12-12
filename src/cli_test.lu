@@ -29,7 +29,14 @@ fn main() {
         }
     }
     assert(exec_named)
-    assert(cli.usage_lines("xargs")[2].contains("refuses"))
+    assert(cli.usage_lines("xargs")[2].contains("sequentially"))
+    var surface = false
+    var later = false
+    for line in cli.usage_lines("xargs") {
+        if line.contains("-0 -r -E MARK -n N -s N -t -x") { surface = true }
+        if line.contains("-I, -L and -p") { later = true }
+    }
+    assert(surface && later)
     assert(
         cli.refusal("find", a(["find"])) ==
             "find: walking '.' is not implemented in this build yet",
