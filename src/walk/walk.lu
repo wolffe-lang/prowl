@@ -1244,9 +1244,7 @@ fn walk_levels(mut w: Walker) {
                 finish_level(mut w, top)
             }
         } else {
-            region entry {
-                step(mut w, top)
-            }
+            step(mut w, top)
         }
     }
 }
