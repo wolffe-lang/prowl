@@ -5,4 +5,5 @@ root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$root"
 sh tools/build-xprobe
 python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
-exec python3 -I ci/xargs-first-light.py
+python3 -I ci/xargs-first-light.py
+exec python3 -I ci/xargs-integration.py
