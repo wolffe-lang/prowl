@@ -1,0 +1,35 @@
+//! Bounded byte tokenizer for xargs; events are independent of operating-system reads.
+
+/// One incomplete decoded argument and scalar lexical state.
+pub struct Parser {
+    item: List[byte],
+    active: bool,
+    quoted: int,
+    escaped: bool,
+    nul: bool,
+    warned: bool,
+    error: int,
+}
+
+/// Construct an empty tokenizer.
+pub fn new() -> Parser {
+    Parser { item: List[byte](), active: false, quoted: 0, escaped: false,
+        nul: false, warned: false, error: 0 }
+}
+
+/// Feed a byte (or -1 for EOF). A completed item is held until clear().
+/// Error codes: 1/2 unmatched single/double quote; 3 oversized decoded item.
+pub fn feed(mut p: Parser, c: int, null_mode: bool, limit: int) -> bool {
+    let _ = p
+    let _ = c
+    let _ = null_mode
+    let _ = limit
+    false
+}
+
+/// Reuse the token allocation after the consumer takes its contents.
+pub fn clear(mut p: Parser) {
+    (mut p.item).reset()
+    p.active = false
+    p.nul = false
+}

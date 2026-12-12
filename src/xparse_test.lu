@@ -1,0 +1,37 @@
+//! member: false
+use xparse
+
+fn token(data: str, want: str, null_mode: bool) {
+    var p = xparse.new()
+    for b in data.bytes() {
+        assert(!xparse.feed(mut p, b as int, null_mode, 64))
+    }
+    assert(xparse.feed(mut p, -1, null_mode, 64))
+    assert((str_from_utf8(copy p.item) else "?") == want)
+    xparse.clear(mut p)
+    assert(p.item.len == 0)
+    assert(!xparse.feed(mut p, -1, null_mode, 64))
+}
+
+fn main() {
+    token("abc", "abc", false)
+    token("a' b'\"c\"", "a bc", false)
+    token("''", "", false)
+    token("a\\ b", "a b", false)
+    token("a\\", "a", false)
+    token("'\"\\ a", "'\"\\ a", true)
+    var p = xparse.new()
+    assert(!xparse.feed(mut p, 39, false, 64))
+    assert(!xparse.feed(mut p, -1, false, 64))
+    assert(p.error == 1)
+    var q = xparse.new()
+    assert(!xparse.feed(mut q, 97, false, 1))
+    assert(!xparse.feed(mut q, 98, false, 1))
+    assert(q.error == 3)
+    var z = xparse.new()
+    assert(xparse.feed(mut z, 0, true, 64))
+    assert(z.item.len == 0)
+    xparse.clear(mut z)
+    assert(!xparse.feed(mut z, 32, false, 64))
+    assert(!z.active)
+}
