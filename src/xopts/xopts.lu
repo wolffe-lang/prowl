@@ -46,7 +46,7 @@ pub fn parse(args: List[List[byte]]) -> Options {
         var valid = true
         let text = str_from_utf8(copy raw) else { valid = false; "" }
         if !valid {
-            o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+            o.error = "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet"
             return o
         }
         if text == "--" { i = i + 1; break }
@@ -71,7 +71,7 @@ pub fn parse(args: List[List[byte]]) -> Options {
                 var decoded = true
                 let v = str_from_utf8(copy value) else { decoded = false; "" }
                 if !decoded {
-                    o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+                    o.error = "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet"
                     return o
                 }
                 if c == 69 { o.eof = v }
@@ -104,7 +104,7 @@ pub fn parse(args: List[List[byte]]) -> Options {
         var valid = true
         let t = str_from_utf8(copy raw) else { valid = false; "" }
         if !valid {
-            o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+            o.error = "xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet"
             return o
         }
         if raw.len + 1 > o.max_bytes - o.fixed_bytes {
