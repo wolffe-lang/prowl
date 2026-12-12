@@ -1,8 +1,8 @@
 #!/bin/sh
-# Infrastructure only: exercise the transport and the current scaffold on both tiers.
-# GNU behavior is not activated until a pinned observation table is committed.
+# Ordered transport controls, then the committed GNU first-light corpus on both tiers.
 set -eu
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$root"
 sh tools/build-xprobe
-exec python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
+python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
+exec python3 -I ci/xargs-first-light.py

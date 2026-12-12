@@ -22,9 +22,9 @@ REFUSALS = {
     'find': [(['-dash'], "find: unknown predicate `-dash'"),
              (['no-such-start-here'], "find: 'no-such-start-here': No such file or directory"),
              ([''], "find: '': No such file or directory")],
-    'xargs': [([], 'xargs: reading items from standard input is not implemented in this build yet'),
-              (['-0'], "xargs: option '-0' is not implemented in this build yet"),
-              (['echo'], "xargs: running 'echo' is not implemented in this build yet")],
+    'xargs': [(['-I{}'], "xargs: option '-I{}' is not implemented in this build yet"),
+              (['-L1'], "xargs: option '-L1' is not implemented in this build yet"),
+              (['-p'], "xargs: option '-p' is not implemented in this build yet")],
 }
 
 

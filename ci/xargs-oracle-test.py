@@ -208,11 +208,10 @@ def process_rows(helper, bin_root):
             bad = x.replay(changed, [case], {'fixture': helper}, helper, work / 'red-replay', fixture=True)
         say('xh-replay-red-control', bad and (work / 'red-replay/fixture/xh-fixture/difference.json').is_file())
         if bin_root:
-            # PR A explicitly checks today's scaffold through BOTH executable paths. This is not GNU parity.
-            case = {'name': 'xh-scaffold', 'argv': [], 'stdin': ''}
-            message = b'xargs: reading items from standard input is not implemented in this build yet\n'
+            # Positive direct execution on both compiled paths; full GNU replay is a separate leaf.
+            case = {'name': 'xh-first-light', 'argv': ['./xprobe', 'ok'], 'stdin': ''}
             table = [x.fixture_header([case]), {'name': case['name'], 'case_sha256': x.digest(case),
-                                               'result': outcome(status=1, err=message)}]
+                                               'result': outcome([['2e2f7870726f6265', '6f6b']])}]
             binaries = {t: (bin_root / t / 'xargs').resolve() for t in ('native', 'release')}
             bad = x.replay(table, [case], binaries, helper, work / 'scaffold', fixture=True)
             say('xh-both-compiled-tiers', not bad)
