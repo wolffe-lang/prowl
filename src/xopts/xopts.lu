@@ -14,9 +14,113 @@ pub struct Options {
     error: str,
 }
 
-/// Parse raw argv including argv[0].
+fn number(raw: List[byte]) -> int {
+    if raw.len == 0 { return -1 }
+    var value = 0
+    for b in raw {
+        let digit = b as int - 48
+        if digit < 0 || digit > 9 || value > (2147483647 - digit) / 10 { return -1 }
+        value = value * 10 + digit
+    }
+    if value == 0 { return -1 }
+    value
+}
+
+fn tail(raw: List[byte], start: int) -> List[byte] {
+    var out = List[byte]()
+    var i = start
+    while i < raw.len {
+        (mut out).push(raw[i])
+        i = i + 1
+    }
+    out
+}
+
+/// Parse raw argv including argv[0]. Unknown and later-stage options refuse by name.
 pub fn parse(args: List[List[byte]]) -> Options {
-    let _ = args
-    Options { null_mode: false, no_empty: false, max_args: 2147483647, max_bytes: 131072,
-        strict: false, trace: false, eof: "", words: ["echo"], fixed_bytes: 5, error: "" }
+    var o = Options { null_mode: false, no_empty: false, max_args: 2147483647, max_bytes: 131072,
+        strict: false, trace: false, eof: "", words: List[str](), fixed_bytes: 0, error: "" }
+    var i = 1
+    while i < args.len {
+        let raw = copy args[i]
+        var valid = true
+        let text = str_from_utf8(copy raw) else { valid = false; "" }
+        if !valid {
+            o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+            return o
+        }
+        if text == "--" { i = i + 1; break }
+        if raw.len < 2 || raw[0] as int != 45 { break }
+        var j = 1
+        while j < raw.len {
+            let c = raw[j] as int
+            if c == 48 { o.null_mode = true }
+            else if c == 114 { o.no_empty = true }
+            else if c == 120 { o.strict = true }
+            else if c == 116 { o.trace = true }
+            else if c == 110 || c == 115 || c == 69 {
+                var value = tail(raw, j + 1)
+                if value.len == 0 {
+                    i = i + 1
+                    if i >= args.len {
+                        o.error = "xargs: option '{text}' requires an argument"
+                        return o
+                    }
+                    value = copy args[i]
+                }
+                var decoded = true
+                let v = str_from_utf8(copy value) else { decoded = false; "" }
+                if !decoded {
+                    o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+                    return o
+                }
+                if c == 69 { o.eof = v }
+                else {
+                    let n = number(value)
+                    if n < 1 {
+                        o.error = "xargs: invalid number '{v}' for option '{text}'"
+                        return o
+                    }
+                    if c == 110 { o.max_args = n }
+                    else {
+                        if n > 131072 {
+                            o.error = "xargs: requested size '{v}' exceeds this build's supported buffer limit of 131072"
+                            return o
+                        }
+                        o.max_bytes = n
+                    }
+                }
+                break
+            } else {
+                o.error = "xargs: option '{text}' is not implemented in this build yet"
+                return o
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    while i < args.len {
+        let raw = copy args[i]
+        var valid = true
+        let t = str_from_utf8(copy raw) else { valid = false; "" }
+        if !valid {
+            o.error = "xargs: cannot pass an argument that is not UTF-8 to a command yet"
+            return o
+        }
+        if raw.len + 1 > o.max_bytes - o.fixed_bytes {
+            o.error = "xargs: cannot fit single argument within argument list size limit"
+            return o
+        }
+        o.fixed_bytes = o.fixed_bytes + raw.len + 1
+        (mut o.words).push(t)
+        i = i + 1
+    }
+    if o.words.len == 0 {
+        (mut o.words).push("echo")
+        o.fixed_bytes = 5
+    }
+    if o.fixed_bytes > o.max_bytes {
+        o.error = "xargs: cannot fit single argument within argument list size limit"
+    }
+    o
 }
