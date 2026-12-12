@@ -78,6 +78,41 @@ come in directory order) is card-only: marked as such in the table or by the cla
 counted by reason, never run, on a runner. The harness gives every link it makes mode 0777, as Linux does, so
 the trees are the same on macOS.
 
+## Memory
+
+`find` keeps what must outlast an entry in a few flat lists of bytes and integers that it empties and refills in
+place: the path, the listings of the directories on the current path (their names end to end, with each name's
+start, its kind and its place in the printing order), the held directories, and each `-exec … {} +` batch.
+Everything else made for an entry, and each directory's listing while it is read, is made inside a region that is
+freed when the entry, or the reading of the listing, is done. So the walk's memory is that of the listings on the
+current path, as GNU's is, and does not grow with the rest of the tree.
+
+`tools/memory.py` holds this in CI, on both tiers, on Linux and macOS: each row runs `find` over a tree at two
+sizes, reads the peak resident memory through `/usr/bin/time` from a small parent, and lets it grow by at most the
+row's bound.
+
+| row | command | sizes | bound |
+|---|---|---|---|
+| `mem-flat-walk` | `find T` | 20,000 and 200,000 entries | 1 MiB |
+| `mem-flat-print0` | `find T -type f -print0` | same | 1 MiB |
+| `mem-flat-perm` | `find T -perm -u+x` | same | 1 MiB |
+| `mem-flat-exec` | `find T -type f -exec true {} +` | same | 2 MiB |
+| `mem-chain-step` | `find T` | 1,000 and 5,000 levels | 2 MiB |
+| `mem-wide-entry` | `find T` | 10,000 and 100,000 in one directory | 200 bytes an added entry |
+
+On Linux (x86_64, in the oracle image) the flat rows grow by at most 0.6 MiB, the chain by about 1.2 MiB, and one
+directory by about 125 bytes an added entry; before, the flat walk grew by about 700 bytes an entry.
+
+A directory's listing is read as the runtime answers it, one row of bytes per entry (`src/dirlist/`), not through
+the standard library's `fs.entries_at`, which builds a second list per entry and so more than doubles what a large
+directory costs while it is held. That call is outside the standard library's documented surface: its shape is
+held by the toolchain pin and checked against `fs.entries_at`, entry by entry, by `src/dirlist_test.lu`, and prowl
+goes back to the documented listing once there is one that does not make a list per entry ([wolf-std#187]). One
+directory of a million entries still costs about 125 bytes an entry while its listing is held, where GNU's whole
+walk of it peaks at 31 MiB.
+
+[wolf-std#187]: https://github.com/wolffe-lang/wolf-std/issues/187
+
 ## Clean room
 
 prowl is written from POSIX.1-2024's `find` and `xargs`, the findutils manual and `--help`, and black-box runs
@@ -91,6 +126,7 @@ read.
     tools/check-test                   # unit tests: checked machine, native, lupin
     tools/check-fmt
     python3 -I tools/check-programs    # both programs on every tier built
+    python3 -I tools/memory.py --bin-root target   # peak memory as the tree grows, both tiers
     python3 -I tools/mktree-test.py
     python3 -I tools/oracle.py --self-test
     tools/in-container tools/gate      # every leaf, in the oracle image
