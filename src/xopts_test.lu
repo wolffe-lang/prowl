@@ -1,0 +1,25 @@
+//! member: false
+use xopts
+
+fn parse(words: List[str]) -> xopts.Options {
+    var args = List[List[byte]]()
+    (mut args).push("xargs".bytes())
+    for w in words { (mut args).push(w.bytes()) }
+    xopts.parse(args)
+}
+
+fn main() {
+    let a = parse(["-0rtx", "-n2", "-s30", "./xprobe", "ok"])
+    assert(a.error == "")
+    assert(a.null_mode && a.no_empty && a.trace && a.strict)
+    assert(a.max_args == 2 && a.max_bytes == 30 && a.fixed_bytes == 12)
+    let b = parse(["-E", "STOP", "--", "echo", "-n1"])
+    assert(b.error == "" && b.eof == "STOP" && b.words.len == 2)
+    assert(parse(["-n0"]).error != "")
+    assert(parse(["-s-1"]).error != "")
+    assert(parse(["-n99999999999999999999999999"]).error != "")
+    assert(parse(["-E"]).error != "")
+    assert(parse(["-I{}"]).error != "")
+    assert(parse(["--null"]).error != "")
+    assert(parse([]).words[0] == "echo")
+}

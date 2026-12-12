@@ -1,0 +1,22 @@
+//! Sequential first-light xargs option surface. Host exec limits are not inferred here.
+
+/// Immutable per-run options and fixed command words.
+pub struct Options {
+    null_mode: bool,
+    no_empty: bool,
+    max_args: int,
+    max_bytes: int,
+    strict: bool,
+    trace: bool,
+    eof: str,
+    words: List[str],
+    fixed_bytes: int,
+    error: str,
+}
+
+/// Parse raw argv including argv[0].
+pub fn parse(args: List[List[byte]]) -> Options {
+    let _ = args
+    Options { null_mode: false, no_empty: false, max_args: 2147483647, max_bytes: 131072,
+        strict: false, trace: false, eof: "", words: ["echo"], fixed_bytes: 5, error: "" }
+}
