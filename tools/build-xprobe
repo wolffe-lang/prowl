@@ -1,0 +1,8 @@
+#!/bin/sh
+# Build the small test-only argument witness, never a production program.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$root"
+mkdir -p target/helpers
+/usr/bin/cc -std=c11 -Wall -Wextra -Werror -O2 tests/helpers/xprobe.c -o target/helpers/xprobe
+printf 'XARGS-HELPER target/helpers/xprobe\n'

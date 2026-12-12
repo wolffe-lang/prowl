@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Independent red controls for the ordered xargs transport. No GNU answers here."""
 import argparse
+import contextlib
 import copy
 import importlib.util
+import io
 import pathlib
+import shutil
+import signal
+import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('xargs_oracle', ROOT / 'tools/xargs-oracle.py')
@@ -103,6 +109,70 @@ def core():
     return len(failed) != 0
 
 
+def process_rows(helper, bin_root):
+    failed = 0
+    rows = 0
+
+    def say(name, ok):
+        nonlocal failed, rows
+        rows += 1
+        failed += not ok
+        print(('PASS ' if ok else 'FAIL ') + name)
+
+    with tempfile.TemporaryDirectory(prefix='xargs-helper-') as tmp:
+        work = pathlib.Path(tmp)
+        (work / 'home').mkdir()
+        (work / 'tmp').mkdir()
+        shutil.copyfile(helper, work / 'xprobe')
+        (work / 'xprobe').chmod(0o755)
+
+        def call(mode, extra=(), data=b''):
+            return subprocess.run([b'./xprobe', mode] + list(extra), cwd=work, env=x.ENV.copy(),
+                                  input=data, capture_output=True, timeout=10)
+
+        raw = [b'', bytes(range(1, 256)), b'a\nb', b"';$HOME", b'a', b'a']
+        r = call(b'ok', raw)
+        got = x.decode_commands((work / 'argv.bin').read_bytes())
+        say('xh-helper-all-bytes', r.returncode == 0 and got == [[a.hex() for a in [b'./xprobe', b'ok'] + raw]])
+        r = call(b'stdio')
+        say('xh-helper-streams', r.returncode == 0 and r.stdout == b'helper-stdout\n' and r.stderr == b'helper-stderr\n')
+        say('xh-helper-append', len(x.decode_commands((work / 'argv.bin').read_bytes())) == 2)
+        r = call(b'stdin')
+        say('xh-helper-eof', r.returncode == 0 and r.stdout == b'stdin=eof\n')
+        say('xh-helper-nonempty-stdin', call(b'stdin', data=b'a').returncode == 122)
+        say('xh-helper-exit-125', call(b'exit=125').returncode == 125)
+        say('xh-helper-exit-255', call(b'exit=255').returncode == 255)
+        say('xh-helper-self-signal', call(b'signal').returncode == -signal.SIGTERM)
+        (work / 'argv.bin').write_bytes(b'malformed')
+        say('xh-helper-bad-log', call(b'ok').returncode == 120 and (work / 'argv.bin').read_bytes() == b'malformed')
+
+        # An independent fixture drives the entire replay path, not a fabricated GNU answer.
+        case = {'name': 'xh-fixture', 'argv': ['stdio', 'a', ''], 'stdin': ''}
+        expected = outcome([['7861726773', '737464696f', '61', '']],
+                           out=b'helper-stdout\n', err=b'helper-stderr\n')
+        table = [x.fixture_header([case]), {'name': case['name'], 'case_sha256': x.digest(case), 'result': expected}]
+        with contextlib.redirect_stdout(io.StringIO()):
+            bad = x.replay(table, [case], {'fixture': helper}, helper, work / 'replay', fixture=True)
+        say('xh-replay-transport', not bad)
+        changed = copy.deepcopy(table)
+        changed[1]['result']['status'] = 7
+        with contextlib.redirect_stdout(io.StringIO()):
+            bad = x.replay(changed, [case], {'fixture': helper}, helper, work / 'red-replay', fixture=True)
+        say('xh-replay-red-control', bad and (work / 'red-replay/fixture/xh-fixture/difference.json').is_file())
+        if bin_root:
+            # PR A explicitly checks today's scaffold through BOTH executable paths. This is not GNU parity.
+            case = {'name': 'xh-scaffold', 'argv': [], 'stdin': ''}
+            message = b'xargs: reading items from standard input is not implemented in this build yet\n'
+            table = [x.fixture_header([case]), {'name': case['name'], 'case_sha256': x.digest(case),
+                                               'result': outcome(status=1, err=message)}]
+            binaries = {t: (bin_root / t / 'xargs').resolve() for t in ('native', 'release')}
+            bad = x.replay(table, [case], binaries, helper, work / 'scaffold', fixture=True)
+            say('xh-both-compiled-tiers', not bad)
+            print('XARGS-ACTIVATION infrastructure-only GNU-behavior=not-run')
+    print('XARGS-PROCESS rows=%d failed=%d' % (rows, failed))
+    return bool(failed)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--helper', type=pathlib.Path)
@@ -110,7 +180,7 @@ def main():
     args = ap.parse_args()
     failed = core()
     if args.helper:
-        failed |= x.transport_tests(args.helper.resolve(), args.bin_root)
+        failed |= process_rows(args.helper.resolve(), args.bin_root)
     elif args.bin_root:
         ap.error('--bin-root requires --helper')
     return int(failed)

@@ -66,7 +66,10 @@ int main(int argc, char **argv) {
     }
     if (strcmp(argv[1], "signal") == 0) {
         struct rlimit limit = {0, 0};
-        if (setrlimit(RLIMIT_CORE, &limit) != 0 || signal(SIGTERM, SIG_DFL) == SIG_ERR) return 123;
+        sigset_t unblocked;
+        if (setrlimit(RLIMIT_CORE, &limit) != 0 || signal(SIGTERM, SIG_DFL) == SIG_ERR ||
+            sigemptyset(&unblocked) != 0 || sigaddset(&unblocked, SIGTERM) != 0 ||
+            sigprocmask(SIG_UNBLOCK, &unblocked, NULL) != 0) return 123;
         if (raise(SIGTERM) != 0) return 123;
         return 124;
     }
