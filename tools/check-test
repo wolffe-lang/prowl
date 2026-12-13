@@ -64,8 +64,11 @@ done <target/tests/rows.tsv
 for f in $fallbacks; do
     "$WOLF" conform-run "$f" --checked --json >target/tests/conform.json 2>&1
     crc=$?
-    echo "check-test: $f [conform-run --checked] exit $crc: $(head -c 300 target/tests/conform.json)"
+    python3 -I ci/checked-verdict.py target/tests/conform.json
+    semantic_rc=$?
+    echo "check-test: $f [conform-run --checked] transport $crc semantic $semantic_rc: $(head -c 300 target/tests/conform.json)"
     [ "$crc" = 0 ] || fail=1
+    [ "$semantic_rc" = 0 ] || fail=1
 done
 for f in src/*_test.lu; do
     name=$(basename "$f" .lu)

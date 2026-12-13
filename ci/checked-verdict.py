@@ -7,8 +7,9 @@ import sys
 
 
 def valid(result):
-    # Reproduce the transport-only assumption for the red control first.
-    return True
+    return (isinstance(result, dict) and result.get('phase_reached') == 'run'
+            and result.get('verdict') == 'exit(0)' and result.get('diagnostics') == []
+            and result.get('warnings') == [])
 
 
 def self_test():
