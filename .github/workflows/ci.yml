@@ -109,6 +109,8 @@ jobs:
         run: python3 -I ci/checked-verdict.py --self-test
       - name: xargs whole-manifest failure propagation controls
         run: python3 -I ci/xargs-wrapper-test.py
+      - name: Evidence upload paths and archived fixture names
+        run: python3 -I ci/evidence-test.py
       - name: xargs memory bound controls
         run: python3 -I tools/xargs-memory.py --self-test
       - name: the frozen xargs inputs (not a GNU observation table)
@@ -152,15 +154,16 @@ jobs:
       - name: Peak memory as the tree grows, both tiers (tools/memory.py)
         if: ${{ !cancelled() }}
         run: python3 -I tools/memory.py --bin-root target
+      - name: Archive evidence for upload
+        if: ${{ !cancelled() }}
+        run: sh ci/archive-evidence.sh target/linux-evidence.tar.gz target tests xargs
       - name: Retain the unit rows
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: linux-evidence
-          include-hidden-files: true
-          path: |
-            target/tests
-            target/xargs
+          path: target/linux-evidence.tar.gz
+          compression-level: 0
   macos:
     needs: plan
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'macos')) }}
@@ -184,12 +187,16 @@ jobs:
         run: python3 -I tools/replay.py --bin target/native
       - name: Peak memory as the tree grows, both tiers, every size halved (tools/memory.py --half)
         run: python3 -I tools/memory.py --bin-root target --half
+      - name: Archive evidence for upload
+        if: ${{ !cancelled() }}
+        run: sh ci/archive-evidence.sh target/macos-xargs-evidence.tar.gz target xargs
       - name: Retain xargs transport evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: macos-xargs-evidence
-          path: target/xargs
+          path: target/macos-xargs-evidence.tar.gz
+          compression-level: 0
   tier:
     name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
     if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}
