@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bounded-memory first-light rows. No cross-host GNU numbers or uncapped runs."""
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -54,7 +55,7 @@ def hashed(hash_value, word):
 
 
 def count_file(path):
-    return struct.unpack('=4Q', path.read_bytes()) if path.exists() else (0, 0, 0, 14695981039346656037)
+    return struct.unpack('=8Q', path.read_bytes()) if path.exists() else (0, 0, 0, 14695981039346656037, 0, 0, 0, 0)
 
 
 def verify_sink(helper, work):
@@ -77,7 +78,7 @@ def verify_sink(helper, work):
     hv = 14695981039346656037
     for word in words:
         hv = hashed(hv, word)
-    x.require(count_file(dest / 'counts.bin') == (2, len(words), sum(map(len, words)), hv), 'sink counts/hash differ from full framing')
+    x.require(count_file(dest / 'counts.bin')[:4] == (2, len(words), sum(map(len, words)), hv), 'sink counts/hash differ from full framing')
     print('PASS xm-sink-framing')
 
 
@@ -99,6 +100,51 @@ def measured(helper, dest, input_path, binary, flags, env, kind):
     value['rss_source'] = '/usr/bin/time-' + kind
     (dest / 'measurement.json').write_text(json.dumps(value, sort_keys=True) + '\n')
     return value
+
+
+def prompt_reject(helper, work, binary, kind):
+    """Offer 4096 bytes (> the supported item payload) but keep EOF unavailable."""
+    work.mkdir()
+    shutil.copyfile(helper / 'xsink', work / 'xprobe')
+    (work / 'xprobe').chmod(0o755)
+    read_fd, write_fd = os.pipe()
+    resource_path = (work / 'time.txt').resolve()
+    prefix = ['/usr/bin/time', '-l', '-o', str(resource_path)] if kind == 'bsd' else [
+        '/usr/bin/time', '-f', '%M', '-o', str(resource_path)]
+    cmd = prefix + [str(helper / 'xmeasure'), '/dev/fd/%d' % read_fd, 'stdout', 'stderr',
+                    str(binary), '-s4096', './xprobe', 'sink']
+    p = subprocess.Popen(cmd, cwd=work, env=dict(x.ENV, XARGS_COUNTS='counts.bin'),
+                         pass_fds=(read_fd,), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    (work / 'parent.pid').write_text(str(p.pid) + '\n')
+    os.close(read_fd)
+    before_eof = True
+    broken_pipe = False
+    try:
+        offered = os.write(write_fd, b'a' * 4096)
+        try:
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            before_eof = False
+            os.close(write_fd)
+            write_fd = None
+            out, err = p.communicate(timeout=30)
+        if write_fd is not None:
+            try:
+                os.write(write_fd, b'a')
+            except BrokenPipeError:
+                broken_pipe = True
+    finally:
+        if write_fd is not None:
+            os.close(write_fd)
+    (work / 'parent.stdout').write_bytes(out)
+    (work / 'parent.stderr').write_bytes(err)
+    value = json.loads(out)
+    ok = p.returncode == 0 and err == b'' and offered == 4096 and before_eof and broken_pipe and value['status'] == 1
+    ok = ok and count_file(work / 'counts.bin')[0] == 0
+    ok = ok and (work / 'stderr').read_bytes() == b'xargs: argument line too long\n'
+    print('XMEM-PRODUCER offered=%d eof-before-exit=%s broken-pipe=%s zero-calls=%s peak_wait4_bytes=%s' % (
+        offered, not before_eof, broken_pipe, count_file(work / 'counts.bin')[0] == 0, value['rss']), flush=True)
+    return ok
 
 
 def run_memory(gnu=False):
@@ -132,6 +178,7 @@ def run_memory(gnu=False):
     print('XMEM-FLOOR ' + json.dumps(floor_measurement, sort_keys=True), flush=True)
     # All fixtures are streamed to disk with fixed-size writes, outside measurement.
     inputs = {}
+    input_manifest = []
     for mode in ('default', 'null', 'oversize'):
         for size in sizes:
             path = work / ('%s-%d.input' % (mode, size))
@@ -140,6 +187,14 @@ def run_memory(gnu=False):
                 for _ in range(size * 16):
                     out.write(block)
             inputs[mode, size] = path.resolve()
+            digest = hashlib.sha256()
+            with path.open('rb') as source:
+                while chunk := source.read(65536):
+                    digest.update(chunk)
+            entry = {'mode': mode, 'mib': size, 'bytes': path.stat().st_size, 'sha256': digest.hexdigest(), 'file': path.name}
+            input_manifest.append(entry)
+            print('XMEM-INPUT ' + json.dumps(entry, sort_keys=True), flush=True)
+    (work / 'inputs.json').write_text(json.dumps(input_manifest, indent=2) + '\n')
     programs = {t: (ROOT / 'target' / t / 'xargs').resolve() for t in ('native', 'release')}
     if gnu:
         programs['gnu'] = x.verify_oracle()
@@ -154,6 +209,7 @@ def run_memory(gnu=False):
         expected_hashes[size] = hv
     fails = 0
     for tier, binary in programs.items():
+        prompt_ok = prompt_reject(helper, work / (tier + '-producer'), binary, kind)
         for mode in ('default', 'null', 'oversize'):
             for size in sizes:
                 run = work / ('%s-%s-%d' % (tier, mode, size))
@@ -166,7 +222,7 @@ def run_memory(gnu=False):
                 m = measured(helper, run, inputs[mode, size], binary, flags, env, kind)
                 for key in ('rss', 'user', 'system', 'minor', 'major'):
                     x.number(m[key])
-                calls, args, byte_count, hv = count_file(run / 'counts.bin')
+                calls, args, byte_count, hv, helper_peak, helper_minor, helper_major, helper_cpu_us = count_file(run / 'counts.bin')
                 expected_args = size * MIB // 64
                 valid = (m['status'] == 1 and calls == args == byte_count == 0) if mode == 'oversize' else (
                     m['status'] == 0 and calls > 0 and args == expected_args and byte_count == args * 63)
@@ -174,11 +230,19 @@ def run_memory(gnu=False):
                 if mode != 'oversize':
                     valid = valid and hv == expected_hashes[size]
                 valid = valid and (run / 'stdout').read_bytes() == b''
+                if mode == 'oversize':
+                    valid = valid and prompt_ok
                 if mode != 'oversize':
                     valid = valid and (run / 'stderr').read_bytes() == b''
                 else:
                     valid = valid and (run / 'stderr').read_bytes() == b'xargs: argument line too long\n'
-                m.update(valid=valid, calls=calls, args=args, bytes=byte_count, hash=hv)
+                m['time_rss'] = m['rss']
+                m['rss'] = max(m['rss'], helper_peak)
+                m['rss_source'] = 'maximum-of-time-and-helper'
+                m.update(valid=valid, calls=calls, args=args, bytes=byte_count, hash=hv,
+                         helper_peak=helper_peak, helper_minor=helper_minor, helper_major=helper_major,
+                         helper_cpu_lower_bound_us=helper_cpu_us,
+                         nonhelper_cpu_upper_bound=max(0, m['user'] + m['system'] - helper_cpu_us / 1e6))
                 results[tier, mode, size] = m
                 print('XMEM-SAMPLE tier=%s mode=%s mib=%d %s' % (tier, mode, size, json.dumps(m, sort_keys=True)), flush=True)
     for tier in programs:
@@ -192,6 +256,10 @@ def run_memory(gnu=False):
             print(('PASS ' if ok else 'FAIL ') + 'xmem-' + mode + ' tier=' + tier, flush=True)
     print('NOT-MEASURED xmem-replace reason=later-option-stage')
     print('XARGS-MEMORY rows=%d failed=%d evidence=%s' % (len(programs)*3, fails, work), flush=True)
+    # These deterministic files are reproducible from inputs.json and the generator;
+    # retain every sample/stream/counter, not hundreds of MiB of repeated fixture bytes.
+    for path in inputs.values():
+        path.unlink()
     return int(bool(fails))
 
 
