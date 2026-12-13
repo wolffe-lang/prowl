@@ -163,7 +163,7 @@ fn dispatch(mut b: Batch, o: xopts.Options) {
                 if !waited {
                     fail(mut b, "xargs: error waiting for child", 1)
                 } else if st == 255 {
-                    fail(mut b, "xargs: {program}: exited with status 255; aborting", 124)
+                    fail(mut b, "xargs: {program}: exited with status 255; aborting", 123)
                 } else if st < 0 {
                     let sig = 0 - st
                     fail(mut b, "xargs: {program}: terminated by signal {sig}", 125)
