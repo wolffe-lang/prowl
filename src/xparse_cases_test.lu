@@ -1,4 +1,5 @@
 //! member: false
+
 // Generated only from the committed GNU table, never from candidate results.
 // All 1170 byte strings are fed one byte at a time, at every possible two-chunk split.
 use xparse
@@ -26,7 +27,14 @@ fn take_item(mut m: Model, mut p: xparse.Parser) {
     xparse.clear(mut p)
 }
 
-fn check(data: List[int], want: List[int], null_mode: bool, error: bool, warning: bool, split: int) {
+fn check(
+    data: List[int],
+    want: List[int],
+    null_mode: bool,
+    error: bool,
+    warning: bool,
+    split: int,
+) {
     var p = xparse.new()
     var m = Model { out: List[int](), pending: List[int](), count: 0, emitted: 0 }
     var at = 0

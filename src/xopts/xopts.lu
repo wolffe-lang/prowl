@@ -121,7 +121,8 @@ pub fn parse(args: List[List[byte]]) -> Options {
                         if c == 110 {
                             o.error = o.error + "\nTry 'xargs --help' for more information."
                         } else {
-                            o.error = o.error + "\nxargs: cannot fit single argument within argument list size limit"
+                            o.error = o.error +
+                                "\nxargs: cannot fit single argument within argument list size limit"
                         }
                         return o
                     }

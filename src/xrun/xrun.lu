@@ -124,7 +124,11 @@ fn dispatch(mut b: Batch, o: xopts.Options) {
             var started = true
             var child = process.start(process.from_argv(copy argv)) else |e| match e {
                 not_found => {
-                    fail(mut b, "xargs: failed to run command '{program}': No such file or directory", 127)
+                    fail(
+                        mut b,
+                        "xargs: failed to run command '{program}': No such file or directory",
+                        127,
+                    )
                     started = false
                     process.Child { slot: -1 }
                 },
