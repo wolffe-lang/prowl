@@ -5,6 +5,7 @@ pub struct Options {
     null_mode: bool,
     no_empty: bool,
     max_args: int,
+    count_set: bool,
     max_bytes: int,
     strict: bool,
     trace: bool,
@@ -14,15 +15,30 @@ pub struct Options {
     error: str,
 }
 
+// Saturating the effective argument count is equivalent inside the bounded
+// command buffer. Never overflow the arithmetic, even for arbitrarily long digits.
+// -2147483647..2147483647 for numbers; -2147483648 is malformed text.
 fn number(raw: List[byte]) -> int {
-    if raw.len == 0 { return -1 }
+    if raw.len == 0 { return -2147483648 }
     var value = 0
-    for b in raw {
-        let digit = b as int - 48
-        if digit < 0 || digit > 9 || value > (2147483647 - digit) / 10 { return -1 }
-        value = value * 10 + digit
+    var i = 0
+    var negative = false
+    if raw[0] as int == 45 || raw[0] as int == 43 {
+        negative = raw[0] as int == 45
+        i = 1
     }
-    if value == 0 { return -1 }
+    if i == raw.len { return -2147483648 }
+    while i < raw.len {
+        let digit = raw[i] as int - 48
+        if digit < 0 || digit > 9 { return -2147483648 }
+        if value > (2147483647 - digit) / 10 {
+            value = 2147483647
+        } else {
+            value = value * 10 + digit
+        }
+        i = i + 1
+    }
+    if negative { return 0 - value }
     value
 }
 
@@ -42,6 +58,7 @@ pub fn parse(args: List[List[byte]]) -> Options {
         null_mode: false,
         no_empty: false,
         max_args: 2147483647,
+        count_set: false,
         max_bytes: 131072,
         strict: false,
         trace: false,
@@ -73,11 +90,14 @@ pub fn parse(args: List[List[byte]]) -> Options {
             } else if c == 116 {
                 o.trace = true
             } else if c == 110 || c == 115 || c == 69 {
+                var flag = "n"
+                if c == 115 { flag = "s" }
+                if c == 69 { flag = "E" }
                 var value = tail(raw, j + 1)
                 if value.len == 0 {
                     i = i + 1
                     if i >= args.len {
-                        o.error = "xargs: option '{text}' requires an argument"
+                        o.error = "xargs: option requires an argument -- '{flag}'\nTry 'xargs --help' for more information."
                         return o
                     }
                     value = copy args[i]
@@ -92,15 +112,25 @@ pub fn parse(args: List[List[byte]]) -> Options {
                     o.eof = v
                 } else {
                     let n = number(value)
-                    if n < 1 {
-                        o.error = "xargs: invalid number '{v}' for option '{text}'"
+                    if n == -2147483648 {
+                        o.error = "xargs: invalid number \"{v}\" for -{flag} option\nTry 'xargs --help' for more information."
+                        return o
+                    }
+                    if n <= 0 {
+                        o.error = "xargs: value {v} for -{flag} option should be >= 1"
+                        if c == 110 {
+                            o.error = o.error + "\nTry 'xargs --help' for more information."
+                        } else {
+                            o.error = o.error + "\nxargs: cannot fit single argument within argument list size limit"
+                        }
                         return o
                     }
                     if c == 110 {
                         o.max_args = n
+                        o.count_set = true
                     } else {
                         if n > 131072 {
-                            o.error = "xargs: requested size '{v}' exceeds this build's supported buffer limit of 131072"
+                            o.error = "xargs: option '-s' with value '{v}' above 131072 is not implemented in this build yet"
                             return o
                         }
                         o.max_bytes = n
