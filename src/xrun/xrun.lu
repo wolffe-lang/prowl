@@ -73,12 +73,16 @@ fn trace(argv: List[str]) -> bool {
         }
         if quoted { (mut out).push(39 as byte) }
         for raw in bytes {
-            if quoted && raw as int == 39 {
-                (mut out).push(39 as byte)
-                (mut out).push(92 as byte)
-                (mut out).push(39 as byte)
+            if quoted && raw as int == 10 {
+                for b in "'$'\\n''".bytes() { (mut out).push(b) }
+            } else {
+                if quoted && raw as int == 39 {
+                    (mut out).push(39 as byte)
+                    (mut out).push(92 as byte)
+                    (mut out).push(39 as byte)
+                }
+                (mut out).push(raw)
             }
-            (mut out).push(raw)
         }
         if quoted { (mut out).push(39 as byte) }
     }
@@ -120,17 +124,17 @@ fn dispatch(mut b: Batch, o: xopts.Options) {
             var started = true
             var child = process.start(process.from_argv(copy argv)) else |e| match e {
                 not_found => {
-                    fail(mut b, "xargs: {program}: No such file or directory", 127)
+                    fail(mut b, "xargs: failed to run command '{program}': No such file or directory", 127)
                     started = false
                     process.Child { slot: -1 }
                 },
                 denied => {
-                    fail(mut b, "xargs: {program}: Permission denied", 126)
+                    fail(mut b, "xargs: failed to run command '{program}': Permission denied", 126)
                     started = false
                     process.Child { slot: -1 }
                 },
                 invalid => {
-                    fail(mut b, "xargs: {program}: Invalid argument", 126)
+                    fail(mut b, "xargs: failed to run command '{program}': Invalid argument", 126)
                     started = false
                     process.Child { slot: -1 }
                 },
@@ -140,7 +144,7 @@ fn dispatch(mut b: Batch, o: xopts.Options) {
                     process.Child { slot: -1 }
                 },
                 io => {
-                    fail(mut b, "xargs: {program}: Input/output error", 1)
+                    fail(mut b, "xargs: failed to run command '{program}': Input/output error", 1)
                     started = false
                     process.Child { slot: -1 }
                 },
@@ -185,7 +189,7 @@ fn item(mut b: Batch, p: xparse.Parser, o: xopts.Options) -> bool {
         return true
     }
     if size > o.max_bytes - o.fixed_bytes - b.used {
-        if o.strict {
+        if o.strict && o.count_set {
             fail(mut b, "xargs: argument list too long", 1)
             return true
         }
@@ -202,6 +206,10 @@ fn item(mut b: Batch, p: xparse.Parser, o: xopts.Options) -> bool {
 
 /// Run a parsed, validated command with bounded input allocations.
 pub fn run(o: xopts.Options) -> int {
+    if o.null_mode && o.eof != "" {
+        eprint("xargs: warning: the -E option has no effect if -0 or -d is used.")
+        eprint("")
+    }
     var b = new()
     var p = xparse.new()
     var buf = List[byte]()
