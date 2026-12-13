@@ -29,7 +29,8 @@ def growth(small, large, bound):
 
 def oversize_diagnostic_ok(stderr, tier, binary):
     """Exact diagnostic from the measurement launcher's argv[0], not a class regex."""
-    return stderr == b'xargs: argument line too long\n'
+    prefix = os.fsencode(binary) if tier == 'gnu' else b'xargs'
+    return stderr == prefix + b': argument line too long\n'
 
 
 def self_test():
