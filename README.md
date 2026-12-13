@@ -6,9 +6,10 @@ findutils 4.11.0.
 ## Status
 
 `find` walks, with the options, tests, actions and operators its `--help` lists, and is compared with GNU's on
-every row of `tests/cases/`. `xargs` answers `--help` and `--version` and refuses everything else by name.
-Its [ordered oracle transport](tests/xargs/README.md) is checked independently, including argument vectors
-and both compiled tiers; the behavior corpus is staged but has not yet been observed or activated.
+every row of `tests/cases/`. `xargs` implements sequential first light: default and NUL input,
+bounded batching, direct execution and child statuses, with `-0 -r -E -n -s -t -x`.
+Its [ordered oracle transport](tests/xargs/README.md) replays verified GNU observations on both
+compiled tiers. This is not the complete POSIX option surface: `-I`, `-L` and `-p` remain refused.
 
 ## find
 
@@ -44,6 +45,40 @@ and both compiled tiers; the behavior corpus is staged but has not yet been obse
 [wolf-lang#687]: https://github.com/wolffe-lang/wolf-lang/issues/687
 [wolf-lang#1019]: https://github.com/wolffe-lang/wolf-lang/issues/1019
 [wolf-std#191]: https://github.com/wolffe-lang/wolf-std/issues/191
+
+## xargs
+
+Input is streamed through a reusable 64 KiB buffer. Default parsing decodes xargs quotes and escapes,
+not shell syntax; `-0` instead preserves every non-NUL byte literally, including empty items. Initial
+command arguments repeat for each call. Without a utility, `echo` is found through PATH and invoked
+directly. Ordinary children receive null stdin and inherit stdout/stderr; each is reaped before the
+next starts. No shell expands item data.
+
+`-n` limits added arguments, `-s` counts command and argument bytes including terminating NULs,
+`-r` suppresses an empty invocation, and `-E` recognizes a decoded EOF marker. In NUL mode GNU's
+ignored-EOF warning is retained. `-t` renders each command before execution. GNU's observed `-x`
+behavior is preserved: strict count/size failure applies with an explicit argument-count constraint;
+`-x` alone still size-splits.
+
+Successful calls return 0. Ordinary child failures produce 123; exit 255 stops dispatch with 124;
+signal death stops with 125. Cannot invoke/find produce 126/127; input/parser/assembly failures
+produce 1. Prior completed calls are retained when a later batch is refused.
+
+This first-light build supports a command buffer of at most 131072 bytes and explicitly refuses
+larger `-s` requests. This is a bounded supported envelope, **not** discovery of ARG_MAX or exact raw
+environment/stack accounting. The host-limits dependency remains open ([wolf-std#190]); the recorded
+large-`-s` GNU result is retained as a dependency witness, not a portable golden or a claimed match.
+An input, utility or initial argument that is not UTF-8 is refused by name with status 1: the entire
+invalid batch makes no call ([wolf-lang#1019]). GNU's byte-execution outcome remains its witness.
+`-I`, `-L`, `-p`, later GNU conveniences, long aliases and parallelism are refused by name. Help and
+version remain prowl's own text. No complete POSIX/GNU conformance or cross-platform speed claim is made.
+
+`tools/check-xargs` checks ordered child vectors, exact status/stdout/stderr and diagnostic segments
+on native and release, plus actual find `-print0` to xargs `-0` over unusual UTF-8 names. It never
+uses find's sorted-record comparison for xargs. The two later-option observations and the two named
+dependency witnesses are counted explicitly, not hidden as passing GNU equality.
+
+[wolf-std#190]: https://github.com/wolffe-lang/wolf-std/issues/190
 
 ## How it is checked
 
@@ -122,6 +157,21 @@ walk of it peaks at 31 MiB.
 
 [wolf-std#187]: https://github.com/wolffe-lang/wolf-std/issues/187
 
+For xargs, `tools/xargs-memory.py` uses a small native launcher under the same `/usr/bin/time`
+measurement mechanism. Default and NUL streams grow from 8 to 128 MiB on Linux; peak growth must
+stay within 2 MiB. An oversized unbroken item must fail with zero calls, within 1 MiB peak growth.
+The constant-size sink's counters and ordered byte digest are independently checked against full
+argv framing, and prove the expected work was consumed. A separate finite-prefix producer keeps
+EOF unavailable: rejection must finish first, with the producer's broken pipe recorded.
+
+Linux's measured children have a 256 MiB address-space cap. macOS uses the existing time parent and
+finite half-size 4/64 MiB fixtures, with the same growth bars; **there is no enforced RLIMIT_AS cap
+on macOS**. The finite input bounds the memory plant's possible retained data. Parent/tree and helper
+peaks, a helper floor, faults and CPU/wall samples are retained; the maximum measured peak is gated
+consistently. A same-image GNU comparison additionally requires peak <= 2 * GNU + 8 MiB on each
+compiled tier. A Mac absolute reading is never compared to a GNU number from another system.
+Replacement memory is explicitly not measured until `-I` is implemented.
+
 ## Clean room
 
 prowl is written from POSIX.1-2024's `find` and `xargs`, the findutils manual and `--help`, and black-box runs
@@ -138,8 +188,9 @@ read.
     python3 -I tools/memory.py --bin-root target   # peak memory as the tree grows, both tiers
     python3 -I tools/mktree-test.py
     python3 -I tools/oracle.py --self-test
-    python3 -I tools/xargs-oracle.py generate --check  # staged inputs, no GNU answers
-    sh tools/check-xargs               # ordered transport on both tiers, infrastructure only
+    python3 -I tools/xargs-oracle.py generate --check  # frozen input manifest
+    sh tools/check-xargs               # ordered GNU replay and integration, both tiers
+    python3 -I tools/xargs-memory.py   # first-light peak growth, both tiers
     tools/in-container tools/gate      # every leaf, in the oracle image
 
 The release tier compiles through the `clang` on `PATH`, which must be clang 15 or newer; `tools/clang-identity`
