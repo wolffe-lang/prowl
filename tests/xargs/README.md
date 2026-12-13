@@ -1,8 +1,8 @@
 # The ordered xargs oracle transport
 
-This is test infrastructure, not an xargs implementation. The command still supports only its
-existing help/version scaffold. A verified GNU observation table is committed here; the active
-infrastructure checks do not yet claim GNU behavior parity.
+The active command is sequential first light, not the complete option surface. The transport and
+native witness are checked independently before the verified GNU corpus is replayed on both compiler
+tiers. `-I` and `-L` observations remain explicit later-stage rows, not candidate passes.
 
 ## Committed observation
 
@@ -88,12 +88,26 @@ that directory. Changing the comparator or helper invalidates old observations.
 
 ## Active checks
 
-The planner job runs `ci/xargs-oracle-test.py` and the generated-input check. Linux and macOS run
-`sh tools/check-xargs`: it builds the witness, runs core rejection controls and native helper tests,
-then passes both existing compiled xargs scaffolds through the ordered replay transport. Those two
-records are explicitly tagged **fixture**, are created only inside the test, and are refused by the
-public GNU replay entry point. The log prints `GNU-behavior=not-run`. This checks the two executable
-paths without fabricating GNU answers or activating tests for an implementation that does not exist.
+The planner job runs `ci/xargs-oracle-test.py`, the generated-input check and memory-bound controls.
+Linux and macOS run `sh tools/check-xargs`: it builds the witness, runs independent core/native-helper
+controls and a positive direct-execution fixture on both compiled paths, then replays 1,192 first-light
+GNU cases per tier. The two later-option rows print their unmeasured reason. The full 1,194-row X1
+entry point above still requires the later options; it is not the first-light gate.
+
+`ci/xargs-supplemental.py` additionally checks 41 recorded option/stream boundaries. Its GNU table
+has SHA-256 `bb1fb5be5ff287bb2f422caee8e1a1398340037aa97c7154c39ec42c83617e7f` and 42 lines, with
+source `f156d8ef08fb7850e2909cb90ac521d6b29ce3ae`. All five capture phases ended 0; every raw stream,
+vector and provenance field was verified. The frozen generator is `ci/xargs-supplemental-cases.py`.
+There are 39 portable equality rows per tier. Non-UTF-8 execution and a huge `-s` request are separate
+named dependency witnesses: their exact refusals, zero invalid-batch calls and prior completed calls
+are checked, but GNU equality is explicitly NOT MEASURED. A Linux host-limit number is never copied
+into a Mac golden or into production. GNU accepts huge `-n` counts without the predicted overflow
+failure and `-x` alone still size-splits; these observed outcomes, not the initial assumptions, are
+the regression answers.
+
+Contract integration includes mixed child-failure precedence, named byte refusals and utility lookup;
+end-to-end rows consume actual find `-print0` output over unusual UTF-8 names. Hosted memory leaves
+check both tiers separately; the README describes their Linux cap and finite-input Mac mechanism.
 
 The core controls cover argument order/position, command boundaries, duplicates, stream order,
 status/signal distinction, frame corruption, stale records, diagnostic operands, and deliberately

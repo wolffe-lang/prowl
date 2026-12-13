@@ -215,7 +215,7 @@ def process_rows(helper, bin_root):
             binaries = {t: (bin_root / t / 'xargs').resolve() for t in ('native', 'release')}
             bad = x.replay(table, [case], binaries, helper, work / 'scaffold', fixture=True)
             say('xh-both-compiled-tiers', not bad)
-            print('XARGS-ACTIVATION infrastructure-only GNU-behavior=not-run')
+            print('XARGS-ACTIVATION helper-control-only GNU-behavior=separate-replay')
     print('XARGS-PROCESS rows=%d failed=%d' % (rows, failed))
     return bool(failed)
 

@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""check-programs: both programs, on every tier built, answer --help and --version and refuse the rest by name.
+"""check-programs: help/version and named unsupported-option smoke rows on both programs.
 
     python3 -I tools/check-programs [--bin-root target]
 
 Own code. For find and xargs under target/native and target/release (each tier that is built; none built is a
 failure): `--help` exits 0 with GNU findutils 4.11.0's usage line first and nothing on stderr; `--version` exits 0
 with `PROG (prowl) VERSION` first; find given an unknown predicate, a missing starting point or an empty one, and
-xargs with no argument, an option or an operand, each exit 1, say nothing on stdout and name what they refuse on
-stderr, as `find:` or `xargs:` whatever argv[0] is. A row per check:
-`PASS` or `FAIL`, then CHECK-PROGRAMS rows=N failed=M; exit 1 when any row fails. Until the oracle runs these
-programs, this is the binary-level check of the first build.
+xargs given a later-stage option, each exit 1, say nothing on stdout and name what they refuse on
+stderr, as `find:` or `xargs:` whatever argv[0] is. Positive xargs behavior is tools/check-xargs's job.
+Each check prints PASS or FAIL, then CHECK-PROGRAMS rows=N failed=M; any failure exits 1.
 """
 import pathlib
 import subprocess
