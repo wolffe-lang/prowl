@@ -1,7 +1,6 @@
 //! The command line's own answers, for both programs: `--help` and
-//! `--version` alone, in prowl's own words. find hands everything else to its
-//! options and expression; this build's xargs refuses everything else by name
-//! on standard error with status 1. The first line of each usage text is GNU
+//! `--version` alone, in prowl's own words. find and xargs handle their
+//! ordinary inputs separately. The first line of each usage text is GNU
 //! findutils 4.11.0's (its `--help`, measured); the rest is prowl's. GNU's
 //! programs name themselves `find:` and `xargs:` whatever argv[0] is, and so
 //! does prowl.
@@ -53,8 +52,12 @@ pub fn usage_lines(prog: str) -> List[str] {
     [
         usage_line(prog),
         "",
-        "This build of prowl's {prog} answers --help and --version, and refuses",
-        "everything else by name.",
+        "Read items and execute a command sequentially (default: echo).",
+        "Options: -0 -r -E MARK -n N -s N -t -x; -- ends options.",
+        "Input quoting and escapes are xargs syntax, not shell evaluation.",
+        "This first-light build refuses -I, -L and -p, later GNU options and aliases.",
+        "The supported -s buffer is at most 131072 bytes, not a host ARG_MAX claim.",
+        "An argument that is not UTF-8 refuses the entire invalid batch.",
         "",
         "      --help     display this help and exit",
         "      --version  output version information and exit",
