@@ -27,8 +27,22 @@ def growth(small, large, bound):
     return x.number(large) - x.number(small) <= bound
 
 
+def oversize_diagnostic_ok(stderr, tier, binary):
+    """Exact diagnostic from the measurement launcher's argv[0], not a class regex."""
+    return stderr == b'xargs: argument line too long\n'
+
+
 def self_test():
-    tests = [('xm-growth-at', growth(100, 100 + 2*MIB, 2*MIB)),
+    gnu = pathlib.Path('/opt/gnu/bin/xargs')
+    tests = [('xm-gnu-oversize-prefix', oversize_diagnostic_ok(b'/opt/gnu/bin/xargs: argument line too long\n', 'gnu', gnu)),
+             ('xm-gnu-wrong-prefix', not oversize_diagnostic_ok(b'/other/xargs: argument line too long\n', 'gnu', gnu)),
+             ('xm-gnu-short-prefix', not oversize_diagnostic_ok(b'xargs: argument line too long\n', 'gnu', gnu)),
+             ('xm-prowl-oversize-prefix', oversize_diagnostic_ok(b'xargs: argument line too long\n', 'native', '/work/target/native/xargs')),
+             ('xm-release-oversize-prefix', oversize_diagnostic_ok(b'xargs: argument line too long\n', 'release', '/work/target/release/xargs')),
+             ('xm-prowl-wrong-prefix', not oversize_diagnostic_ok(b'/opt/gnu/bin/xargs: argument line too long\n', 'native', gnu)),
+             ('xm-gnu-wrong-message', not oversize_diagnostic_ok(b'/opt/gnu/bin/xargs: other error\n', 'gnu', gnu)),
+             ('xm-gnu-extra-diagnostic', not oversize_diagnostic_ok(b'/opt/gnu/bin/xargs: argument line too long\nextra\n', 'gnu', gnu)),
+             ('xm-growth-at', growth(100, 100 + 2*MIB, 2*MIB)),
              ('xm-growth-over', not growth(100, 101 + 2*MIB, 2*MIB)),
              ('xm-oversize-at', growth(100, 100 + MIB, MIB)),
              ('xm-oversize-over', not growth(100, 101 + MIB, MIB)),
@@ -102,7 +116,7 @@ def measured(helper, dest, input_path, binary, flags, env, kind):
     return value
 
 
-def prompt_reject(helper, work, binary, kind):
+def prompt_reject(helper, work, binary, kind, tier):
     """Offer 4096 bytes (> the supported item payload) but keep EOF unavailable."""
     work.mkdir()
     shutil.copyfile(helper / 'xsink', work / 'xprobe')
@@ -141,7 +155,7 @@ def prompt_reject(helper, work, binary, kind):
     value = json.loads(out)
     ok = p.returncode == 0 and err == b'' and offered == 4096 and before_eof and broken_pipe and value['status'] == 1
     ok = ok and count_file(work / 'counts.bin')[0] == 0
-    ok = ok and (work / 'stderr').read_bytes() == b'xargs: argument line too long\n'
+    ok = ok and oversize_diagnostic_ok((work / 'stderr').read_bytes(), tier, binary)
     print('XMEM-PRODUCER offered=%d eof-before-exit=%s broken-pipe=%s zero-calls=%s peak_wait4_bytes=%s' % (
         offered, not before_eof, broken_pipe, count_file(work / 'counts.bin')[0] == 0, value['rss']), flush=True)
     return ok
@@ -209,7 +223,7 @@ def run_memory(gnu=False):
         expected_hashes[size] = hv
     fails = 0
     for tier, binary in programs.items():
-        prompt_ok = prompt_reject(helper, work / (tier + '-producer'), binary, kind)
+        prompt_ok = prompt_reject(helper, work / (tier + '-producer'), binary, kind, tier)
         for mode in ('default', 'null', 'oversize'):
             for size in sizes:
                 run = work / ('%s-%s-%d' % (tier, mode, size))
@@ -235,7 +249,7 @@ def run_memory(gnu=False):
                 if mode != 'oversize':
                     valid = valid and (run / 'stderr').read_bytes() == b''
                 else:
-                    valid = valid and (run / 'stderr').read_bytes() == b'xargs: argument line too long\n'
+                    valid = valid and oversize_diagnostic_ok((run / 'stderr').read_bytes(), tier, binary)
                 m['time_rss'] = m['rss']
                 m['rss'] = max(m['rss'], helper_peak)
                 m['rss_source'] = 'maximum-of-time-and-helper'
