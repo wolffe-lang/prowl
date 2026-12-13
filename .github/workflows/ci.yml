@@ -107,6 +107,8 @@ jobs:
         run: python3 -I ci/xargs-oracle-test.py
       - name: checked fallback semantic-verdict controls
         run: python3 -I ci/checked-verdict.py --self-test
+      - name: xargs whole-manifest failure propagation controls
+        run: python3 -I ci/xargs-wrapper-test.py
       - name: xargs memory bound controls
         run: python3 -I tools/xargs-memory.py --self-test
       - name: the frozen xargs inputs (not a GNU observation table)

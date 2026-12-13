@@ -1,11 +1,28 @@
 #!/bin/sh
-# Ordered transport controls, then the committed GNU first-light corpus on both tiers.
-set -eu
+# Ordered controls and the complete first-light semantic manifest on both compiled tiers.
+# Keep going after semantic failures so a plant cannot hide later failing families.
+set -u
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$root"
-sh tools/build-xprobe
-python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
-python3 -I ci/xargs-first-light.py
-python3 -I ci/xargs-integration.py
-python3 -I ci/xargs-supplemental.py
-exec python3 -I ci/xargs-e2e.py
+worst=0
+run() {
+    local name=$1 rc
+    shift
+    printf 'START %s\n' "$name"
+    "$@"
+    rc=$?
+    printf 'END %s exit=%s\n' "$name" "$rc"
+    [ "$rc" -le "$worst" ] || worst=$rc
+}
+run xargs-helper-build sh tools/build-xprobe
+if [ "$worst" != 0 ]; then
+    printf 'SKIP xargs-semantic-manifest reason=helper-build-red\n'
+    exit "$worst"
+fi
+run xargs-controls python3 -I ci/xargs-oracle-test.py --helper target/helpers/xprobe --bin-root target
+run xargs-core-replay python3 -I ci/xargs-first-light.py
+run xargs-contract python3 -I ci/xargs-integration.py
+run xargs-supplement python3 -I ci/xargs-supplemental.py
+run xargs-e2e python3 -I ci/xargs-e2e.py
+printf 'XARGS-CHECK worst=%s\n' "$worst"
+exit "$worst"
