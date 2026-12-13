@@ -43,8 +43,8 @@ def rows():
         ({'name': 'xb-default-echo', 'argv': [], 'stdin': b'ok a\n'.hex()}, result([[b'echo', b'ok', b'a']])),
         ({'name': 'xb-initial-utf8', 'argv': ['./xprobe', 'ok', {'hex': 'ff'}], 'stdin': b'a\n'.hex()}, result(status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
         (case('xb-invalid-whole-batch', ['-0n2'], b'a\0\xff\0'), result(status=1, err=b'xargs: passing an argument that is not UTF-8 to a command is not implemented in this build yet\n')),
-        ({'name': 'xb-missing', 'argv': ['./missing'], 'stdin': b'a\n'.hex()}, result(status=127, err=b'xargs: ./missing: No such file or directory\n')),
-        ({'name': 'xb-denied', 'argv': ['./denied'], 'stdin': b'a\n'.hex()}, result(status=126, err=b'xargs: ./denied: Permission denied\n')),
+        ({'name': 'xb-missing', 'argv': ['./missing'], 'stdin': b'a\n'.hex()}, result(status=127, err=b"xargs: failed to run command './missing': No such file or directory\n")),
+        ({'name': 'xb-denied', 'argv': ['./denied'], 'stdin': b'a\n'.hex()}, result(status=126, err=b"xargs: failed to run command './denied': Permission denied\n")),
     ]
 
 
