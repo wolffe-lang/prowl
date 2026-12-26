@@ -17,6 +17,7 @@ on:
       - '!ci/*.md'
       - '!ci/**/*.md'
       - 'tools/**'
+      - 'packaging/**'
       - '**/wolf-toolchain.toml'
       - 'prowl-oracle.toml'
   schedule:
@@ -113,6 +114,8 @@ jobs:
         run: python3 -I ci/evidence-test.py
       - name: xargs memory bound controls
         run: python3 -I tools/xargs-memory.py --self-test
+      - name: check the release inputs and exact archive rules
+        run: python3 -I packaging/check-release.py --inputs . && python3 -I ci/release-test.py
       - name: the frozen xargs inputs (not a GNU observation table)
         run: python3 -I tools/xargs-oracle.py generate --check
   linux:
