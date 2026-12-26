@@ -11,6 +11,15 @@ bounded batching, direct execution and child statuses, with `-0 -r -E -n -s -t -
 Its [ordered oracle transport](tests/xargs/README.md) replays verified GNU observations on both
 compiled tiers. This is not the complete POSIX option surface: `-I`, `-L` and `-p` remain refused.
 
+## Installing
+
+The [release page](https://github.com/wolffe-lang/prowl/releases) has experimental
+archives for Linux x86-64 (glibc) and macOS arm64. Verify the `.sha256` file before
+extracting. Run `./find` and `./xargs` from the extracted directory, or invoke
+them by their full paths. The two names are also used by the system commands;
+do not put the directory first on `PATH` unless you mean to replace them.
+The archives include `THIRD-PARTY-NOTICES` and `BUILD.json`.
+
 ## find
 
 - **The walk.** Each starting point as given; `-P` (the default), `-H`, `-L` and `-follow`; pre-order, or
