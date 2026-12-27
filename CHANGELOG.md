@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — 2026-12-26
+## 0.1.0 — 2026-12-28
 
 The experimental first release of `find` and `xargs` in wolf. The reference is GNU findutils 4.11.0.
 This is not a drop-in replacement for GNU findutils or a claim of full POSIX conformance.
