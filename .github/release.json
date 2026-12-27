@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "prowl",
+  "experimental": true,
+  "manifest": "src/wolf.pkg",
+  "gate_workflow": ".github/workflows/release-gate.yml",
+  "gate_profile": "full",
+  "build": ["tools/build", "--release"],
+  "binaries": {"find": "target/release/find", "xargs": "target/release/xargs"},
+  "version_args": ["--version"],
+  "version_pattern": "^(?:find|xargs) \\(prowl\\) (?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+  "smoke": [["{bin}/find", "--version"], ["{bin}/xargs", "--version"], ["{bin}/find", "--help"], ["{bin}/xargs", "--help"]],
+  "extra_files": ["LICENSE-TRAINING-DATA"]
+}

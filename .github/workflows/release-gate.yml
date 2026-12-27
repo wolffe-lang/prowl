@@ -1,0 +1,216 @@
+# Generated from ci.yml by the pinned release-adapter; checked for drift.
+name: release gate
+on:
+  workflow_call:
+    outputs:
+      tested-sha:
+        description: Exact tag commit whose complete release gate succeeded
+        value: ${{ jobs.complete.outputs.tested-sha }}
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: identity
+        name: exact stable tag commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_TYPE" = tag
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$GITHUB_SHA"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+  plan:
+    needs: verify
+    runs-on: ubuntu-24.04
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      jobs: ${{ steps.plan.outputs.jobs }}
+      macos_covered: ${{ steps.plan.outputs.macos_covered }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        with:
+          fetch-depth: 2
+      - name: the tree under test
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        id: tree
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - name: the tree under test is ${{ steps.tree.outputs.tree }}
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        run: test "$(git rev-parse 'HEAD^{tree}')" = "${{ steps.tree.outputs.tree }}"
+      - id: plan
+        if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        env:
+          EVENT: workflow_dispatch
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IN_JOBS: ${{ inputs.jobs }}
+          PLAN_TOKEN: ${{ github.token }}
+        run: python3 -I ci/tiers.py plan --merge --github-output "$GITHUB_OUTPUT"
+      - name: local evidence gate
+        if: ${{ !(github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) }}
+        run: echo 'Local gauntlet evidence is the gate; request ci or full-matrix for CI.'
+  plan-test:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'plan-test')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I ci/tiers-test.py
+      - name: the toolchain fetch retried through any error (ci/fetch-retry-test.py)
+        run: python3 -I ci/fetch-retry-test.py
+      - name: the oracle image's recipe, lock and fetch ladder (ci/oracle-image-test.py)
+        run: python3 -I ci/oracle-image-test.py
+      - name: the lock from signed indexes, against a stand-in archive signed with a throwaway key (ci/oracle-lock-test.py)
+        run: gpg --version | head -n 1 && gpgv --version | head -n 1 && python3 -I ci/oracle-lock-test.py
+      - run: python3 -I tools/check-public-text --self-test
+      - name: every Python tool compiles with warnings as errors (tools/py-check)
+        run: python3 -I tools/py-check
+      - name: the tree builder's rows (tools/mktree-test.py)
+        run: python3 -I tools/mktree-test.py
+      - name: the generated cases' rows (tools/m1-cases-test.py)
+        run: python3 -I tools/m1-cases-test.py
+      - name: the harness's own rows (tools/oracle --self-test)
+        run: python3 -I tools/oracle.py --self-test
+      - name: the replay's own rows (tools/replay --self-test, tools/record-table --self-test)
+        run: python3 -I tools/replay.py --self-test && python3 -I tools/record-table.py --self-test
+      - name: the memory rows' own rows, with a fake time and fake finds (tools/memory.py --self-test)
+        run: python3 -I tools/memory.py --self-test
+      - name: tools/build names and holds the release tier's clang on every tier that builds it (ci/build-test.py)
+        run: python3 -I ci/build-test.py
+      - name: xargs ordered comparator, framing and stale-record controls (infrastructure only)
+        run: python3 -I ci/xargs-oracle-test.py
+      - name: checked fallback semantic-verdict controls
+        run: python3 -I ci/checked-verdict.py --self-test
+      - name: xargs whole-manifest failure propagation controls
+        run: python3 -I ci/xargs-wrapper-test.py
+      - name: Evidence upload paths and archived fixture names
+        run: python3 -I ci/evidence-test.py
+      - name: xargs memory bound controls
+        run: python3 -I tools/xargs-memory.py --self-test
+      - name: check the release inputs and exact archive rules
+        run: python3 -I packaging/check-release.py --inputs . && python3 -I ci/release-test.py
+      - name: the frozen xargs inputs (not a GNU observation table)
+        run: python3 -I tools/xargs-oracle.py generate --check
+  linux:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'linux')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache the digest-pinned toolchain
+        uses: actions/cache@v4
+        with:
+          path: .wolf-bin
+          key: prowl-linux-toolchain-${{ hashFiles('wolf-toolchain.toml', 'tools/fetch-toolchain') }}
+      - name: Stage the digest-pinned toolchain
+        run: tools/fetch-toolchain
+      - name: The release tier's clang (the runner's, unpinned), named and held to its floor
+        run: tools/clang-identity
+      - name: Format and both compiler tiers
+        run: tools/check-fmt && tools/build --all
+      - name: Checked tests with explicit native-fallback reruns, native and lupin
+        if: ${{ !cancelled() }}
+        run: tools/check-test
+      - name: Both programs on both tiers (tools/check-programs)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/check-programs
+      - name: Sequential xargs ordered GNU replay and integration, both compiler tiers
+        if: ${{ !cancelled() }}
+        run: sh tools/check-xargs
+      - name: Sequential xargs peak memory and prompt oversize rejection, both tiers
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/xargs-memory.py
+      - name: The tree builder's rows and the harness's own rows
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+      - name: GNU's recorded results replayed (tools/replay; the table from a run of the oracle image)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/replay.py --bin target/native
+      - name: Peak memory as the tree grows, both tiers (tools/memory.py)
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/memory.py --bin-root target
+      - name: Archive evidence for upload
+        if: ${{ !cancelled() }}
+        run: sh ci/archive-evidence.sh target/linux-evidence.tar.gz target tests xargs
+      - name: Retain the unit rows
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-evidence
+          path: target/linux-evidence.tar.gz
+          compression-level: 0
+  macos:
+    needs: plan
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (contains(fromJSON(needs.plan.outputs.jobs || '[]'), 'macos')) }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/fetch-toolchain
+      - name: The release tier's clang (the runner's), named and held to its floor
+        run: tools/clang-identity
+      - run: tools/check-fmt
+      - run: tools/build --all
+      - run: tools/check-test
+      - run: python3 -I tools/check-programs
+      - name: Sequential xargs ordered GNU replay and integration, both compiler tiers
+        run: sh tools/check-xargs
+      - name: Sequential xargs peak memory, finite half-size input, both tiers
+        run: python3 -I tools/xargs-memory.py
+      - run: python3 -I tools/mktree-test.py && python3 -I tools/oracle.py --self-test
+      - name: GNU's recorded results replayed where Linux's result is macOS's bar (tools/replay)
+        run: python3 -I tools/replay.py --bin target/native
+      - name: Peak memory as the tree grows, both tiers, every size halved (tools/memory.py --half)
+        run: python3 -I tools/memory.py --bin-root target --half
+      - name: Archive evidence for upload
+        if: ${{ !cancelled() }}
+        run: sh ci/archive-evidence.sh target/macos-xargs-evidence.tar.gz target xargs
+      - name: Retain xargs transport evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-xargs-evidence
+          path: target/macos-xargs-evidence.tar.gz
+          compression-level: 0
+  tier:
+    name: tier ${{ needs.plan.outputs.tier || 'unplanned' }}
+    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) && (!cancelled()) }}
+    needs:
+      - plan
+      - plan-test
+      - linux
+      - macos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I ci/tiers.py verdict
+  complete:
+    needs: [verify, tier]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.tier.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tested-sha: ${{ needs.verify.outputs.sha }}
+    steps:
+      - name: complete release profile
+        run: echo 'PROFILE-complete full'

@@ -675,12 +675,17 @@ UNFILTERED = "on:\n  pull_request:\n    types: [opened]\n  push:\n    branches: 
 say(pr_path_filters(FILTERED) == [4] and pr_path_filters(UNFILTERED) == [],
     "T14 the row's own check finds a path filter under pull_request, and none in one under push")
 WFDIR = os.path.join(ROOT, ".github", "workflows")
+# The CI and text gates must run on a first PR. The tag gate and public
+# release smoke must not gain a PR trigger just to satisfy this path check.
+for required in ("ci.yml", "public-text.yml"):
+    text = open(os.path.join(WFDIR, required), encoding="utf-8").read()
+    say(re.search(r"(?m)^  pull_request:", text) is not None, f"T14 {required} has a pull request trigger")
 for name in sorted(os.listdir(WFDIR)):
     if not name.endswith((".yml", ".yaml")):
         continue
     text = open(os.path.join(WFDIR, name), encoding="utf-8").read()
     hits = pr_path_filters(text)
-    say(not hits and "pull_request" in text, "T14 %s runs on pull requests with no path filter%s" % (
+    say(not hits, "T14 %s has no pull request path filter%s" % (
         name, "" if not hits else ": paths at line(s) %s" % hits))
     if hits:
         print("FAIL pr-path-filter .github/workflows/%s" % name)  # by name, for a record's plant evidence

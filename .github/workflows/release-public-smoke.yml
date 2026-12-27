@@ -1,0 +1,17 @@
+name: public release smoke
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Already published stable tag to verify anonymously
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: wolffe-lang/homebrew-wolf/.github/workflows/tool-public-smoke.yml@3c268d737dc3080707638f54740cc941df4c654e
+    with:
+      tag: ${{ inputs.tag }}
+      config: .github/release.json
+      infrastructure-revision: 3c268d737dc3080707638f54740cc941df4c654e

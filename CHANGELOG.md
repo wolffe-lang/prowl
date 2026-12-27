@@ -1,10 +1,23 @@
 # Changelog
 
-## Unreleased — 0.1.0
+## 0.1.0 — 2026-12-28
 
+The experimental first release of `find` and `xargs` in wolf. The reference is GNU findutils 4.11.0.
+This is not a drop-in replacement for GNU findutils or a claim of full POSIX conformance.
+
+- `xargs` runs commands directly and in order, with default quoting or NUL input and bounded batching.
+  It takes `-0`, `-r`, `-E`, `-n`, `-s`, `-t` and `-x`. It refuses `-I`, `-L`, `-p`, parallel execution,
+  and command buffers over 131,072 bytes. It also refuses non-UTF-8 input that would have to be passed to a child.
+- `find` still needs about 125 bytes per entry while holding the listing of a single very wide directory. On
+  file systems that sort by inode it may make one extra stat call per entry in a block of more than 10,000.
+  If that directory is readable but not searchable, `find` leaves the entries in listing order instead;
+  GNU orders them by inode.
+- The Linux x86-64 and macOS arm64 archives carry both executables, the licences, the toolchain pin,
+  third-party notices, and a build record. See Installing in the README. Do not put the directory ahead of
+  your system `find` and `xargs` unless you intend to replace them for that shell.
 - The scaffold: the pinned toolchain (wolf 0.2.45, lupin 0.1.63, wolf-std 20e8daba) and oracle (GNU findutils
   4.11.0), the offline oracle image's recipe and its fetch ladder, the seeded tree builder, the byte harness, and
-  CI. `xargs` answers `--help` and `--version` and nothing else yet.
+  CI.
 - `find` walks:
   - starting points; `-P`, `-H`, `-L` and `-follow`; `-depth`, `-mindepth`, `-maxdepth`, `-xdev` and `-mount`;
   - the tests `-name`, `-iname`, `-path`, `-ipath`, `-wholename`, `-iwholename`, `-type`, `-xtype`, `-perm`,

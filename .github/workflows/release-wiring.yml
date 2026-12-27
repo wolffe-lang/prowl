@@ -1,0 +1,26 @@
+name: release wiring
+on:
+  pull_request:
+  push:
+    branches: [trunk]
+    paths: ['.github/**', 'src/**', 'packaging/**', 'CHANGELOG.md']
+permissions:
+  contents: read
+jobs:
+  wiring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: wolffe-lang/homebrew-wolf
+          ref: 3c268d737dc3080707638f54740cc941df4c654e
+          path: release-infrastructure
+          persist-credentials: false
+      - name: complete gate and immutable caller pin
+        run: python3 -I release-infrastructure/tools/release-adapter --root . --check-pin 3c268d737dc3080707638f54740cc941df4c654e
+      - name: workflow syntax
+        run: ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f) }'

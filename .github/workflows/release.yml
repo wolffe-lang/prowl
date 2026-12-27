@@ -1,0 +1,20 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  gate:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-gate.yml
+  draft:
+    needs: gate
+    permissions:
+      contents: write
+    uses: wolffe-lang/homebrew-wolf/.github/workflows/tool-release.yml@3c268d737dc3080707638f54740cc941df4c654e
+    with:
+      config: .github/release.json
+      infrastructure-revision: 3c268d737dc3080707638f54740cc941df4c654e
+      tested-sha: ${{ needs.gate.outputs.tested-sha }}

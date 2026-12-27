@@ -1,0 +1,127 @@
+name: release rehearsal
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  prepare:
+    if: ${{ github.event_name == 'workflow_dispatch' || (contains(github.event.pull_request.labels.*.name, 'release-matrix') && (github.event.action != 'labeled' || github.event.label.name == 'release-matrix')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: wolffe-lang/homebrew-wolf
+          ref: 3c268d737dc3080707638f54740cc941df4c654e
+          path: release-infrastructure
+          persist-credentials: false
+      - id: tag
+        name: derive the tag from the manifest at the exact head
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python3 -I -c '
+          import re
+          from pathlib import Path
+          text = re.sub(r"//[^\n]*", "", Path("src/wolf.pkg").read_text())
+          (v,) = re.findall(r"\bversion\s*:\s*\"([^\"]+)\"", text)
+          print("tag=v" + v)
+          ' >> "$GITHUB_OUTPUT"
+      - name: check the package and changelog
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          python3 -I packaging/check-release.py --inputs .
+          python3 -I release-infrastructure/tools/tool-release validate --config .github/release.json --tag "$TAG"
+      - name: keep only the inputs for clean smoke
+        run: |
+          mkdir -p target/release-smoke
+          cp .github/release.json packaging/check-release.py target/release-smoke/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal-config
+          path: target/release-smoke/
+          if-no-files-found: error
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, host: x86_64-unknown-linux-gnu}
+          - {os: macos-15, host: aarch64-apple-darwin}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: wolffe-lang/homebrew-wolf
+          ref: 3c268d737dc3080707638f54740cc941df4c654e
+          path: release-infrastructure
+          persist-credentials: false
+      - name: stage the digest-pinned toolchain
+        run: tools/fetch-toolchain
+      - name: build both programs, observe their versions and pack twice
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          HOST: ${{ matrix.host }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p target/release-home target/release-tmp
+          export HOME="$PWD/target/release-home" TMPDIR="$PWD/target/release-tmp" SHELL=/bin/sh
+          python3 -I release-infrastructure/tools/tool-release build --config .github/release.json --tag "$TAG" --host "$HOST"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal-${{ matrix.host }}
+          path: |
+            target/dist/*.tar.gz
+            target/dist/*.tar.gz.sha256
+          if-no-files-found: error
+  smoke:
+    needs: [prepare, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, host: x86_64-unknown-linux-gnu}
+          - {os: macos-15, host: aarch64-apple-darwin}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: wolffe-lang/homebrew-wolf
+          ref: 3c268d737dc3080707638f54740cc941df4c654e
+          path: release-infrastructure
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rehearsal-config
+          path: smoke-work
+      - uses: actions/download-artifact@v4
+        with:
+          name: rehearsal-${{ matrix.host }}
+          path: smoke-work/target/download
+      - name: verify and run the archived programs without a compiler or source checkout
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          HOST: ${{ matrix.host }}
+        run: |
+          archive="smoke-work/target/download/prowl-${TAG#v}-$HOST.tar.gz"
+          python3 -I release-infrastructure/tools/tool-release smoke --root smoke-work --config release.json --tag "$TAG" --expect-sha "$SOURCE" --artifacts smoke-work/target/download --host "$HOST"
+          python3 -I smoke-work/check-release.py --archive "$archive" --version "${TAG#v}" --host "$HOST" --source "$SOURCE"
+      - name: rehearsal only
+        run: echo 'Both binaries ran from archives. This workflow creates no tag or draft.' >> "$GITHUB_STEP_SUMMARY"
